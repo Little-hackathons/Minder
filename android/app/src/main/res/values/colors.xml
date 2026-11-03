@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand background: launcher icon, launch screen and splash animation -->
+    <color name="ic_launcher_background">#202020</color>
+    <color name="splash_background">#202020</color>
+</resources>
