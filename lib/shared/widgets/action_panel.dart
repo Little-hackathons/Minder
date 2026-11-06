@@ -112,3 +112,50 @@ class KebabButton extends StatelessWidget {
     );
   }
 }
+
+/// Swaps a row for its [ActionPanel]: the panel slides in from the right
+/// while the row fades out, and slides back out when closed.
+class PanelSwitcher extends StatelessWidget {
+  const PanelSwitcher({
+    super.key,
+    required this.open,
+    required this.row,
+    required this.panel,
+  });
+
+  final bool open;
+  final Widget row;
+  final Widget panel;
+
+  static const _panelKey = ValueKey('panel');
+  static const _rowKey = ValueKey('row');
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 280),
+      reverseDuration: const Duration(milliseconds: 220),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeInCubic,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.centerLeft,
+        children: [...previous, if (current != null) current],
+      ),
+      transitionBuilder: (child, animation) {
+        if (child.key == _panelKey) {
+          return SlideTransition(
+            position: Tween(
+              begin: const Offset(1.05, 0),
+              end: Offset.zero,
+            ).animate(animation),
+            child: child,
+          );
+        }
+        return FadeTransition(opacity: animation, child: child);
+      },
+      child: open
+          ? KeyedSubtree(key: _panelKey, child: panel)
+          : KeyedSubtree(key: _rowKey, child: row),
+    );
+  }
+}

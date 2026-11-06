@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:minder/core/logic/durations.dart';
 import 'package:minder/core/theme/app_theme.dart';
@@ -191,30 +192,37 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
                   ),
                 SliverReorderableList(
                   itemCount: open.length,
+                  onReorderStart: (_) => HapticFeedback.mediumImpact(),
                   onReorder: (a, b) => _reorder(open, a, b),
-                  proxyDecorator: (child, _, __) =>
-                      Material(color: Colors.transparent, child: child),
+                  proxyDecorator: _liftedRow,
                   itemBuilder: (context, i) {
                     final item = open[i];
-                    return Padding(
+                    // Drag by the handle right away, or by a long press
+                    // anywhere on the row.
+                    return ReorderableDelayedDragStartListener(
                       key: ValueKey(item.uid),
-                      padding: const EdgeInsets.only(
-                        bottom: AppSpacing.rowGap,
-                      ),
-                      child: TaskRow(
-                        title: item.title,
-                        done: false,
-                        duration: _durationLabel(item),
-                        onToggle: (v) => _repo.setDone(item.uid, v),
-                        onTap: () => _edit(item),
-                        trailing: ReorderableDragStartListener(
-                          index: i,
-                          child: const Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: 14,
-                              horizontal: 4,
+                      index: i,
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: AppSpacing.rowGap,
+                        ),
+                        child: TaskRow(
+                          title: item.title,
+                          done: false,
+                          duration: _durationLabel(item),
+                          onToggle: (v) => _repo.setDone(item.uid, v),
+                          onTap: () => _edit(item),
+                          trailingPadding: 0,
+                          trailing: ReorderableDragStartListener(
+                            index: i,
+                            // A full-height, finger-sized grip area.
+                            child: Container(
+                              width: 52,
+                              height: 54,
+                              color: Colors.transparent,
+                              alignment: Alignment.center,
+                              child: const DragHandleBars(),
                             ),
-                            child: DragHandleBars(),
                           ),
                         ),
                       ),
@@ -322,6 +330,33 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
       ],
     );
   }
+}
+
+/// The dragged row: lifts slightly with a soft shadow while it moves.
+Widget _liftedRow(Widget child, int index, Animation<double> animation) {
+  return AnimatedBuilder(
+    animation: animation,
+    child: child,
+    builder: (context, child) {
+      final t = Curves.easeOut.transform(animation.value);
+      return Transform.scale(
+        scale: 1 + 0.03 * t,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.45 * t),
+                blurRadius: 18 * t,
+                offset: Offset(0, 6 * t),
+              ),
+            ],
+          ),
+          child: Material(color: Colors.transparent, child: child),
+        ),
+      );
+    },
+  );
 }
 
 bool _sameOrder(List<String> a, List<String> b) {

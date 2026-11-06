@@ -108,6 +108,7 @@ class TaskRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.leading,
+    this.trailingPadding = 20,
   });
 
   final String title;
@@ -119,6 +120,9 @@ class TaskRow extends StatelessWidget {
 
   /// Replaces the checkbox (the matrix «в работе» lightning).
   final Widget? leading;
+
+  /// Space after the trailing widget (0 when it brings its own hit area).
+  final double trailingPadding;
 
   @override
   Widget build(BuildContext context) {
@@ -134,7 +138,7 @@ class TaskRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 54),
         child: Padding(
-          padding: const EdgeInsets.only(left: 6, right: 20),
+          padding: EdgeInsets.only(left: 6, right: trailingPadding),
           child: Row(
             children: [
               leading ??

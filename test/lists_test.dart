@@ -7,6 +7,7 @@ import 'package:minder/data/lists_repository.dart';
 import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/task_row.dart';
 
 import 'helpers.dart';
 
@@ -182,4 +183,40 @@ void main() {
       expect(find.text('1 из 4 выполнено'), findsOneWidget);
     });
   }
+
+  testWidgets('dragging the handle reorders open items', (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    await tester.runAsync(() async {
+      await _addList(isar, 'l', 'Утренний');
+      final repo = ListsRepository(isar);
+      for (final t in ['Первый', 'Второй', 'Третий']) {
+        await repo.addItem('l', t);
+      }
+    });
+    setViewport(tester, 412, height: 780);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: testOverrides(isar, DateTime(2026, 11, 6, 9)),
+        child: testApp(const ChecklistDetailScreen(uid: 'l')),
+      ),
+    );
+    await settleIsar(tester);
+
+    final handle = find.byType(DragHandleBars).first;
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump(const Duration(milliseconds: 100));
+    for (var i = 0; i < 10; i++) {
+      await gesture.moveBy(const Offset(0, 7));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    await settleIsar(tester);
+
+    final titles = (await tester.runAsync(() => _items(isar, 'l')))!
+        .map((i) => i.title)
+        .toList();
+    expect(titles, ['Второй', 'Первый', 'Третий']);
+    expect(tester.takeException(), isNull);
+  });
 }

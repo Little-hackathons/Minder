@@ -109,8 +109,10 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.rowGap),
         itemBuilder: (context, i) {
           final list = lists[i];
-          if (_panelFor == list.uid) {
-            return ActionPanel(
+          return PanelSwitcher(
+            key: ValueKey(list.uid),
+            open: _panelFor == list.uid,
+            panel: ActionPanel(
               onClose: () => setState(() => _panelFor = null),
               actions: [
                 PanelAction(
@@ -129,12 +131,12 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
                   onTap: () => _delete(list),
                 ),
               ],
-            );
-          }
-          return _ListRow(
-            list: list,
-            onTap: () => context.push('/checklists/${list.uid}'),
-            onMore: () => setState(() => _panelFor = list.uid),
+            ),
+            row: _ListRow(
+              list: list,
+              onTap: () => context.push('/checklists/${list.uid}'),
+              onMore: () => setState(() => _panelFor = list.uid),
+            ),
           );
         },
       );
