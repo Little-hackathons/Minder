@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Secrets: keys come from environment variables, never from tracked files
+.env
+*.env
+.claude/settings.local.json
