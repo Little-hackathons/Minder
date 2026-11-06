@@ -25,8 +25,9 @@ class MainShell extends StatelessWidget {
         Positioned.fill(child: child),
         if (showNav)
           Positioned(
-            left: 25,
-            right: 25,
+            // Same side margin as every other block on the screen.
+            left: AppSpacing.screenEdge,
+            right: AppSpacing.screenEdge,
             bottom: bottom + 16,
             child: MinderBottomNav(
               current: tab,

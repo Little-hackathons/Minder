@@ -76,7 +76,9 @@ void main() {
             body: Align(
               alignment: Alignment.bottomCenter,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 25),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.screenEdge,
+                ),
                 child: MinderBottomNav(
                   current: NavTab.home,
                   onSelect: (tab) => selected = tab,
