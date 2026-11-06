@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 
 class AppColors {
   static const yellow = Color(0xFFFFD600);
@@ -14,14 +13,6 @@ class AppColors {
   static const darkTextPrimary = Color(0xFFF2F2F2);
   static const darkTextSecondary = Color(0xFF7A7A7A);
   static const darkTextTertiary = Color(0xFF4A4A4A);
-
-  static const lightBg = Color(0xFFF5F5F5);
-  static const lightSurface = Color(0xFFFFFFFF);
-  static const lightCard = Color(0xFFFFFFFF);
-  static const lightBorder = Color(0xFFEEEEEE);
-  static const lightTextPrimary = Color(0xFF0A0A0A);
-  static const lightTextSecondary = Color(0xFF888888);
-  static const lightAccent = Color(0xFFB8860B);
 
   static const success = Color(0xFF4CAF50);
   static const successDim = Color(0x1A4CAF50);
@@ -52,10 +43,8 @@ class AppTheme {
   static const fontFamily = 'NexaText';
   static const headingFontFamily = 'Nexa';
 
-  static bool get _isWindows => defaultTargetPlatform == TargetPlatform.windows;
-  static String get _baseFontFamily => _isWindows ? 'Segoe UI' : fontFamily;
-  static String get _headingFontFamily =>
-      _isWindows ? 'Segoe UI' : headingFontFamily;
+  static const _baseFontFamily = fontFamily;
+  static const _headingFontFamily = headingFontFamily;
   static List<String> get _fontFallback => const ['Arial'];
 
   static ThemeData dark() {
@@ -209,76 +198,6 @@ class AppTheme {
           fontWeight: FontWeight.w600,
         ),
         unselectedLabelStyle: TextStyle(fontSize: 11),
-      ),
-    );
-  }
-
-  static ThemeData light() {
-    return ThemeData(
-      useMaterial3: true,
-      fontFamily: _baseFontFamily,
-      fontFamilyFallback: _fontFallback,
-      brightness: Brightness.light,
-      scaffoldBackgroundColor: AppColors.lightBg,
-      colorScheme: const ColorScheme.light(
-        primary: AppColors.lightAccent,
-        onPrimary: Colors.white,
-        surface: AppColors.lightSurface,
-        onSurface: AppColors.lightTextPrimary,
-        outline: AppColors.lightBorder,
-        error: AppColors.error,
-      ),
-      cardTheme: CardThemeData(
-        color: AppColors.lightCard,
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        margin: EdgeInsets.zero,
-      ),
-      appBarTheme: AppBarTheme(
-        backgroundColor: AppColors.lightBg,
-        foregroundColor: AppColors.lightTextPrimary,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        centerTitle: false,
-        titleTextStyle: TextStyle(
-          fontFamily: _headingFontFamily,
-          fontFamilyFallback: _fontFallback,
-          color: AppColors.lightTextPrimary,
-          fontSize: 22,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -0.5,
-        ),
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: AppColors.lightSurface,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.lightBorder),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(color: AppColors.lightBorder),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: const BorderSide(
-            color: AppColors.lightAccent,
-            width: 1.5,
-          ),
-        ),
-        hintStyle: const TextStyle(color: AppColors.lightTextSecondary),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 14,
-        ),
-      ),
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
-        backgroundColor: AppColors.lightAccent,
-        foregroundColor: Colors.white,
-        elevation: 0,
       ),
     );
   }

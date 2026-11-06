@@ -7,7 +7,7 @@ part 'app_models.g.dart';
 @collection
 class Tag {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String name;
@@ -20,7 +20,7 @@ class Tag {
 @collection
 class KanbanBoard {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String title;
@@ -34,7 +34,7 @@ class KanbanBoard {
 @collection
 class KanbanColumn {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String boardUid;
@@ -49,7 +49,7 @@ class KanbanColumn {
 @collection
 class KanbanCard {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String columnUid;
@@ -57,14 +57,14 @@ class KanbanCard {
   late String title;
   late String description;
   late int position;
-  late int priority;          // 0=none 1=low 2=medium 3=high
+  late int priority; // 0=none 1=low 2=medium 3=high
   late int colorValue;
   DateTime? dueDate;
   late bool isCompleted;
   late DateTime createdAt;
   late DateTime updatedAt;
   late int syncVersion;
-  
+
   List<String> tags = [];
   List<String> checklistItemUids = [];
   List<String> linkedEntityUids = [];
@@ -76,7 +76,7 @@ class KanbanCard {
 @collection
 class Checklist {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String title;
@@ -87,7 +87,7 @@ class Checklist {
   late DateTime createdAt;
   late DateTime updatedAt;
   late int syncVersion;
-  
+
   List<String> tags = [];
   String? linkedEntityUid;
 }
@@ -95,11 +95,11 @@ class Checklist {
 @collection
 class ChecklistItem {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String checklistUid;
-  String? parentItemUid;      // для вложенных подпунктов
+  String? parentItemUid; // для вложенных подпунктов
   late String title;
   late bool isCompleted;
   late int position;
@@ -115,21 +115,21 @@ class ChecklistItem {
 @collection
 class EisenhowerTask {
   Id id = Isar.autoIncrement;
-  
+
   @Index(unique: true)
   late String uid;
   late String title;
   late String description;
-  late int quadrant;          // 1=важно+срочно 2=важно+несрочно 
-                               // 3=неважно+срочно 4=неважно+несрочно
+  late int quadrant; // 1=важно+срочно 2=важно+несрочно
+  // 3=неважно+срочно 4=неважно+несрочно
   late bool isCompleted;
   DateTime? dueDate;
   DateTime? reminderAt;
-  late int position;          // позиция внутри квадранта
+  late int position; // позиция внутри квадранта
   late DateTime createdAt;
   late DateTime updatedAt;
   late int syncVersion;
-  
+
   List<String> tags = [];
-  String? linkedEntityUid;    // связь с карточкой канбана, событием и т.д.
+  String? linkedEntityUid; // связь с карточкой канбана, событием и т.д.
 }

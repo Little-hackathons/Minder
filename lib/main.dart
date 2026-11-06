@@ -42,7 +42,6 @@ class MinderApp extends StatefulWidget {
 class _MinderAppState extends State<MinderApp> {
   static const _splashFadeDuration = Duration(milliseconds: 450);
 
-  final ThemeMode _themeMode = ThemeMode.dark;
   bool _ready = false;
   String? _startupError;
 
@@ -164,9 +163,7 @@ class _MinderAppState extends State<MinderApp> {
     return MaterialApp.router(
       title: 'Minder',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: _themeMode,
+      theme: AppTheme.dark(),
       routerConfig: router,
       locale: const Locale('ru'),
       supportedLocales: const [Locale('ru'), Locale('en')],

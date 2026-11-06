@@ -5,7 +5,6 @@ import 'package:uuid/uuid.dart';
 import 'package:minder/core/database/database_service.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/global_search.dart';
 
 class ChecklistsScreen extends ConsumerStatefulWidget {
   const ChecklistsScreen({super.key});
@@ -82,14 +81,6 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
     await _load();
   }
 
-  Future<void> _togglePin(Checklist checklist) async {
-    checklist.isPinned = !checklist.isPinned;
-    checklist.updatedAt = DateTime.now();
-    checklist.syncVersion++;
-    await DatabaseService.instance.saveChecklist(checklist);
-    await _load();
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -97,8 +88,8 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
         title: const Text('Списки'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search),
-            onPressed: () => showGlobalSearchDialog(context),
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => context.push('/settings'),
           ),
         ],
       ),
@@ -120,7 +111,6 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
                           await _load();
                         }
                       },
-                      onPin: () => _togglePin(cl),
                       onDelete: () => _deleteChecklist(cl),
                     );
                   },
@@ -140,13 +130,11 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
 class _ChecklistCard extends StatefulWidget {
   final Checklist checklist;
   final VoidCallback onTap;
-  final VoidCallback onPin;
   final VoidCallback onDelete;
 
   const _ChecklistCard({
     required this.checklist,
     required this.onTap,
-    required this.onPin,
     required this.onDelete,
   });
 
@@ -160,8 +148,6 @@ class _ChecklistCardState extends State<_ChecklistCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -191,40 +177,30 @@ class _ChecklistCardState extends State<_ChecklistCard> {
               vertical: 14,
             ),
             decoration: BoxDecoration(
-              color: isDark
-                  ? (_hovered ? AppColors.darkCardHover : AppColors.darkCard)
-                  : AppColors.lightCard,
+              color: _hovered ? AppColors.darkCardHover : AppColors.darkCard,
               borderRadius: BorderRadius.circular(AppRadius.lg),
-                boxShadow: _hovered
-                    ? [
-                        BoxShadow(
-                          color: AppColors.yellow.withValues(alpha: 0.12),
-                          blurRadius: 18,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : [],
+              boxShadow: _hovered
+                  ? [
+                      BoxShadow(
+                        color: AppColors.yellow.withValues(alpha: 0.12),
+                        blurRadius: 18,
+                        offset: const Offset(0, 4),
+                      ),
+                    ]
+                  : [],
             ),
             child: Row(
               children: [
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: widget.checklist.isPinned
-                        ? AppColors.yellowDim
-                        : isDark
-                            ? AppColors.darkBorder
-                            : AppColors.lightBorder,
+                    color: AppColors.darkBorder,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Icon(
-                    widget.checklist.isPinned
-                        ? Icons.push_pin_rounded
-                        : Icons.checklist_rounded,
+                    Icons.checklist_rounded,
                     size: 16,
-                    color: widget.checklist.isPinned
-                        ? AppColors.yellow
-                        : theme.colorScheme.onSurface.withValues(alpha: 0.4),
+                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -232,21 +208,6 @@ class _ChecklistCardState extends State<_ChecklistCard> {
                   child: Text(
                     widget.checklist.title,
                     style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                GestureDetector(
-                  onTap: widget.onPin,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Icon(
-                      widget.checklist.isPinned
-                          ? Icons.push_pin_rounded
-                          : Icons.push_pin_outlined,
-                      size: 16,
-                      color: widget.checklist.isPinned
-                          ? AppColors.yellow
-                          : theme.colorScheme.onSurface.withValues(alpha: 0.25),
-                    ),
                   ),
                 ),
               ],

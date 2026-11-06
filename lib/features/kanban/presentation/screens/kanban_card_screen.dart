@@ -148,7 +148,6 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
@@ -230,7 +229,7 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                  color: AppColors.darkCard,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
                 child: Row(

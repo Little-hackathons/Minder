@@ -199,7 +199,6 @@ class _BoardCardState extends State<_BoardCard> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final accent =
         _accents[widget.board.title.hashCode.abs() % _accents.length];
 
@@ -214,9 +213,7 @@ class _BoardCardState extends State<_BoardCard> {
           duration: const Duration(milliseconds: 180),
           clipBehavior: Clip.hardEdge,
           decoration: BoxDecoration(
-            color: isDark
-                ? (_hovered ? AppColors.darkCardHover : AppColors.darkCard)
-                : AppColors.lightCard,
+            color: _hovered ? AppColors.darkCardHover : AppColors.darkCard,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             boxShadow: _hovered
                 ? [

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:minder/features/today/today_screen.dart';
+import 'package:minder/features/home/home_screen.dart';
+import 'package:minder/features/settings/settings_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
 import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
@@ -10,14 +11,14 @@ import 'package:minder/features/eisenhower/presentation/screens/eisenhower_scree
 import 'package:minder/shared/widgets/main_shell.dart';
 
 final router = GoRouter(
-  initialLocation: '/today',
+  initialLocation: '/home',
   routes: [
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
       routes: [
         GoRoute(
-          path: '/today',
-          pageBuilder: (c, s) => _fade(const TodayScreen()),
+          path: '/home',
+          pageBuilder: (c, s) => _fade(const HomeScreen()),
         ),
         GoRoute(
           path: '/checklists',
@@ -52,6 +53,10 @@ final router = GoRouter(
           ],
         ),
         GoRoute(
+          path: '/settings',
+          pageBuilder: (c, s) => _slide(const SettingsScreen()),
+        ),
+        GoRoute(
           path: '/eisenhower',
           pageBuilder: (c, s) => _fade(const EisenhowerScreen()),
         ),
@@ -61,32 +66,32 @@ final router = GoRouter(
 );
 
 CustomTransitionPage _fade(Widget child) => CustomTransitionPage(
-  child: child,
-  transitionsBuilder: (_, animation, __, child) =>
-      FadeTransition(opacity: animation, child: child),
-  transitionDuration: const Duration(milliseconds: 200),
-);
+      child: child,
+      transitionsBuilder: (_, animation, __, child) =>
+          FadeTransition(opacity: animation, child: child),
+      transitionDuration: const Duration(milliseconds: 200),
+    );
 
 CustomTransitionPage _slide(Widget child) => CustomTransitionPage(
-  child: child,
-  transitionsBuilder: (_, animation, __, child) => SlideTransition(
-    position: animation.drive(
-      Tween(begin: const Offset(1, 0), end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeOutCubic)),
-    ),
-    child: child,
-  ),
-  transitionDuration: const Duration(milliseconds: 280),
-);
+      child: child,
+      transitionsBuilder: (_, animation, __, child) => SlideTransition(
+        position: animation.drive(
+          Tween(begin: const Offset(1, 0), end: Offset.zero)
+              .chain(CurveTween(curve: Curves.easeOutCubic)),
+        ),
+        child: child,
+      ),
+      transitionDuration: const Duration(milliseconds: 280),
+    );
 
 CustomTransitionPage _modal(Widget child) => CustomTransitionPage(
-  child: child,
-  transitionsBuilder: (_, animation, __, child) => SlideTransition(
-    position: animation.drive(
-      Tween(begin: const Offset(0, 1), end: Offset.zero)
-          .chain(CurveTween(curve: Curves.easeOutCubic)),
-    ),
-    child: child,
-  ),
-  transitionDuration: const Duration(milliseconds: 300),
-);
+      child: child,
+      transitionsBuilder: (_, animation, __, child) => SlideTransition(
+        position: animation.drive(
+          Tween(begin: const Offset(0, 1), end: Offset.zero)
+              .chain(CurveTween(curve: Curves.easeOutCubic)),
+        ),
+        child: child,
+      ),
+      transitionDuration: const Duration(milliseconds: 300),
+    );

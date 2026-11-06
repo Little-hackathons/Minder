@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import 'package:minder/core/database/database_service.dart';
 import 'package:minder/core/theme/app_theme.dart';
@@ -138,81 +137,8 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
     }
   }
 
-  Future<void> _convertToKanban(EisenhowerTask task) async {
-    // Получаем первую доску или создаём
-    final boards = await DatabaseService.instance.getBoards();
-    if (boards.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Сначала создай хотя бы одну доску')),
-      );
-      return;
-    }
-
-    // Показываем выбор доски
-    final board = await showDialog<KanbanBoard>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        title: const Text('Выбери доску'),
-        content: SizedBox(
-          width: 300,
-          child: ListView(
-            shrinkWrap: true,
-            children: boards
-                .map((b) => ListTile(
-                      title: Text(b.title),
-                      onTap: () => Navigator.pop(ctx, b),
-                    ))
-                .toList(),
-          ),
-        ),
-      ),
-    );
-
-    if (board == null) return;
-    final columns = await DatabaseService.instance.getColumns(board.uid);
-    if (columns.isEmpty) return;
-
-    final card = KanbanCard()
-      ..uid = const Uuid().v4()
-      ..columnUid = columns.first.uid
-      ..boardUid = board.uid
-      ..title = task.title
-      ..description = task.description
-      ..position = 0
-      ..priority = task.quadrant == 1
-          ? 3
-          : task.quadrant == 2
-              ? 2
-              : 1
-      ..colorValue = Colors.transparent.value
-      ..isCompleted = false
-      ..createdAt = DateTime.now()
-      ..updatedAt = DateTime.now()
-      ..syncVersion = 1;
-
-    await DatabaseService.instance.saveCard(card);
-    task.linkedEntityUid = card.uid;
-    await DatabaseService.instance.saveTask(task);
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Перенесено в "${board.title}"'),
-          action: SnackBarAction(
-            label: 'Открыть',
-            textColor: AppColors.yellow,
-            onPressed: () => context.go('/kanban/${board.uid}'),
-          ),
-        ),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width > 700;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Матрица'),
@@ -228,23 +154,13 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
           : Column(
               children: [
                 Expanded(
-                  child: isDesktop
-                      ? _DesktopMatrix(
-                          tasksByQuadrant: _tasksByQuadrant,
-                          onAdd: _addTask,
-                          onMove: _moveTask,
-                          onToggle: _toggleTask,
-                          onConvert: _convertToKanban,
-                          onDelete: _deleteTask,
-                        )
-                      : _MobileMatrix(
-                          tasksByQuadrant: _tasksByQuadrant,
-                          onAdd: _addTask,
-                          onMove: _moveTask,
-                          onToggle: _toggleTask,
-                          onConvert: _convertToKanban,
-                          onDelete: _deleteTask,
-                        ),
+                  child: _MobileMatrix(
+                    tasksByQuadrant: _tasksByQuadrant,
+                    onAdd: _addTask,
+                    onMove: _moveTask,
+                    onToggle: _toggleTask,
+                    onDelete: _deleteTask,
+                  ),
                 ),
               ],
             ),
@@ -266,7 +182,7 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
           '📅 Важно + Несрочно — планируй\n'
           '📬 Неважно + Срочно — делегируй\n'
           '🗑 Неважно + Несрочно — удали\n\n'
-          'Долгое нажатие на задачу — переместить в другой квадрант или конвертировать в карточку канбана.',
+          'Долгое нажатие на задачу — переместить в другой квадрант.',
         ),
         actions: [
           TextButton(
@@ -295,174 +211,6 @@ class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
   }
 }
 
-// ─── ДЕСКТОП — 2x2 сетка ─────────────────────────────────────────────────────
-
-class _DesktopMatrix extends StatelessWidget {
-  final Map<int, List<EisenhowerTask>> tasksByQuadrant;
-  final Function(int) onAdd;
-  final Function(EisenhowerTask, int) onMove;
-  final Function(EisenhowerTask) onToggle;
-  final Function(EisenhowerTask) onConvert;
-  final Function(EisenhowerTask) onDelete;
-
-  const _DesktopMatrix({
-    required this.tasksByQuadrant,
-    required this.onAdd,
-    required this.onMove,
-    required this.onToggle,
-    required this.onConvert,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          // Оси
-          const Row(
-            children: [
-              SizedBox(width: 80),
-              Expanded(
-                child: Center(
-                  child: Text('СРОЧНО',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.error,
-                        letterSpacing: 1.5,
-                      )),
-                ),
-              ),
-              Expanded(
-                child: Center(
-                  child: Text('НЕ СРОЧНО',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.darkTextSecondary,
-                        letterSpacing: 1.5,
-                      )),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: Row(
-              children: [
-                // Ось Y
-                const SizedBox(
-                  width: 80,
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: RotatedBox(
-                            quarterTurns: 3,
-                            child: Text('ВАЖНО',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.error,
-                                  letterSpacing: 1.5,
-                                )),
-                          ),
-                        ),
-                      ),
-                      Expanded(
-                        child: Center(
-                          child: RotatedBox(
-                            quarterTurns: 3,
-                            child: Text('НЕ ВАЖНО',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.darkTextSecondary,
-                                  letterSpacing: 1.5,
-                                )),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                // Квадранты
-                Expanded(
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _Quadrant(
-                                quadrant: 1,
-                                tasks: tasksByQuadrant[1]!,
-                                onAdd: onAdd,
-                                onMove: onMove,
-                                onToggle: onToggle,
-                                onConvert: onConvert,
-                                onDelete: onDelete,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _Quadrant(
-                                quadrant: 2,
-                                tasks: tasksByQuadrant[2]!,
-                                onAdd: onAdd,
-                                onMove: onMove,
-                                onToggle: onToggle,
-                                onConvert: onConvert,
-                                onDelete: onDelete,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: _Quadrant(
-                                quadrant: 3,
-                                tasks: tasksByQuadrant[3]!,
-                                onAdd: onAdd,
-                                onMove: onMove,
-                                onToggle: onToggle,
-                                onConvert: onConvert,
-                                onDelete: onDelete,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: _Quadrant(
-                                quadrant: 4,
-                                tasks: tasksByQuadrant[4]!,
-                                onAdd: onAdd,
-                                onMove: onMove,
-                                onToggle: onToggle,
-                                onConvert: onConvert,
-                                onDelete: onDelete,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 // ─── МОБИЛЬНЫЙ — прокрутка ───────────────────────────────────────────────────
 
 class _MobileMatrix extends StatelessWidget {
@@ -470,7 +218,6 @@ class _MobileMatrix extends StatelessWidget {
   final Function(int) onAdd;
   final Function(EisenhowerTask, int) onMove;
   final Function(EisenhowerTask) onToggle;
-  final Function(EisenhowerTask) onConvert;
   final Function(EisenhowerTask) onDelete;
 
   const _MobileMatrix({
@@ -478,7 +225,6 @@ class _MobileMatrix extends StatelessWidget {
     required this.onAdd,
     required this.onMove,
     required this.onToggle,
-    required this.onConvert,
     required this.onDelete,
   });
 
@@ -494,7 +240,6 @@ class _MobileMatrix extends StatelessWidget {
             onAdd: onAdd,
             onMove: onMove,
             onToggle: onToggle,
-            onConvert: onConvert,
             onDelete: onDelete,
             compact: true,
           ),
@@ -513,7 +258,6 @@ class _Quadrant extends StatelessWidget {
   final Function(int) onAdd;
   final Function(EisenhowerTask, int) onMove;
   final Function(EisenhowerTask) onToggle;
-  final Function(EisenhowerTask) onConvert;
   final Function(EisenhowerTask) onDelete;
   final bool compact;
 
@@ -523,7 +267,6 @@ class _Quadrant extends StatelessWidget {
     required this.onAdd,
     required this.onMove,
     required this.onToggle,
-    required this.onConvert,
     required this.onDelete,
     this.compact = false,
   });
@@ -576,7 +319,6 @@ class _Quadrant extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return DragTarget<EisenhowerTask>(
       onAcceptWithDetails: (details) => onMove(details.data, quadrant),
@@ -585,11 +327,8 @@ class _Quadrant extends StatelessWidget {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           decoration: BoxDecoration(
-            color: isHighlighted
-                ? _color.withOpacity(0.08)
-                : isDark
-                    ? AppColors.darkCard
-                    : AppColors.lightCard,
+            color:
+                isHighlighted ? _color.withOpacity(0.08) : AppColors.darkCard,
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(
               color: isHighlighted
@@ -684,7 +423,6 @@ class _Quadrant extends StatelessWidget {
           color: _color,
           onToggle: () => onToggle(task),
           onMove: (q) => onMove(task, q),
-          onConvert: () => onConvert(task),
           onDelete: () => onDelete(task),
         ),
       ),
@@ -698,7 +436,6 @@ class _TaskItem extends StatelessWidget {
   final Color color;
   final VoidCallback onToggle;
   final Function(int) onMove;
-  final VoidCallback onConvert;
   final VoidCallback onDelete;
 
   const _TaskItem({
@@ -706,7 +443,6 @@ class _TaskItem extends StatelessWidget {
     required this.color,
     required this.onToggle,
     required this.onMove,
-    required this.onConvert,
     required this.onDelete,
   });
 
@@ -840,16 +576,6 @@ class _TaskItem extends StatelessWidget {
               );
             }),
             const Divider(),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.view_kanban_rounded,
-                  color: AppColors.yellow),
-              title: const Text('Создать карточку канбана'),
-              onTap: () {
-                Navigator.pop(ctx);
-                onConvert();
-              },
-            ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Icons.delete_outline_rounded,

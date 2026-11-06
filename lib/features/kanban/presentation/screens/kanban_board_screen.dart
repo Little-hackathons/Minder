@@ -57,31 +57,6 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     }
   }
 
-  Future<void> _addColumn() async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => _InputDialog(
-        title: 'Новая колонка',
-        hint: 'Название колонки',
-        controller: controller,
-      ),
-    );
-    if (result != null && result.isNotEmpty) {
-      final col = KanbanColumn()
-        ..uid = const Uuid().v4()
-        ..boardUid = widget.boardUid
-        ..title = result
-        ..position = _columns.length
-        ..colorValue = Colors.transparent.value
-        ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now()
-        ..syncVersion = 1;
-      await DatabaseService.instance.saveColumn(col);
-      await _load();
-    }
-  }
-
   Future<void> _addCard(String columnUid) async {
     final controller = TextEditingController();
     final result = await showDialog<String>(
@@ -197,26 +172,17 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
             color: AppColors.error,
             onPressed: _deleteBoard,
           ),
-          TextButton.icon(
-            onPressed: _addColumn,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Колонка'),
-            style: TextButton.styleFrom(foregroundColor: AppColors.yellow),
-          ),
         ],
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _columns.isEmpty
-              ? _EmptyBoard(onAddColumn: _addColumn)
+              ? const _EmptyBoard()
               : ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  itemCount: _columns.length + 1,
+                  itemCount: _columns.length,
                   itemBuilder: (ctx, i) {
-                    if (i == _columns.length) {
-                      return _AddColumnButton(onTap: _addColumn);
-                    }
                     final col = _columns[i];
                     final cards = _cards[col.uid] ?? [];
                     return _KanbanColumn(
@@ -267,7 +233,6 @@ class _KanbanColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final colWidth = isDesktop ? 300.0 : 260.0;
 
     return Container(
@@ -280,7 +245,7 @@ class _KanbanColumn extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+              color: AppColors.darkCard,
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
@@ -350,7 +315,7 @@ class _KanbanColumn extends StatelessWidget {
                             margin: const EdgeInsets.only(bottom: 8),
                             padding: const EdgeInsets.symmetric(vertical: 10),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkCard : AppColors.lightCard,
+                              color: AppColors.darkCard,
                               borderRadius: BorderRadius.circular(AppRadius.md),
                             ),
                             child: Row(
@@ -359,13 +324,15 @@ class _KanbanColumn extends StatelessWidget {
                                 Icon(
                                   Icons.add_rounded,
                                   size: 16,
-                                  color: theme.colorScheme.onSurface.withOpacity(0.4),
+                                  color: theme.colorScheme.onSurface
+                                      .withOpacity(0.4),
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
                                   'Добавить карточку',
                                   style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface.withOpacity(0.4),
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.4),
                                   ),
                                 ),
                               ],
@@ -411,7 +378,6 @@ class _KanbanCardWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
 
     return Draggable<Map<String, dynamic>>(
       data: {'card': card},
@@ -421,19 +387,17 @@ class _KanbanCardWidget extends StatelessWidget {
           width: 260,
           child: _CardContent(
             card: card,
-            isDark: isDark,
             theme: theme,
             opacity: 0.85,
           ),
         ),
       ),
-      childWhenDragging: Opacity(
-          opacity: 0.3,
-          child: _CardContent(card: card, isDark: isDark, theme: theme)),
+      childWhenDragging:
+          Opacity(opacity: 0.3, child: _CardContent(card: card, theme: theme)),
       child: GestureDetector(
         onTap: onTap,
         onLongPress: () => _showMoveMenu(context),
-        child: _CardContent(card: card, isDark: isDark, theme: theme),
+        child: _CardContent(card: card, theme: theme),
       ),
     );
   }
@@ -488,13 +452,11 @@ class _KanbanCardWidget extends StatelessWidget {
 
 class _CardContent extends StatelessWidget {
   final KanbanCard card;
-  final bool isDark;
   final ThemeData theme;
   final double opacity;
 
   const _CardContent({
     required this.card,
-    required this.isDark,
     required this.theme,
     this.opacity = 1.0,
   });
@@ -539,7 +501,7 @@ class _CardContent extends StatelessWidget {
         child: Container(
           margin: const EdgeInsets.only(bottom: 8),
           decoration: BoxDecoration(
-            color: isDark ? AppColors.darkCard : AppColors.lightCard,
+            color: AppColors.darkCard,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: hasPriority
                 ? Border.all(
@@ -563,60 +525,61 @@ class _CardContent extends StatelessWidget {
                     ),
                   ),
                 ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.title,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                      decoration:
-                          card.isCompleted ? TextDecoration.lineThrough : null,
-                      color: card.isCompleted
-                          ? theme.colorScheme.onSurface.withOpacity(0.4)
-                          : null,
-                    ),
-                  ),
-                  if (card.description.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      card.description,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
+                      card.title,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        decoration: card.isCompleted
+                            ? TextDecoration.lineThrough
+                            : null,
+                        color: card.isCompleted
+                            ? theme.colorScheme.onSurface.withOpacity(0.4)
+                            : null,
+                      ),
+                    ),
+                    if (card.description.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        card.description,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
+                    const SizedBox(height: 8),
+                    // Теги приоритета и дедлайна
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 4,
+                      children: [
+                        if (hasPriority)
+                          _Tag(
+                            label: _priorityLabel(card.priority),
+                            color: priorityColor,
+                          ),
+                        if (hasDue)
+                          _Tag(
+                            label:
+                                DateFormat('d MMM', 'ru').format(card.dueDate!),
+                            color: isOverdue
+                                ? AppColors.error
+                                : AppColors.darkTextSecondary,
+                            icon: isOverdue
+                                ? Icons.warning_rounded
+                                : Icons.calendar_today_rounded,
+                          ),
+                      ],
                     ),
                   ],
-                  const SizedBox(height: 8),
-                  // Теги приоритета и дедлайна
-                  Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
-                    children: [
-                      if (hasPriority)
-                        _Tag(
-                          label: _priorityLabel(card.priority),
-                          color: priorityColor,
-                        ),
-                      if (hasDue)
-                        _Tag(
-                          label:
-                              DateFormat('d MMM', 'ru').format(card.dueDate!),
-                          color: isOverdue
-                              ? AppColors.error
-                              : AppColors.darkTextSecondary,
-                          icon: isOverdue
-                              ? Icons.warning_rounded
-                              : Icons.calendar_today_rounded,
-                        ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
@@ -659,49 +622,8 @@ class _Tag extends StatelessWidget {
   }
 }
 
-class _AddColumnButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _AddColumnButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 200,
-        margin: const EdgeInsets.only(right: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isDark ? AppColors.darkCard : AppColors.lightCard,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: AppColors.darkBorder,
-            style: BorderStyle.solid,
-          ),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.add_rounded, color: AppColors.yellow, size: 28),
-            const SizedBox(height: 8),
-            Text(
-              'Новая колонка',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: AppColors.yellow,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _EmptyBoard extends StatelessWidget {
-  final VoidCallback onAddColumn;
-  const _EmptyBoard({required this.onAddColumn});
+  const _EmptyBoard();
 
   @override
   Widget build(BuildContext context) {
@@ -718,17 +640,6 @@ class _EmptyBoard extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withOpacity(0.35),
               )),
           const SizedBox(height: 8),
-          Text('Создай первую колонку', style: theme.textTheme.bodySmall),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: onAddColumn,
-            icon: const Icon(Icons.add),
-            label: const Text('Создать колонку'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.yellow,
-              foregroundColor: Colors.black,
-            ),
-          ),
         ],
       ),
     );

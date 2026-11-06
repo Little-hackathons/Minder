@@ -96,13 +96,6 @@ class DatabaseService {
     });
   }
 
-  Future<void> deleteColumn(String uid) async {
-    await db.writeTxn(() async {
-      await db.kanbanCards.filter().columnUidEqualTo(uid).deleteAll();
-      await db.kanbanColumns.filter().uidEqualTo(uid).deleteAll();
-    });
-  }
-
   Future<void> deleteCard(String uid) async {
     await db.writeTxn(() async {
       await db.kanbanCards.filter().uidEqualTo(uid).deleteAll();
@@ -111,13 +104,8 @@ class DatabaseService {
 
   // ─── ЧЕКЛИСТЫ ──────────────────────────────────────────────────────────────
 
-  Future<List<Checklist>> getChecklists({bool templatesOnly = false}) async {
-    return db.checklists
-        .filter()
-        .isTemplateEqualTo(templatesOnly)
-        .sortByIsPinnedDesc()
-        .thenByUpdatedAtDesc()
-        .findAll();
+  Future<List<Checklist>> getChecklists() async {
+    return db.checklists.where().sortByUpdatedAtDesc().findAll();
   }
 
   Future<List<ChecklistItem>> getChecklistItems(String checklistUid) async {
@@ -180,77 +168,5 @@ class DatabaseService {
     await db.writeTxn(() async {
       await db.eisenhowerTasks.filter().uidEqualTo(uid).deleteAll();
     });
-  }
-
-  // ─── ГЛОБАЛЬНЫЙ ПОИСК ──────────────────────────────────────────────────────
-
-  Future<Map<String, List<dynamic>>> globalSearch(String query) async {
-    final q = query.toLowerCase();
-
-    final cards = await db.kanbanCards
-        .filter()
-        .titleContains(q, caseSensitive: false)
-        .findAll();
-
-    final tasks = await db.eisenhowerTasks
-        .filter()
-        .titleContains(q, caseSensitive: false)
-        .findAll();
-
-    final checklists = await db.checklists
-        .filter()
-        .titleContains(q, caseSensitive: false)
-        .findAll();
-
-    return {
-      'cards': cards,
-      'tasks': tasks,
-      'checklists': checklists,
-    };
-  }
-
-  // ─── ДАННЫЕ ДЛЯ ЭКРАНА «МОЙ ДЕНЬ» ─────────────────────────────────────────
-
-  Future<Map<String, List<dynamic>>> getTodayData() async {
-    final now = DateTime.now();
-    final todayStart = DateTime(now.year, now.month, now.day);
-    final weekEnd = DateTime(
-      todayStart.year,
-      todayStart.month,
-      todayStart.day + 7,
-      23,
-      59,
-      59,
-    );
-
-    final dueSoonCards = await db.kanbanCards
-        .filter()
-        .isCompletedEqualTo(false)
-        .dueDateIsNotNull()
-        .dueDateBetween(todayStart, weekEnd)
-        .findAll();
-
-    final overdueCards = await db.kanbanCards
-        .filter()
-        .isCompletedEqualTo(false)
-        .dueDateIsNotNull()
-        .dueDateLessThan(todayStart)
-        .findAll();
-
-    final activeTasks = await db.eisenhowerTasks
-        .filter()
-        .isCompletedEqualTo(false)
-        .quadrantEqualTo(1) // важно+срочно первыми
-        .findAll();
-
-    final pinnedChecklists =
-        await db.checklists.filter().isPinnedEqualTo(true).findAll();
-
-    return {
-      'due_soon': dueSoonCards,
-      'overdue': overdueCards,
-      'urgent_tasks': activeTasks,
-      'checklists': pinnedChecklists,
-    };
   }
 }
