@@ -48,3 +48,8 @@ app.*.map.json
 .env
 *.env
 .claude/settings.local.json
+
+# Isar core downloaded by test/tool/inspect_backup_test.dart on desktop
+isar.dll
+libisar.so
+libisar.dylib
