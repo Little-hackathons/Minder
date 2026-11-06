@@ -60,3 +60,51 @@ List<KanbanCard> dashboardCards(Iterable<KanbanCard> cards, DateTime now) {
     });
   return list;
 }
+
+/// Board label on the boards screen, computed from the board's active cards
+/// (not «Выполнено»). Checked top to bottom, the first match wins.
+enum BoardLabel {
+  /// An overdue card, or a high-priority card due today/tomorrow.
+  important(Urgency.stage1),
+
+  /// Any other card due today/tomorrow.
+  deadlines(Urgency.stage2),
+
+  /// At least [manyTasksThreshold] cards «В работе».
+  manyTasks(Urgency.stage3),
+
+  /// Everything else.
+  noProblems(Urgency.stage4);
+
+  const BoardLabel(this.urgency);
+  final Urgency urgency;
+
+  static const manyTasksThreshold = 5;
+}
+
+BoardLabel boardLabel(Iterable<KanbanCard> cards, DateTime now) {
+  final active = cards.where((c) => c.status != CardStatus.done).toList();
+  bool soon(KanbanCard c) =>
+      c.dueDate != null && isDueTodayOrTomorrow(c.dueDate!, now);
+
+  if (active.any(
+    (c) =>
+        (c.dueDate != null && isOverdue(c.dueDate!, now)) ||
+        (c.priority == CardPriority.high.value && soon(c)),
+  )) {
+    return BoardLabel.important;
+  }
+  if (active.any(soon)) return BoardLabel.deadlines;
+  final inProgress =
+      active.where((c) => c.status == CardStatus.inProgress).length;
+  if (inProgress >= BoardLabel.manyTasksThreshold) return BoardLabel.manyTasks;
+  return BoardLabel.noProblems;
+}
+
+/// Colour of a deadline: red when overdue, orange for today/tomorrow,
+/// null (neutral) otherwise.
+Urgency? deadlineUrgency(DateTime due, DateTime now) {
+  if (isOverdue(due, now)) return Urgency.stage1;
+  if (isDueTodayOrTomorrow(due, now)) return Urgency.stage2;
+  return null;
+}

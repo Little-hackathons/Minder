@@ -164,5 +164,31 @@
         "type": "String"
       }
     }
-  }
+  },
+  "kanbanTitle": "Канбан",
+  "kanbanEmptyTitle": "Нет досок",
+  "kanbanEmptyHint": "Создай первую доску",
+  "boardLabelImportant": "Важное!",
+  "boardLabelDeadlines": "Дедлайны!",
+  "boardLabelManyTasks": "Много задач",
+  "boardLabelNoProblems": "Нет проблем",
+  "statusNotStarted": "Не начаты",
+  "statusInProgress": "В работе",
+  "statusDone": "Выполнено",
+  "priorityNone": "Нет",
+  "priorityLow": "Низкий",
+  "priorityMedium": "Средний",
+  "priorityHigh": "Высокий",
+  "kanbanAddCard": "Добавить карточку",
+  "kanbanDeleteBoard": "Удалить доску",
+  "kanbanDeleteBoardMessage": "Доска и все её карточки будут удалены. Это действие нельзя отменить",
+  "cardPriority": "Приоритет",
+  "cardDeadline": "Дедлайн",
+  "cardDescription": "Описание",
+  "cardTitleHint": "Название карточки...",
+  "cardDescriptionHint": "Добавь описание...",
+  "cardNoDeadline": "Без дедлайна",
+  "cardClearDeadline": "Убрать дедлайн",
+  "cardDelete": "Удалить карточку",
+  "cardUntitled": "Без названия"
 }

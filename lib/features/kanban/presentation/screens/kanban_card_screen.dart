@@ -1,360 +1,419 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:minder/core/database/database_service.dart';
+import 'package:minder/core/logic/kanban_logic.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/kanban_repository.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/features/kanban/kanban_ui.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 
-bool _isCompletedColumnTitle(String title) {
-  final normalized = title.trim().toLowerCase();
-  return normalized == 'готово' ||
-      normalized == 'выполненные' ||
-      normalized == 'выполнено' ||
-      normalized == 'done' ||
-      normalized == 'completed';
-}
-
+/// Card editor (Figma 177:329): title, priority, deadline and description.
+/// Saves on its own: text shortly after typing stops, the rest at once.
 class KanbanCardScreen extends ConsumerStatefulWidget {
-  final String cardUid;
   const KanbanCardScreen({super.key, required this.cardUid});
+
+  final String cardUid;
 
   @override
   ConsumerState<KanbanCardScreen> createState() => _KanbanCardScreenState();
 }
 
 class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
+  final _title = TextEditingController();
+  final _description = TextEditingController();
+  bool _loaded = false;
+  bool _deleted = false;
+  Timer? _debounce;
+  late final KanbanRepository _repo;
+
+  /// Latest version of the card, kept for [dispose] (ref is unusable there).
   KanbanCard? _card;
-  KanbanColumn? _column;
-  final _titleController = TextEditingController();
-  final _descController = TextEditingController();
-  bool _loading = true;
-  bool _hasChanges = false;
 
   @override
   void initState() {
     super.initState();
-    _load();
+    _repo = ref.read(kanbanRepositoryProvider);
   }
 
   @override
   void dispose() {
-    _titleController.dispose();
-    _descController.dispose();
+    _debounce?.cancel();
+    if (!_deleted) _flushOnLeave();
+    _title.dispose();
+    _description.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final db = DatabaseService.instance;
-    final boards = await db.getBoards();
-    KanbanCard? found;
-    KanbanColumn? foundColumn;
-    for (final board in boards) {
-      final columns = await db.getColumns(board.uid);
-      for (final col in columns) {
-        final cards = await db.getCards(col.uid);
-        for (final card in cards) {
-          if (card.uid == widget.cardUid) {
-            found = card;
-            foundColumn = col;
-            break;
-          }
-        }
-        if (found != null) break;
-      }
-      if (found != null) break;
-    }
-    if (mounted && found != null) {
-      setState(() {
-        _card = found;
-        _column = foundColumn;
-        _titleController.text = found!.title;
-        _descController.text = found.description;
-        _loading = false;
-      });
-    }
+  void _scheduleSave() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), _saveText);
   }
 
-  Future<void> _save() async {
-    if (_card == null) return;
-    _card!.title = _titleController.text;
-    _card!.description = _descController.text;
-    _card!.isCompleted = _isCompletedColumnTitle(_column?.title ?? '');
-    _card!.updatedAt = DateTime.now();
-    _card!.syncVersion++;
-    await DatabaseService.instance.saveCard(_card!);
-    setState(() => _hasChanges = false);
+  Future<void> _saveText() => _repo.updateCard(
+        widget.cardUid,
+        title: _title.text.trim(),
+        description: _description.text,
+      );
+
+  /// On leaving: save the text; a card left completely empty (a «+» tapped
+  /// by mistake) is removed, one with only a missing title gets a name.
+  void _flushOnLeave() {
+    final card = _card;
+    final title = _title.text.trim();
+    if (card == null) return;
+    final empty = title.isEmpty &&
+        _description.text.trim().isEmpty &&
+        card.dueDate == null &&
+        card.priority == CardPriority.none.value;
+    if (empty) {
+      _repo.deleteCard(widget.cardUid);
+      return;
+    }
+    _repo.updateCard(
+      widget.cardUid,
+      title: title.isEmpty ? _untitled : title,
+      description: _description.text,
+    );
   }
 
-  Future<void> _pickDueDate() async {
+  String _untitled = '';
+
+  Future<void> _pickDate(KanbanCard card) async {
+    final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _card?.dueDate ?? DateTime.now(),
-      firstDate: DateTime.now().subtract(const Duration(days: 1)),
-      lastDate: DateTime.now().add(const Duration(days: 365 * 2)),
-      builder: (ctx, child) => Theme(
-        data: Theme.of(ctx).copyWith(
-          colorScheme: Theme.of(ctx).colorScheme.copyWith(
-                primary: AppColors.yellow,
-                onPrimary: Colors.black,
-              ),
-        ),
-        child: child!,
-      ),
+      initialDate: card.dueDate ?? now,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 10),
+      locale: Locale(context.localeName),
     );
     if (picked != null) {
-      setState(() {
-        _card!.dueDate = picked;
-        _hasChanges = true;
-      });
+      await _repo.updateCard(widget.cardUid, dueDate: picked);
     }
   }
 
   Future<void> _delete() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        title: const Text('Удалить карточку?'),
-        content: const Text('Это действие нельзя отменить'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child:
-                const Text('Удалить', style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.confirmDeleteTitle,
+      message: l10n.confirmIrreversible,
+      confirmLabel: l10n.commonDelete,
     );
-    if (confirm == true && _card != null) {
-      await DatabaseService.instance.deleteCard(_card!.uid);
-      if (!mounted) return;
-
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.go('/kanban/${_card!.boardUid}');
-      }
-    }
+    if (!ok) return;
+    _deleted = true;
+    _debounce?.cancel();
+    await _repo.deleteCard(widget.cardUid);
+    if (mounted) context.pop();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    _untitled = l10n.cardUntitled;
+    final card = ref
+        .watch(allCardsProvider)
+        .valueOrNull
+        ?.where((c) => c.uid == widget.cardUid)
+        .firstOrNull;
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
+    _card = card ?? _card;
 
-    if (_loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    if (card != null && !_loaded) {
+      _loaded = true;
+      _title.text = card.title;
+      _description.text = card.description;
     }
 
     return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: const Icon(Icons.close_rounded),
-          onPressed: () async {
-            if (_hasChanges) await _save();
-            if (!mounted) return;
-
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/kanban/${_card!.boardUid}');
-            }
-          },
-        ),
-        actions: [
-          if (_hasChanges)
-            TextButton(
-              onPressed: _save,
-              child: const Text('Сохранить',
-                  style: TextStyle(color: AppColors.yellow)),
-            ),
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: AppColors.error,
-            onPressed: _delete,
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _titleController,
-                    style: theme.textTheme.headlineMedium,
-                    decoration: const InputDecoration(
-                      border: InputBorder.none,
-                      hintText: 'Название задачи',
-                      contentPadding: EdgeInsets.zero,
-                      fillColor: Colors.transparent,
+      body: MinderBackground(
+        child: SafeArea(
+          bottom: false,
+          child: card == null
+              ? const SizedBox.shrink()
+              : SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.screenEdge,
+                    44,
+                    AppSpacing.screenEdge,
+                    MediaQuery.viewPaddingOf(context).bottom + 24,
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.block,
+                      borderRadius: BorderRadius.circular(AppRadius.block),
                     ),
-                    maxLines: null,
-                    onChanged: (_) => setState(() => _hasChanges = true),
+                    child: _content(context, card, now),
                   ),
                 ),
-              ],
-            ),
-            const SizedBox(height: 20),
-            const Divider(),
-            const SizedBox(height: 16),
-            const _FieldLabel(label: 'Приоритет'),
-            const SizedBox(height: 8),
-            _PrioritySelector(
-              value: _card!.priority,
-              onChange: (p) => setState(() {
-                _card!.priority = p;
-                _hasChanges = true;
-              }),
-            ),
-            const SizedBox(height: 20),
-            const _FieldLabel(label: 'Дедлайн'),
-            const SizedBox(height: 8),
-            GestureDetector(
-              onTap: _pickDueDate,
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
+        ),
+      ),
+    );
+  }
+
+  Widget _content(BuildContext context, KanbanCard card, DateTime now) {
+    final l10n = context.l10n;
+    final due = card.dueDate;
+    final dueColor = due == null
+        ? AppColors.primary
+        : deadlineUrgency(due, now)?.color ?? AppColors.primary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: l10n.commonBack,
+                onPressed: () => context.pop(),
+                icon: const AppIcon(
+                  AppIcons.back,
+                  size: 20,
+                  color: AppColors.primary,
                 ),
-                decoration: BoxDecoration(
-                  color: AppColors.darkCard,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: l10n.cardDelete,
+                onPressed: _delete,
+                icon: const AppIcon(
+                  AppIcons.trash,
+                  height: 30,
+                  color: AppColors.grey,
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.calendar_today_rounded,
-                      size: 16,
-                      color: _card!.dueDate != null
-                          ? AppColors.yellow
-                          : theme.colorScheme.onSurface.withOpacity(0.4),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      _card!.dueDate != null
-                          ? DateFormat('d MMMM yyyy', 'ru')
-                              .format(_card!.dueDate!)
-                          : 'Установить дедлайн',
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: _card!.dueDate != null
-                            ? null
-                            : theme.colorScheme.onSurface.withOpacity(0.4),
-                      ),
-                    ),
-                    const Spacer(),
-                    if (_card!.dueDate != null)
-                      GestureDetector(
-                        onTap: () => setState(() {
-                          _card!.dueDate = null;
-                          _hasChanges = true;
-                        }),
-                        child: Icon(
-                          Icons.close_rounded,
-                          size: 16,
-                          color: theme.colorScheme.onSurface.withOpacity(0.3),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(29, 8, 29, 0),
+          child: TextField(
+            controller: _title,
+            onChanged: (_) => _scheduleSave(),
+            autofocus: card.title.isEmpty,
+            minLines: 1,
+            maxLines: null,
+            textCapitalization: TextCapitalization.sentences,
+            style: context.text.titleSection,
+            decoration: InputDecoration(
+              hintText: l10n.cardTitleHint,
+              hintStyle: context.text.titleSection.copyWith(
+                color: AppColors.grey,
+              ),
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+              isDense: true,
+            ),
+          ),
+        ),
+        Container(
+          height: 1,
+          margin: const EdgeInsets.fromLTRB(22, 4, 22, 0),
+          color: AppColors.grey,
+        ),
+        const SizedBox(height: 26),
+        _SectionTab(title: l10n.cardPriority),
+        const SizedBox(height: 21),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 17),
+          child: _PrioritySelector(
+            value: CardPriority.of(card.priority),
+            onChanged: (p) =>
+                _repo.updateCard(widget.cardUid, priority: p.value),
+          ),
+        ),
+        const SizedBox(height: 27),
+        _SectionTab(title: l10n.cardDeadline),
+        const SizedBox(height: 16),
+        Center(
+          child: SizedBox(
+            width: 297,
+            child: Material(
+              color: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                side: BorderSide(color: dueColor, width: 2),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => _pickDate(card),
+                child: SizedBox(
+                  height: 54,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 16),
+                      AppIcon(AppIcons.listTimed, size: 22, color: dueColor),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          due == null
+                              ? l10n.cardNoDeadline
+                              : DateFormat('d MMMM y', context.localeName)
+                                  .format(due),
+                          style: context.text.body.copyWith(
+                            color:
+                                due == null ? AppColors.grey : AppColors.white,
+                          ),
                         ),
                       ),
-                  ],
+                      if (due != null)
+                        IconButton(
+                          tooltip: l10n.cardClearDeadline,
+                          onPressed: () => _repo.updateCard(
+                            widget.cardUid,
+                            clearDueDate: true,
+                          ),
+                          icon: const AppIcon(
+                            AppIcons.close,
+                            size: 13,
+                            color: AppColors.grey,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 20),
-            const _FieldLabel(label: 'Описание'),
-            const SizedBox(height: 8),
-            TextField(
-              controller: _descController,
-              maxLines: 6,
-              decoration: const InputDecoration(
-                hintText: 'Добавь описание или заметки...',
-              ),
-              onChanged: (_) => setState(() => _hasChanges = true),
+          ),
+        ),
+        const SizedBox(height: 27),
+        _SectionTab(title: l10n.cardDescription),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
+          child: TextField(
+            controller: _description,
+            onChanged: (_) => _scheduleSave(),
+            minLines: 3,
+            maxLines: null,
+            textCapitalization: TextCapitalization.sentences,
+            keyboardType: TextInputType.multiline,
+            style: context.text.body,
+            decoration: InputDecoration(
+              hintText: l10n.cardDescriptionHint,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: EdgeInsets.zero,
+              isDense: true,
             ),
-            const SizedBox(height: 40),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Section title of the card screen: a plate with rounded top corners on a
+/// 2 px line across the block («Приоритет», «Дедлайн», «Описание»).
+class _SectionTab extends StatelessWidget {
+  const _SectionTab({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: const EdgeInsets.only(left: 32),
+            padding: const EdgeInsets.fromLTRB(4, 3, 18, 3),
+            decoration: const BoxDecoration(
+              color: AppColors.darkened,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.card),
+              ),
+            ),
+            child: Text(
+              title,
+              style: context.text.titleSection.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+        Container(height: 2, color: AppColors.darkened),
+      ],
+    );
+  }
+}
+
+/// «Нет / Низкий / Средний / Высокий»: the chosen segment is filled with
+/// its urgency colour (Figma 177:389–177:400).
+class _PrioritySelector extends StatelessWidget {
+  const _PrioritySelector({required this.value, required this.onChanged});
+
+  final CardPriority value;
+  final ValueChanged<CardPriority> onChanged;
+
+  // Segment widths in the design: 74 / 100 / 98 / 100.
+  static const _flex = {
+    CardPriority.none: 74,
+    CardPriority.low: 100,
+    CardPriority.medium: 98,
+    CardPriority.high: 100,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: SizedBox(
+        height: 42,
+        child: Row(
+          children: [
+            for (final p in CardPriority.values) ...[
+              if (p != CardPriority.values.first)
+                const SizedBox(
+                    width: 2, child: ColoredBox(color: AppColors.block)),
+              Expanded(
+                flex: _flex[p]!,
+                child: Semantics(
+                  selected: p == value,
+                  button: true,
+                  child: Material(
+                    color: p == value ? p.color : AppColors.darkened,
+                    child: InkWell(
+                      onTap: () => onChanged(p),
+                      child: Center(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: Text(
+                              p.label(l10n),
+                              style: context.text.body.copyWith(
+                                color: p == value
+                                    ? AppColors.block
+                                    : AppColors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  final String label;
-  const _FieldLabel({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      label,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w600,
-            letterSpacing: 0.5,
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5),
-          ),
-    );
-  }
-}
-
-class _PrioritySelector extends StatelessWidget {
-  final int value;
-  final Function(int) onChange;
-
-  const _PrioritySelector({required this.value, required this.onChange});
-
-  @override
-  Widget build(BuildContext context) {
-    final options = [
-      {'label': 'Нет', 'value': 0, 'color': AppColors.priorityNone},
-      {'label': 'Низкий', 'value': 1, 'color': AppColors.priorityLow},
-      {'label': 'Средний', 'value': 2, 'color': AppColors.priorityMedium},
-      {'label': 'Высокий', 'value': 3, 'color': AppColors.priorityHigh},
-    ];
-
-    return Row(
-      children: options.map((opt) {
-        final isSelected = value == opt['value'] as int;
-        final color = opt['color'] as Color;
-        return Expanded(
-          child: GestureDetector(
-            onTap: () => onChange(opt['value'] as int),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 150),
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(
-                color:
-                    isSelected ? color.withOpacity(0.15) : Colors.transparent,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-                border: Border.all(
-                  color: isSelected ? color : AppColors.darkBorder,
-                  width: isSelected ? 1.5 : 1,
-                ),
-              ),
-              child: Center(
-                child: Text(
-                  opt['label'] as String,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                    color: isSelected ? color : AppColors.darkTextSecondary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      }).toList(),
     );
   }
 }

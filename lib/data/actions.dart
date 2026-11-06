@@ -62,22 +62,6 @@ abstract final class CreateFlows {
     await isar.writeTxn(() async {
       board.position = await isar.kanbanBoards.count();
       await isar.kanbanBoards.put(board);
-      // Legacy columns: the old board screen still needs them until the
-      // kanban screens are rewritten. Removed with the legacy schema.
-      final titles = ['К выполнению', 'В процессе', 'Готово'];
-      for (var i = 0; i < titles.length; i++) {
-        await isar.kanbanColumns.put(
-          KanbanColumn()
-            ..uid = _uuid.v4()
-            ..boardUid = board.uid
-            ..title = titles[i]
-            ..position = i
-            ..colorValue = 0
-            ..createdAt = now
-            ..updatedAt = now
-            ..syncVersion = 1,
-        );
-      }
     });
     if (context.mounted) context.push('/kanban/${board.uid}');
   }

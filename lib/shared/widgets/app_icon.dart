@@ -30,7 +30,8 @@ enum AppIcons {
   axisLeft('axis_left'),
   lightning('lightning'),
   nineGlyph('nine_glyph'),
-  chevronDown('chevron_down');
+  chevronDown('chevron_down'),
+  close('close');
 
   const AppIcons(this.file);
   final String file;

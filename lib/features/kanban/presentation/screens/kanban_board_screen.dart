@@ -1,705 +1,501 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
-import 'package:intl/intl.dart';
-import 'package:minder/core/database/database_service.dart';
-import 'package:minder/core/database/migrations.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/kanban_repository.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/features/kanban/kanban_ui.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/widgets/screen_header.dart';
 
-bool _isCompletedColumnTitle(String title) {
-  final normalized = title.trim().toLowerCase();
-  return normalized == 'готово' ||
-      normalized == 'выполненные' ||
-      normalized == 'выполнено' ||
-      normalized == 'done' ||
-      normalized == 'completed';
-}
-
+/// A board (Figma 177:157): three fixed columns that page horizontally with
+/// the next one peeking in. Cards are dragged after a long press, between
+/// and inside columns, with auto-scroll near the edges.
 class KanbanBoardScreen extends ConsumerStatefulWidget {
-  final String boardUid;
   const KanbanBoardScreen({super.key, required this.boardUid});
+
+  final String boardUid;
+
+  /// Column width and gap from the design.
+  static const columnWidth = 297.0;
+  static const columnGap = 27.0;
 
   @override
   ConsumerState<KanbanBoardScreen> createState() => _KanbanBoardScreenState();
 }
 
 class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
-  KanbanBoard? _board;
-  List<KanbanColumn> _columns = [];
-  Map<String, List<KanbanCard>> _cards = {};
-  bool _loading = true;
+  PageController? _pages;
+  double? _pagesWidth;
+
+  final _lists = {
+    for (final s in CardStatus.values) s: ScrollController(),
+  };
+  final _listKeys = {for (final s in CardStatus.values) s: GlobalKey()};
+  final _cardKeys = <String, GlobalKey>{};
+
+  // Drag state.
+  String? _dragging;
+  Offset? _pointer;
+  CardStatus? _hoverStatus;
+  int? _hoverIndex;
+  Timer? _autoScroll;
+  DateTime _lastPageTurn = DateTime(0);
+
+  KanbanRepository get _repo => ref.read(kanbanRepositoryProvider);
 
   @override
-  void initState() {
-    super.initState();
-    _load();
+  void dispose() {
+    _autoScroll?.cancel();
+    _pages?.dispose();
+    for (final c in _lists.values) {
+      c.dispose();
+    }
+    super.dispose();
   }
 
-  Future<void> _load() async {
-    final db = DatabaseService.instance;
-    final boards = await db.getBoards();
-    final board = boards.firstWhere((b) => b.uid == widget.boardUid);
-    final columns = await db.getColumns(widget.boardUid);
-
-    final Map<String, List<KanbanCard>> cards = {};
-    for (final col in columns) {
-      cards[col.uid] = await db.getCards(col.uid);
+  PageController _pagesFor(double width) {
+    if (_pages == null || _pagesWidth != width) {
+      final page = _pages?.hasClients == true ? _pages!.page?.round() ?? 0 : 0;
+      _pages?.dispose();
+      _pagesWidth = width;
+      _pages = PageController(
+        initialPage: page,
+        viewportFraction:
+            ((KanbanBoardScreen.columnWidth + KanbanBoardScreen.columnGap) /
+                    width)
+                .clamp(0.1, 1.0),
+      );
     }
+    return _pages!;
+  }
 
-    if (mounted) {
+  GlobalKey _keyFor(String uid) => _cardKeys.putIfAbsent(uid, GlobalKey.new);
+
+  // ─── Drag ─────────────────────────────────────────────────────────────────
+
+  void _startDrag(String uid) {
+    HapticFeedback.mediumImpact();
+    setState(() => _dragging = uid);
+    _autoScroll = Timer.periodic(
+      const Duration(milliseconds: 16),
+      (_) => _tickAutoScroll(),
+    );
+  }
+
+  void _endDrag() {
+    _autoScroll?.cancel();
+    _autoScroll = null;
+    setState(() {
+      _dragging = null;
+      _pointer = null;
+      _hoverStatus = null;
+      _hoverIndex = null;
+    });
+  }
+
+  /// Where the dragged card would land in [status]: the number of other
+  /// cards whose middle is above the finger.
+  void _updateHover(CardStatus status, List<KanbanCard> cards) {
+    final pointer = _pointer;
+    if (pointer == null) return;
+    var index = 0;
+    for (final card in cards) {
+      if (card.uid == _dragging) continue;
+      final box =
+          _cardKeys[card.uid]?.currentContext?.findRenderObject() as RenderBox?;
+      if (box == null || !box.attached) continue;
+      final middle = box.localToGlobal(Offset(0, box.size.height / 2)).dy;
+      if (middle < pointer.dy) index++;
+    }
+    if (status != _hoverStatus || index != _hoverIndex) {
       setState(() {
-        _board = board;
-        _columns = columns;
-        _cards = cards;
-        _loading = false;
+        _hoverStatus = status;
+        _hoverIndex = index;
       });
     }
   }
 
-  Future<void> _addCard(String columnUid) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => _InputDialog(
-        title: 'Новая карточка',
-        hint: 'Название задачи',
-        controller: controller,
-      ),
-    );
-    if (result != null && result.isNotEmpty) {
-      final cards = _cards[columnUid] ?? [];
-      final isCompleted = _isCompletedColumn(columnUid);
-      final card = KanbanCard()
-        ..uid = const Uuid().v4()
-        ..columnUid = columnUid
-        ..boardUid = widget.boardUid
-        ..title = result
-        ..description = ''
-        ..position = cards.length
-        ..priority = 0
-        ..colorValue = Colors.transparent.value
-        ..isCompleted = isCompleted
-        ..status = _statusFor(columnUid, isCompleted)
-        ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now()
-        ..syncVersion = 1;
-      await DatabaseService.instance.saveCard(card);
-      await _load();
-    }
+  Future<void> _drop(CardStatus status) async {
+    final uid = _dragging;
+    final index = _hoverIndex ?? 0;
+    _endDrag();
+    if (uid != null) await _repo.moveCard(uid, status, index);
   }
 
-  Future<void> _moveCard(
-    KanbanCard card,
-    String targetColumnUid,
-    int targetPosition,
-  ) async {
-    card.columnUid = targetColumnUid;
-    card.position = targetPosition;
-    card.isCompleted = _isCompletedColumn(targetColumnUid);
-    card.status = _statusFor(targetColumnUid, card.isCompleted);
-    card.updatedAt = DateTime.now();
-    card.syncVersion++;
-    await DatabaseService.instance.saveCard(card);
-    await _load();
-  }
+  /// Near the screen sides: turn to the next column. Near the top or bottom
+  /// of a column: scroll it.
+  void _tickAutoScroll() {
+    final pointer = _pointer;
+    final pages = _pages;
+    if (pointer == null || pages == null || !pages.hasClients) return;
 
-  /// Keeps the new status in step with the old columns until this screen is
-  /// rewritten in phase 4 (same rule as the migration).
-  CardStatus _statusFor(String columnUid, bool isCompleted) {
-    final index = _columns.indexWhere((c) => c.uid == columnUid);
-    return legacyCardStatus(
-      isCompleted: isCompleted,
-      columnIndex: index < 0 ? null : index,
-      columnTitle: index < 0 ? null : _columns[index].title,
-    );
-  }
-
-  bool _isCompletedColumn(String columnUid) {
-    for (final column in _columns) {
-      if (column.uid == columnUid) {
-        return _isCompletedColumnTitle(column.title);
+    const edge = 40.0;
+    final width = MediaQuery.sizeOf(context).width;
+    final now = DateTime.now();
+    if (now.difference(_lastPageTurn) > const Duration(milliseconds: 700)) {
+      final page = pages.page?.round() ?? 0;
+      int? target;
+      if (pointer.dx > width - edge && page < CardStatus.values.length - 1) {
+        target = page + 1;
+      } else if (pointer.dx < edge && page > 0) {
+        target = page - 1;
+      }
+      if (target != null) {
+        _lastPageTurn = now;
+        pages.animateToPage(
+          target,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeOutCubic,
+        );
       }
     }
-    return false;
+
+    final status = _hoverStatus;
+    if (status == null) return;
+    final list = _lists[status]!;
+    final box =
+        _listKeys[status]!.currentContext?.findRenderObject() as RenderBox?;
+    if (box == null || !list.hasClients) return;
+    final top = box.localToGlobal(Offset.zero).dy;
+    final bottom = top + box.size.height;
+    const zone = 70.0;
+    double delta = 0;
+    if (pointer.dy < top + zone) {
+      delta = -12 * (1 - (pointer.dy - top).clamp(0, zone) / zone);
+    } else if (pointer.dy > bottom - zone) {
+      delta = 12 * (1 - (bottom - pointer.dy).clamp(0, zone) / zone);
+    }
+    if (delta != 0) {
+      final position = list.position;
+      list.jumpTo(
+        (position.pixels + delta)
+            .clamp(position.minScrollExtent, position.maxScrollExtent),
+      );
+    }
+  }
+
+  // ─── Actions ──────────────────────────────────────────────────────────────
+
+  Future<void> _addCard() async {
+    final uid = await _repo.addCard(widget.boardUid);
+    if (mounted) context.push('/kanban/${widget.boardUid}/card/$uid');
   }
 
   Future<void> _deleteBoard() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        title: const Text('Удалить доску?'),
-        content: const Text('Будут удалены все колонки и карточки внутри'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text(
-              'Удалить',
-              style: TextStyle(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.confirmDeleteTitle,
+      message: l10n.kanbanDeleteBoardMessage,
+      confirmLabel: l10n.commonDelete,
     );
-
-    if (confirm == true) {
-      await DatabaseService.instance.deleteBoard(widget.boardUid);
-      if (!mounted) return;
-
-      if (context.canPop()) {
-        context.pop();
-      } else {
-        context.go('/kanban');
-      }
-    }
+    if (!ok) return;
+    await _repo.deleteBoard(widget.boardUid);
+    if (mounted) context.go('/kanban');
   }
+
+  // ─── UI ───────────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
-    final isDesktop = MediaQuery.of(context).size.width > 700;
+    final l10n = context.l10n;
+    final board = ref
+        .watch(boardsProvider)
+        .valueOrNull
+        ?.where((b) => b.uid == widget.boardUid)
+        .firstOrNull;
+    final cards =
+        ref.watch(boardCardsProvider(widget.boardUid)).valueOrNull ?? const [];
+    final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_board?.title ?? ''),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () {
-            if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/kanban');
-            }
-          },
+    return MinderScaffold(
+      header: DetailHeader(
+        title: board?.title ?? '',
+        trailing: IconButton(
+          tooltip: l10n.kanbanDeleteBoard,
+          onPressed: _deleteBoard,
+          icon:
+              const AppIcon(AppIcons.trash, height: 30, color: AppColors.grey),
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline_rounded),
-            color: AppColors.error,
-            onPressed: _deleteBoard,
-          ),
-        ],
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _columns.isEmpty
-              ? const _EmptyBoard()
-              : ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  itemCount: _columns.length,
-                  itemBuilder: (ctx, i) {
-                    final col = _columns[i];
-                    final cards = _cards[col.uid] ?? [];
-                    return _KanbanColumn(
-                      column: col,
-                      cards: cards,
-                      allColumns: _columns,
-                      isDesktop: isDesktop,
-                      onAddCard: () => _addCard(col.uid),
-                      onMoveCard: _moveCard,
-                      onCardTap: (card) async {
-                        await context.push(
-                            '/kanban/${widget.boardUid}/card/${card.uid}');
-                        if (mounted) {
-                          await _load();
-                        }
-                      },
-                      onReload: _load,
-                    );
-                  },
+      body: LayoutBuilder(
+        builder: (context, box) => PageView(
+          controller: _pagesFor(box.maxWidth),
+          padEnds: false,
+          children: [
+            for (final status in CardStatus.values)
+              Padding(
+                padding: const EdgeInsets.only(
+                  left: KanbanBoardScreen.columnGap,
                 ),
-    );
-  }
-}
-
-// ─── КОЛОНКА ─────────────────────────────────────────────────────────────────
-
-class _KanbanColumn extends StatelessWidget {
-  final KanbanColumn column;
-  final List<KanbanCard> cards;
-  final List<KanbanColumn> allColumns;
-  final bool isDesktop;
-  final VoidCallback onAddCard;
-  final Function(KanbanCard, String, int) onMoveCard;
-  final Function(KanbanCard) onCardTap;
-  final VoidCallback onReload;
-
-  const _KanbanColumn({
-    required this.column,
-    required this.cards,
-    required this.allColumns,
-    required this.isDesktop,
-    required this.onAddCard,
-    required this.onMoveCard,
-    required this.onCardTap,
-    required this.onReload,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final colWidth = isDesktop ? 300.0 : 260.0;
-
-    return Container(
-      width: colWidth,
-      margin: const EdgeInsets.only(right: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Заголовок колонки
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.darkCard,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: const BoxDecoration(
-                    color: AppColors.yellow,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    column.title,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.darkBorder,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(
-                    '${cards.length}',
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: KanbanBoardScreen.columnWidth,
+                    child: _column(
+                      context,
+                      status,
+                      cards.where((c) => c.status == status).toList(),
+                      now,
                     ),
                   ),
                 ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _column(
+    BuildContext context,
+    CardStatus status,
+    List<KanbanCard> cards,
+    DateTime now,
+  ) {
+    final l10n = context.l10n;
+    final hovering = _dragging != null && _hoverStatus == status;
+    final first = status == CardStatus.values.first;
+
+    final items = <Widget>[];
+    var shown = 0;
+    for (final card in cards) {
+      final isDragged = card.uid == _dragging;
+      if (!isDragged && hovering && _hoverIndex == shown) {
+        items.add(const _DropLine());
+      }
+      items.add(
+        Padding(
+          key: ValueKey(card.uid),
+          padding: const EdgeInsets.only(bottom: AppSpacing.rowGap),
+          child: _DraggableCard(
+            key: _keyFor(card.uid),
+            card: card,
+            now: now,
+            onTap: () =>
+                context.push('/kanban/${widget.boardUid}/card/${card.uid}'),
+            onDragStarted: () => _startDrag(card.uid),
+            onDragUpdate: (global) {
+              _pointer = global;
+              final s = _hoverStatus;
+              if (s != null) {
+                _updateHover(
+                  s,
+                  ref
+                          .read(boardCardsProvider(widget.boardUid))
+                          .valueOrNull
+                          ?.where((c) => c.status == s)
+                          .toList() ??
+                      const [],
+                );
+              }
+            },
+            onDragEnd: _endDrag,
+          ),
+        ),
+      );
+      if (!isDragged) shown++;
+    }
+    if (hovering && (_hoverIndex ?? 0) >= shown) items.add(const _DropLine());
+
+    if (first) {
+      items.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 18),
+          child: Center(
+            child: _AddCardButton(
+              tooltip: l10n.kanbanAddCard,
+              onPressed: _addCard,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: AppSpacing.blockGap),
+        MinderBlock(
+          radius: AppRadius.card,
+          child: SizedBox(
+            height: 54,
+            child: Row(
+              children: [
+                const SizedBox(width: 25),
+                Expanded(
+                  child: Text(
+                    status.label(l10n),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.text.titleSection,
+                  ),
+                ),
+                Container(
+                  constraints: const BoxConstraints(minWidth: 36),
+                  height: 36,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: AppColors.darkened,
+                    borderRadius: BorderRadius.circular(AppRadius.card),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    '${cards.length}',
+                    style: context.text.number.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 9),
               ],
             ),
           ),
-          const SizedBox(height: 8),
-          // Карточки + кнопка добавления
-          Expanded(
-            child: DragTarget<Map<String, dynamic>>(
-              onAcceptWithDetails: (details) {
-                final data = details.data;
-                final card = data['card'] as KanbanCard;
-                onMoveCard(card, column.uid, cards.length);
-              },
-              builder: (ctx, candidateData, rejectedData) {
-                final isHighlighted = candidateData.isNotEmpty;
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  decoration: BoxDecoration(
-                    color: isHighlighted
-                        ? AppColors.yellowDim
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: ListView.builder(
-                    padding: EdgeInsets.zero,
-                    itemCount: cards.length + 1, // +1 для кнопки
-                    itemBuilder: (ctx, i) {
-                      // Последний элемент - кнопка добавления
-                      if (i == cards.length) {
-                        return GestureDetector(
-                          onTap: onAddCard,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 8),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: AppColors.darkCard,
-                              borderRadius: BorderRadius.circular(AppRadius.md),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_rounded,
-                                  size: 16,
-                                  color: theme.colorScheme.onSurface
-                                      .withOpacity(0.4),
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Добавить карточку',
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withOpacity(0.4),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      }
-                      // Элементы с карточками
-                      return _KanbanCardWidget(
-                        card: cards[i],
-                        onTap: () => onCardTap(cards[i]),
-                        onMoveToColumn: (targetColUid) =>
-                            onMoveCard(cards[i], targetColUid, 0),
-                        allColumns: allColumns,
-                      );
-                    },
-                  ),
-                );
-              },
+        ),
+        const SizedBox(height: AppSpacing.blockGap),
+        Expanded(
+          child: DragTarget<String>(
+            onWillAcceptWithDetails: (_) => true,
+            onMove: (_) => _updateHover(status, cards),
+            onAcceptWithDetails: (_) => _drop(status),
+            builder: (context, _, __) => ListView(
+              key: _listKeys[status],
+              controller: _lists[status],
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewPaddingOf(context).bottom + 24,
+              ),
+              children: items,
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
-// ─── КАРТОЧКА ────────────────────────────────────────────────────────────────
-
-class _KanbanCardWidget extends StatelessWidget {
-  final KanbanCard card;
-  final VoidCallback onTap;
-  final Function(String) onMoveToColumn;
-  final List<KanbanColumn> allColumns;
-
-  const _KanbanCardWidget({
+/// A card that can be dragged after a long press.
+class _DraggableCard extends StatelessWidget {
+  const _DraggableCard({
+    super.key,
     required this.card,
+    required this.now,
     required this.onTap,
-    required this.onMoveToColumn,
-    required this.allColumns,
+    required this.onDragStarted,
+    required this.onDragUpdate,
+    required this.onDragEnd,
   });
+
+  final KanbanCard card;
+  final DateTime now;
+  final VoidCallback onTap;
+  final VoidCallback onDragStarted;
+  final ValueChanged<Offset> onDragUpdate;
+  final VoidCallback onDragEnd;
+
+  /// Long enough that a scroll or a tap never picks a card up by accident.
+  static const pickUpDelay = Duration(milliseconds: 350);
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Draggable<Map<String, dynamic>>(
-      data: {'card': card},
+    final tile = KanbanCardTile(card: card, now: now, onTap: onTap);
+    return LongPressDraggable<String>(
+      data: card.uid,
+      delay: pickUpDelay,
+      hapticFeedbackOnStart: false,
+      onDragStarted: onDragStarted,
+      onDragUpdate: (d) => onDragUpdate(d.globalPosition),
+      onDragEnd: (_) => onDragEnd(),
+      onDraggableCanceled: (_, __) => onDragEnd(),
       feedback: Material(
         color: Colors.transparent,
         child: SizedBox(
-          width: 260,
-          child: _CardContent(
-            card: card,
-            theme: theme,
-            opacity: 0.85,
-          ),
-        ),
-      ),
-      childWhenDragging:
-          Opacity(opacity: 0.3, child: _CardContent(card: card, theme: theme)),
-      child: GestureDetector(
-        onTap: onTap,
-        onLongPress: () => _showMoveMenu(context),
-        child: _CardContent(card: card, theme: theme),
-      ),
-    );
-  }
-
-  void _showMoveMenu(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      useRootNavigator: true,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.darkBorder,
-                  borderRadius: BorderRadius.circular(AppRadius.full),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Переместить в колонку',
-                style: Theme.of(ctx).textTheme.titleMedium),
-            const SizedBox(height: 12),
-            ...allColumns
-                .where((col) => col.uid != card.columnUid)
-                .map((col) => ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.arrow_forward_rounded,
-                          color: AppColors.yellow),
-                      title: Text(col.title),
-                      onTap: () {
-                        Navigator.pop(ctx);
-                        onMoveToColumn(col.uid);
-                      },
-                    )),
-            const SizedBox(height: 8),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CardContent extends StatelessWidget {
-  final KanbanCard card;
-  final ThemeData theme;
-  final double opacity;
-
-  const _CardContent({
-    required this.card,
-    required this.theme,
-    this.opacity = 1.0,
-  });
-
-  Color _priorityColor(int p) {
-    switch (p) {
-      case 3:
-        return AppColors.priorityHigh;
-      case 2:
-        return AppColors.priorityMedium;
-      case 1:
-        return AppColors.priorityLow;
-      default:
-        return Colors.transparent;
-    }
-  }
-
-  String _priorityLabel(int p) {
-    switch (p) {
-      case 3:
-        return 'Высокий';
-      case 2:
-        return 'Средний';
-      case 1:
-        return 'Низкий';
-      default:
-        return '';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final hasPriority = card.priority > 0;
-    final hasDue = card.dueDate != null;
-    final isOverdue = hasDue && card.dueDate!.isBefore(DateTime.now());
-    final priorityColor = _priorityColor(card.priority);
-
-    return Opacity(
-      opacity: opacity,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 8),
-          decoration: BoxDecoration(
-            color: AppColors.darkCard,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: hasPriority
-                ? Border.all(
-                    color: priorityColor.withOpacity(0.3),
-                    width: 1,
-                  )
-                : null,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Цветная полоска приоритета сверху
-              if (hasPriority)
-                Container(
-                  width: double.infinity,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: priorityColor,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(AppRadius.md),
-                    ),
+          width: KanbanBoardScreen.columnWidth,
+          child: Transform.rotate(
+            angle: 0.02,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x73000000),
+                    blurRadius: 18,
+                    offset: Offset(0, 6),
                   ),
-                ),
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      card.title,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                        decoration: card.isCompleted
-                            ? TextDecoration.lineThrough
-                            : null,
-                        color: card.isCompleted
-                            ? theme.colorScheme.onSurface.withOpacity(0.4)
-                            : null,
-                      ),
-                    ),
-                    if (card.description.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        card.description,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
-                    const SizedBox(height: 8),
-                    // Теги приоритета и дедлайна
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        if (hasPriority)
-                          _Tag(
-                            label: _priorityLabel(card.priority),
-                            color: priorityColor,
-                          ),
-                        if (hasDue)
-                          _Tag(
-                            label:
-                                DateFormat('d MMM', 'ru').format(card.dueDate!),
-                            color: isOverdue
-                                ? AppColors.error
-                                : AppColors.darkTextSecondary,
-                            icon: isOverdue
-                                ? Icons.warning_rounded
-                                : Icons.calendar_today_rounded,
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
+                ],
               ),
-            ],
+              child: KanbanCardTile(card: card, now: now),
+            ),
           ),
         ),
       ),
+      childWhenDragging: Opacity(opacity: 0.3, child: tile),
+      child: tile,
     );
   }
 }
 
-class _Tag extends StatelessWidget {
-  final String label;
-  final Color color;
-  final IconData? icon;
-
-  const _Tag({required this.label, required this.color, this.icon});
+/// Where the dragged card will land.
+class _DropLine extends StatelessWidget {
+  const _DropLine();
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      height: 3,
+      margin: const EdgeInsets.only(bottom: AppSpacing.rowGap),
       decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(AppRadius.full),
+        color: AppColors.primary,
+        borderRadius: BorderRadius.circular(2),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 10, color: color),
-            const SizedBox(width: 4),
-          ],
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11,
-              color: color,
-              fontWeight: FontWeight.w600,
+    );
+  }
+}
+
+/// «+» under the first column (Figma 177:295).
+class _AddCardButton extends StatelessWidget {
+  const _AddCardButton({required this.onPressed, required this.tooltip});
+
+  final VoidCallback onPressed;
+  final String tooltip;
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: tooltip,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          boxShadow: AppShadows.button,
+        ),
+        child: Material(
+          color: AppColors.darkened,
+          borderRadius: BorderRadius.circular(AppRadius.card),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            child: const SizedBox(
+              width: 162,
+              height: 54,
+              child: Center(
+                child: AppIcon(
+                  AppIcons.plus,
+                  size: 26,
+                  color: AppColors.primary,
+                ),
+              ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _EmptyBoard extends StatelessWidget {
-  const _EmptyBoard();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.view_kanban_outlined,
-              size: 64, color: AppColors.yellow.withOpacity(0.25)),
-          const SizedBox(height: 16),
-          Text('Доска пуста',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.35),
-              )),
-          const SizedBox(height: 8),
-        ],
-      ),
-    );
-  }
-}
-
-class _InputDialog extends StatelessWidget {
-  final String title;
-  final String hint;
-  final TextEditingController controller;
-
-  const _InputDialog({
-    required this.title,
-    required this.hint,
-    required this.controller,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return AlertDialog(
-      backgroundColor: theme.colorScheme.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-      ),
-      title: Text(title),
-      content: TextField(
-        controller: controller,
-        autofocus: true,
-        decoration: InputDecoration(hintText: hint),
-        onSubmitted: (v) => Navigator.pop(context, v),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('Отмена',
-              style: TextStyle(
-                color: theme.colorScheme.onSurface.withOpacity(0.5),
-              )),
         ),
-        TextButton(
-          onPressed: () => Navigator.pop(context, controller.text),
-          child:
-              const Text('Создать', style: TextStyle(color: AppColors.yellow)),
-        ),
-      ],
+      ),
     );
   }
 }

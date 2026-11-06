@@ -356,4 +356,83 @@ class AppLocalizationsEn extends AppLocalizations {
   String nineSizeFull(String size) {
     return '$size (full)';
   }
+
+  @override
+  String get kanbanTitle => 'Kanban';
+
+  @override
+  String get kanbanEmptyTitle => 'No boards';
+
+  @override
+  String get kanbanEmptyHint => 'Create your first board';
+
+  @override
+  String get boardLabelImportant => 'Urgent!';
+
+  @override
+  String get boardLabelDeadlines => 'Deadlines!';
+
+  @override
+  String get boardLabelManyTasks => 'Busy';
+
+  @override
+  String get boardLabelNoProblems => 'All good';
+
+  @override
+  String get statusNotStarted => 'Not started';
+
+  @override
+  String get statusInProgress => 'In progress';
+
+  @override
+  String get statusDone => 'Done';
+
+  @override
+  String get priorityNone => 'None';
+
+  @override
+  String get priorityLow => 'Low';
+
+  @override
+  String get priorityMedium => 'Medium';
+
+  @override
+  String get priorityHigh => 'High';
+
+  @override
+  String get kanbanAddCard => 'Add card';
+
+  @override
+  String get kanbanDeleteBoard => 'Delete board';
+
+  @override
+  String get kanbanDeleteBoardMessage =>
+      'The board and all its cards will be deleted. This can\'t be undone';
+
+  @override
+  String get cardPriority => 'Priority';
+
+  @override
+  String get cardDeadline => 'Deadline';
+
+  @override
+  String get cardDescription => 'Description';
+
+  @override
+  String get cardTitleHint => 'Card name...';
+
+  @override
+  String get cardDescriptionHint => 'Add a description...';
+
+  @override
+  String get cardNoDeadline => 'No deadline';
+
+  @override
+  String get cardClearDeadline => 'Remove deadline';
+
+  @override
+  String get cardDelete => 'Delete card';
+
+  @override
+  String get cardUntitled => 'Untitled';
 }

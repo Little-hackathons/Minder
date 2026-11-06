@@ -763,6 +763,162 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'{size} (мест нет)'**
   String nineSizeFull(String size);
+
+  /// No description provided for @kanbanTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Канбан'**
+  String get kanbanTitle;
+
+  /// No description provided for @kanbanEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет досок'**
+  String get kanbanEmptyTitle;
+
+  /// No description provided for @kanbanEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создай первую доску'**
+  String get kanbanEmptyHint;
+
+  /// No description provided for @boardLabelImportant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Важное!'**
+  String get boardLabelImportant;
+
+  /// No description provided for @boardLabelDeadlines.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дедлайны!'**
+  String get boardLabelDeadlines;
+
+  /// No description provided for @boardLabelManyTasks.
+  ///
+  /// In ru, this message translates to:
+  /// **'Много задач'**
+  String get boardLabelManyTasks;
+
+  /// No description provided for @boardLabelNoProblems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет проблем'**
+  String get boardLabelNoProblems;
+
+  /// No description provided for @statusNotStarted.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не начаты'**
+  String get statusNotStarted;
+
+  /// No description provided for @statusInProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе'**
+  String get statusInProgress;
+
+  /// No description provided for @statusDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполнено'**
+  String get statusDone;
+
+  /// No description provided for @priorityNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет'**
+  String get priorityNone;
+
+  /// No description provided for @priorityLow.
+  ///
+  /// In ru, this message translates to:
+  /// **'Низкий'**
+  String get priorityLow;
+
+  /// No description provided for @priorityMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Средний'**
+  String get priorityMedium;
+
+  /// No description provided for @priorityHigh.
+  ///
+  /// In ru, this message translates to:
+  /// **'Высокий'**
+  String get priorityHigh;
+
+  /// No description provided for @kanbanAddCard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить карточку'**
+  String get kanbanAddCard;
+
+  /// No description provided for @kanbanDeleteBoard.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить доску'**
+  String get kanbanDeleteBoard;
+
+  /// No description provided for @kanbanDeleteBoardMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Доска и все её карточки будут удалены. Это действие нельзя отменить'**
+  String get kanbanDeleteBoardMessage;
+
+  /// No description provided for @cardPriority.
+  ///
+  /// In ru, this message translates to:
+  /// **'Приоритет'**
+  String get cardPriority;
+
+  /// No description provided for @cardDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Дедлайн'**
+  String get cardDeadline;
+
+  /// No description provided for @cardDescription.
+  ///
+  /// In ru, this message translates to:
+  /// **'Описание'**
+  String get cardDescription;
+
+  /// No description provided for @cardTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название карточки...'**
+  String get cardTitleHint;
+
+  /// No description provided for @cardDescriptionHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавь описание...'**
+  String get cardDescriptionHint;
+
+  /// No description provided for @cardNoDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без дедлайна'**
+  String get cardNoDeadline;
+
+  /// No description provided for @cardClearDeadline.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать дедлайн'**
+  String get cardClearDeadline;
+
+  /// No description provided for @cardDelete.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить карточку'**
+  String get cardDelete;
+
+  /// No description provided for @cardUntitled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без названия'**
+  String get cardUntitled;
 }
 
 class _AppLocalizationsDelegate

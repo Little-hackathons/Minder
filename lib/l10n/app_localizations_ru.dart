@@ -357,4 +357,83 @@ class AppLocalizationsRu extends AppLocalizations {
   String nineSizeFull(String size) {
     return '$size (мест нет)';
   }
+
+  @override
+  String get kanbanTitle => 'Канбан';
+
+  @override
+  String get kanbanEmptyTitle => 'Нет досок';
+
+  @override
+  String get kanbanEmptyHint => 'Создай первую доску';
+
+  @override
+  String get boardLabelImportant => 'Важное!';
+
+  @override
+  String get boardLabelDeadlines => 'Дедлайны!';
+
+  @override
+  String get boardLabelManyTasks => 'Много задач';
+
+  @override
+  String get boardLabelNoProblems => 'Нет проблем';
+
+  @override
+  String get statusNotStarted => 'Не начаты';
+
+  @override
+  String get statusInProgress => 'В работе';
+
+  @override
+  String get statusDone => 'Выполнено';
+
+  @override
+  String get priorityNone => 'Нет';
+
+  @override
+  String get priorityLow => 'Низкий';
+
+  @override
+  String get priorityMedium => 'Средний';
+
+  @override
+  String get priorityHigh => 'Высокий';
+
+  @override
+  String get kanbanAddCard => 'Добавить карточку';
+
+  @override
+  String get kanbanDeleteBoard => 'Удалить доску';
+
+  @override
+  String get kanbanDeleteBoardMessage =>
+      'Доска и все её карточки будут удалены. Это действие нельзя отменить';
+
+  @override
+  String get cardPriority => 'Приоритет';
+
+  @override
+  String get cardDeadline => 'Дедлайн';
+
+  @override
+  String get cardDescription => 'Описание';
+
+  @override
+  String get cardTitleHint => 'Название карточки...';
+
+  @override
+  String get cardDescriptionHint => 'Добавь описание...';
+
+  @override
+  String get cardNoDeadline => 'Без дедлайна';
+
+  @override
+  String get cardClearDeadline => 'Убрать дедлайн';
+
+  @override
+  String get cardDelete => 'Удалить карточку';
+
+  @override
+  String get cardUntitled => 'Без названия';
 }
