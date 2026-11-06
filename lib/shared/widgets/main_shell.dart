@@ -1,205 +1,84 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/bottom_nav.dart';
+import 'package:minder/shared/widgets/minder_sheet.dart';
 
+/// Wraps every route: the current screen plus the floating bottom
+/// navigation on top-level screens.
 class MainShell extends StatelessWidget {
-  final Widget child;
   const MainShell({super.key, required this.child});
 
-  @override
-  Widget build(BuildContext context) => _MobileShell(child: child);
-}
-
-class _NavItem {
-  final String path;
-  final IconData icon;
-  final IconData activeIcon;
-  final String label;
-  const _NavItem({
-    required this.path,
-    required this.icon,
-    required this.activeIcon,
-    required this.label,
-  });
-}
-
-const _navItems = [
-  _NavItem(
-    path: '/home',
-    icon: Icons.space_dashboard_outlined,
-    activeIcon: Icons.space_dashboard_rounded,
-    label: 'Главная',
-  ),
-  _NavItem(
-    path: '/checklists',
-    icon: Icons.checklist_rounded,
-    activeIcon: Icons.checklist_rounded,
-    label: 'Списки',
-  ),
-  _NavItem(
-    path: '/kanban',
-    icon: Icons.view_kanban_outlined,
-    activeIcon: Icons.view_kanban_rounded,
-    label: 'Доски',
-  ),
-  _NavItem(
-    path: '/eisenhower',
-    icon: Icons.grid_view_outlined,
-    activeIcon: Icons.grid_view_rounded,
-    label: 'Матрица',
-  ),
-];
-
-// ─── МОБИЛЬНЫЙ — плавающая панель как в Telegram ─────────────────────────────
-
-class _MobileShell extends StatelessWidget {
   final Widget child;
-  const _MobileShell({required this.child});
 
   @override
   Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
-    final bottomPadding = MediaQuery.of(context).padding.bottom;
-    final isAndroid = Theme.of(context).platform == TargetPlatform.android;
-    final showBottomNav = _shouldShowBottomNav(location);
+    final tab = NavTab.fromLocation(location);
+    // The bar is shown only on the four top-level screens.
+    final showNav = tab != null && location == tab.path;
+    final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
-    int currentIndex = 0;
-    for (int i = 0; i < _navItems.length; i++) {
-      if (location.startsWith(_navItems[i].path)) {
-        currentIndex = i;
-        break;
-      }
-    }
-
-    return Scaffold(
-      extendBody: true,
-      body: child,
-      bottomNavigationBar: showBottomNav
-          ? Padding(
-              padding: EdgeInsets.only(
-                left: 16,
-                right: 16,
-                bottom: bottomPadding + 12,
-              ),
-              child: _FloatingNavBar(
-                currentIndex: currentIndex,
-                showLabels: !isAndroid,
-                onTap: (i) => context.go(_navItems[i].path),
-              ),
-            )
-          : null,
-    );
-  }
-}
-
-bool _shouldShowBottomNav(String location) {
-  if (location == '/home' ||
-      location == '/checklists' ||
-      location == '/kanban' ||
-      location == '/eisenhower') {
-    return true;
-  }
-
-  return !(location.startsWith('/checklists/') ||
-      location.startsWith('/kanban/') ||
-      location == '/settings');
-}
-
-class _FloatingNavBar extends StatelessWidget {
-  final int currentIndex;
-  final bool showLabels;
-  final ValueChanged<int> onTap;
-
-  const _FloatingNavBar({
-    required this.currentIndex,
-    required this.showLabels,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.xl),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: Container(
-          height: showLabels ? 64 : 68,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.38),
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.08),
-              width: 1,
+    return Stack(
+      children: [
+        Positioned.fill(child: child),
+        if (showNav)
+          Positioned(
+            left: 25,
+            right: 25,
+            bottom: bottom + 16,
+            child: MinderBottomNav(
+              current: tab,
+              onSelect: (tab) => context.go(tab.path),
+              onFab: () => showNewElementSheet(context),
+              fabTooltip: 'Создать',
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.45),
-                blurRadius: 32,
-                offset: const Offset(0, 8),
-              ),
-            ],
           ),
-          child: Row(
-            children: List.generate(_navItems.length, (i) {
-              final item = _navItems[i];
-              final isActive = i == currentIndex;
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () => onTap(i),
-                  behavior: HitTestBehavior.opaque,
-                  child: SizedBox(
-                    height: showLabels ? 64 : 68,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 220),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isActive
-                                ? AppColors.yellowDim
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.full,
-                            ),
-                          ),
-                          child: Icon(
-                            isActive ? item.activeIcon : item.icon,
-                            size: showLabels ? 21 : 26,
-                            color: isActive
-                                ? AppColors.yellow
-                                : AppColors.darkTextSecondary,
-                          ),
-                        ),
-                        if (showLabels) ...[
-                          const SizedBox(height: 3),
-                          AnimatedDefaultTextStyle(
-                            duration: const Duration(milliseconds: 220),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight:
-                                  isActive ? FontWeight.w600 : FontWeight.w400,
-                              color: isActive
-                                  ? AppColors.yellow
-                                  : AppColors.darkTextSecondary,
-                            ),
-                            child: Text(item.label),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }),
-          ),
-        ),
-      ),
+      ],
     );
   }
+}
+
+/// «Новый элемент»: what the FAB creates.
+Future<void> showNewElementSheet(BuildContext context) {
+  // Creation flows are wired in phase 4; for now each option opens its tab.
+  void open(String path) {
+    Navigator.of(context, rootNavigator: true).pop();
+    context.go(path);
+  }
+
+  return showMinderSheet<void>(
+    context,
+    title: 'Новый элемент',
+    children: [
+      SheetOption(
+        icon: const AppIcon(
+          AppIcons.sheetList,
+          size: 31,
+          color: AppColors.primary,
+        ),
+        label: 'Список',
+        onTap: () => open(NavTab.lists.path),
+      ),
+      SheetOption(
+        icon: const AppIcon(
+          AppIcons.sheetKanban,
+          size: 31,
+          color: AppColors.primary,
+        ),
+        label: 'Доска канбан',
+        onTap: () => open(NavTab.kanban.path),
+      ),
+      SheetOption(
+        icon: const AppIcon(
+          AppIcons.sheetMatrix,
+          size: 31,
+          color: AppColors.primary,
+        ),
+        label: 'Задача матрицы',
+        onTap: () => open(NavTab.matrix.path),
+      ),
+    ],
+  );
 }

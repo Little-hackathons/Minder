@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
+import 'package:minder/features/settings/design_gallery_screen.dart';
 import 'package:minder/features/settings/settings_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
@@ -55,6 +56,12 @@ final router = GoRouter(
         GoRoute(
           path: '/settings',
           pageBuilder: (c, s) => _slide(const SettingsScreen()),
+          routes: [
+            GoRoute(
+              path: 'gallery',
+              pageBuilder: (c, s) => _slide(const DesignGalleryScreen()),
+            ),
+          ],
         ),
         GoRoute(
           path: '/eisenhower',

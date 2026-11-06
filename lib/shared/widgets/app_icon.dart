@@ -2,8 +2,30 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 /// Icons exported 1:1 from the Figma design (Page 2) into assets/icons.
+/// Every icon is single-coloured, so [AppIcon.color] can recolour it.
 enum AppIcons {
-  settings('settings');
+  settings('settings'),
+  navHome('nav_home'),
+  navLists('nav_lists'),
+  navKanban('nav_kanban'),
+  navMatrix('nav_matrix'),
+  plus('plus'),
+  chevronRight('chevron_right'),
+  back('back'),
+  sheetList('sheet_list'),
+  sheetKanban('sheet_kanban'),
+  sheetMatrix('sheet_matrix'),
+  clock('clock'),
+  edit('edit'),
+  trash('trash'),
+  kebab('kebab'),
+  move('move'),
+  listTimed('list_timed'),
+  listPlain('list_plain'),
+  checkbox('checkbox'),
+  checkboxChecked('checkbox_checked'),
+  emptyLists('empty_lists'),
+  emptyKanban('empty_kanban');
 
   const AppIcons(this.file);
   final String file;
@@ -11,13 +33,14 @@ enum AppIcons {
   String get asset => 'assets/icons/$file.svg';
 }
 
-/// Draws a Figma icon. With [color] a single-colour icon is recoloured;
-/// without it the icon keeps the colours it has in the design.
+/// Draws a Figma icon. [size] sets the width; the height follows the
+/// icon's own aspect ratio unless [height] is given.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.icon, {super.key, this.size, this.color});
+  const AppIcon(this.icon, {super.key, this.size, this.height, this.color});
 
   final AppIcons icon;
   final double? size;
+  final double? height;
   final Color? color;
 
   @override
@@ -25,7 +48,7 @@ class AppIcon extends StatelessWidget {
     return SvgPicture.asset(
       icon.asset,
       width: size,
-      height: size,
+      height: height,
       colorFilter:
           color == null ? null : ColorFilter.mode(color!, BlendMode.srcIn),
     );

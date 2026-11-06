@@ -1,0 +1,257 @@
+import 'package:flutter/material.dart';
+import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/shared/widgets/minder_buttons.dart';
+
+/// Dialog shell from the design: dark card with radius 30 spanning the
+/// screen width, a tab-like title in the top-left corner, content and a row
+/// of text actions at the bottom right.
+class MinderDialog extends StatelessWidget {
+  const MinderDialog({
+    super.key,
+    required this.title,
+    required this.content,
+    required this.actions,
+    this.titleTrailing,
+  });
+
+  final String title;
+  final Widget content;
+  final List<Widget> actions;
+
+  /// Shown in the top-right corner (the trash icon of edit dialogs).
+  final Widget? titleTrailing;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Flexible(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 53),
+                  padding: const EdgeInsets.fromLTRB(25, 10, 25, 10),
+                  decoration: const BoxDecoration(
+                    color: AppColors.darkened,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(AppRadius.dialog),
+                      bottomRight: Radius.circular(AppRadius.block),
+                    ),
+                  ),
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    title,
+                    style: context.text.titleSection.copyWith(
+                      color: AppColors.primary,
+                    ),
+                  ),
+                ),
+              ),
+              const Spacer(),
+              if (titleTrailing != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, right: 12),
+                  child: titleTrailing,
+                ),
+            ],
+          ),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(30, 24, 30, 0),
+              child: content,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(30, 16, 40, 18),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 24,
+              children: actions,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Text field with the lime outline used in dialogs and the «Новый пункт…»
+/// row.
+class MinderTextField extends StatelessWidget {
+  const MinderTextField({
+    super.key,
+    required this.controller,
+    this.hint,
+    this.autofocus = false,
+    this.onSubmitted,
+    this.onChanged,
+    this.maxLines = 1,
+    this.keyboardType,
+    this.textInputAction,
+    this.radius = AppRadius.block,
+  });
+
+  final TextEditingController controller;
+  final String? hint;
+  final bool autofocus;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+
+  /// null lets the field grow with long text.
+  final int? maxLines;
+  final TextInputType? keyboardType;
+  final TextInputAction? textInputAction;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    OutlineInputBorder border() => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(radius),
+          borderSide: const BorderSide(color: AppColors.primary, width: 2),
+        );
+    return TextField(
+      controller: controller,
+      autofocus: autofocus,
+      onSubmitted: onSubmitted,
+      onChanged: onChanged,
+      minLines: 1,
+      maxLines: maxLines,
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      textCapitalization: TextCapitalization.sentences,
+      style: context.text.body,
+      decoration: InputDecoration(
+        hintText: hint,
+        border: border(),
+        enabledBorder: border(),
+        focusedBorder: border(),
+      ),
+    );
+  }
+}
+
+/// «Удалить? Это действие нельзя отменить»-style confirmation.
+/// Returns true when the user confirms.
+///
+/// A [destructive] action is red and «Отмена» turns lime, as in the design.
+Future<bool> showConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+  String cancelLabel = 'Отмена',
+  bool destructive = true,
+}) async {
+  final result = await showDialog<bool>(
+    context: context,
+    builder: (context) => MinderDialog(
+      title: title,
+      content: Text(message, style: context.text.body),
+      actions: [
+        DialogTextButton(
+          label: cancelLabel,
+          color: destructive ? AppColors.primary : AppColors.grey,
+          onPressed: () => Navigator.pop(context, false),
+        ),
+        DialogTextButton(
+          label: confirmLabel,
+          color: destructive ? AppColors.stage1 : AppColors.primary,
+          onPressed: () => Navigator.pop(context, true),
+        ),
+      ],
+    ),
+  );
+  return result ?? false;
+}
+
+/// One-field dialog («Новый список», «Новая доска»). Returns the trimmed
+/// text, or null when cancelled. The confirm button is disabled while the
+/// field is empty.
+Future<String?> showTextInputDialog(
+  BuildContext context, {
+  required String title,
+  required String hint,
+  required String confirmLabel,
+  String cancelLabel = 'Отмена',
+  String initialValue = '',
+}) {
+  return showDialog<String>(
+    context: context,
+    builder: (context) => _TextInputDialog(
+      title: title,
+      hint: hint,
+      confirmLabel: confirmLabel,
+      cancelLabel: cancelLabel,
+      initialValue: initialValue,
+    ),
+  );
+}
+
+class _TextInputDialog extends StatefulWidget {
+  const _TextInputDialog({
+    required this.title,
+    required this.hint,
+    required this.confirmLabel,
+    required this.cancelLabel,
+    required this.initialValue,
+  });
+
+  final String title;
+  final String hint;
+  final String confirmLabel;
+  final String cancelLabel;
+  final String initialValue;
+
+  @override
+  State<_TextInputDialog> createState() => _TextInputDialogState();
+}
+
+class _TextInputDialogState extends State<_TextInputDialog> {
+  late final _controller = TextEditingController(text: widget.initialValue);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final value = _controller.text.trim();
+    if (value.isNotEmpty) Navigator.pop(context, value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MinderDialog(
+      title: widget.title,
+      content: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 7),
+        child: MinderTextField(
+          controller: _controller,
+          hint: widget.hint,
+          autofocus: true,
+          maxLines: null,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          onChanged: (_) => setState(() {}),
+        ),
+      ),
+      actions: [
+        DialogTextButton(
+          label: widget.cancelLabel,
+          color: AppColors.grey,
+          onPressed: () => Navigator.pop(context),
+        ),
+        DialogTextButton(
+          label: widget.confirmLabel,
+          onPressed: _controller.text.trim().isEmpty ? null : _submit,
+        ),
+      ],
+    );
+  }
+}
