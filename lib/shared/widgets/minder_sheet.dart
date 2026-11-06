@@ -2,6 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 
+/// Closes a sheet opened with [showMinderSheet] and returns [result].
+///
+/// Sheets live on the root navigator (above the bottom navigation), while a
+/// screen's own context points at the tab navigator. Popping with the
+/// screen's context would close the screen instead of the sheet, so always
+/// close sheets through this.
+void popSheet<T>(BuildContext context, [T? result]) =>
+    Navigator.of(context, rootNavigator: true).pop<T>(result);
+
 /// Bottom sheet from the design: radius 46 at the top, a grey handle, a
 /// tab-like title and [children] (usually [SheetOption]s).
 Future<T?> showMinderSheet<T>(

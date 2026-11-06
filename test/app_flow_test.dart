@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:minder/app/router.dart';
+import 'package:minder/core/logic/matrix_logic.dart';
+import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/matrix_repository.dart';
+import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
+import 'package:minder/l10n/l10n.dart';
+
+import 'helpers.dart';
+
+/// Flows through the real router: a tab navigator inside the root one, as
+/// on the phone. Sheets and dialogs live on the root navigator, so this is
+/// where «closes the screen instead of the sheet» bugs show up.
+void main() {
+  setUpAll(loadAppFonts);
+
+  testWidgets('«Переместить → Девять дел» opens the transfer dialog',
+      (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    await tester.runAsync(
+      () => MatrixRepository(isar)
+          .add(Quadrant.importantUrgent, 'Записать Лене озвучку'),
+    );
+    setViewport(tester, 360, height: 780);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: testOverrides(isar, DateTime(2026, 11, 6, 9)),
+        child: MaterialApp.router(
+          theme: AppTheme.dark(),
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+    router.go('/eisenhower');
+    await settleIsar(tester);
+    router.push('/eisenhower/q/1');
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.byType(QuadrantScreen), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Ещё').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Переместить'));
+    await tester.pumpAndSettle();
+    expect(find.text('Переместить в'), findsOneWidget);
+
+    await tester.tap(find.text('Девять дел'));
+    await tester.pumpAndSettle();
+
+    // The sheet closed, the quadrant is still there and the dialog is open
+    // with the task's title.
+    expect(find.text('Переместить в'), findsNothing);
+    expect(find.byType(QuadrantScreen), findsOneWidget);
+    expect(find.text('Записать Лене озвучку'), findsWidgets);
+    expect(find.text('Выбрать'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

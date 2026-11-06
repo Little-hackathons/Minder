@@ -51,7 +51,7 @@ class MainShell extends ConsumerWidget {
 Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
   /// Closes the sheet, then runs [flow] with the screen's context.
   void then(Future<void> Function() flow) {
-    Navigator.of(context, rootNavigator: true).pop();
+    popSheet<void>(context);
     flow();
   }
 

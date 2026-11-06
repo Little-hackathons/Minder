@@ -178,7 +178,7 @@ Future<MoveTarget?> showMoveSheet(
         SheetOption(
           icon: const NineIcon(),
           label: l10n.nineTitle,
-          onTap: () => Navigator.pop(context, const MoveToNine()),
+          onTap: () => popSheet<MoveTarget>(context, const MoveToNine()),
         ),
       for (final q in Quadrant.values)
         if (q != from)
@@ -186,7 +186,7 @@ Future<MoveTarget?> showMoveSheet(
             icon: MiniMatrixIcon(highlight: q),
             label: q.title(l10n),
             color: q.color,
-            onTap: () => Navigator.pop(context, MoveToQuadrant(q)),
+            onTap: () => popSheet<MoveTarget>(context, MoveToQuadrant(q)),
           ),
     ],
   );
@@ -204,7 +204,7 @@ Future<Quadrant?> showQuadrantPicker(BuildContext context) {
           icon: MiniMatrixIcon(highlight: q),
           label: q.title(l10n),
           color: q.color,
-          onTap: () => Navigator.pop(context, q),
+          onTap: () => popSheet<Quadrant>(context, q),
         ),
     ],
   );
