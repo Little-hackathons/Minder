@@ -10,6 +10,7 @@ import 'package:minder/core/database/database_service.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/l10n.dart';
+import 'package:minder/shared/widgets/design_scale.dart';
 
 /// Loads the real Nexa fonts: the default test font draws every glyph as a
 /// full-width box, which would make every overflow check meaningless.
@@ -37,6 +38,8 @@ Widget testApp(Widget home, {Locale locale = const Locale('ru')}) =>
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Same scaling as the app, so viewports are real phone sizes in dp.
+      builder: (context, child) => DesignScale(child: child!),
       home: home,
     );
 

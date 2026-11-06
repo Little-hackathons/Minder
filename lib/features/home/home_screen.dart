@@ -11,6 +11,7 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/design_scale.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
 import 'package:minder/shared/widgets/minder_scaffold.dart';
@@ -22,17 +23,15 @@ import 'package:minder/shared/widgets/sky_icon.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  /// Width of the Figma frame; gaps scale from it so the dashboard keeps the
-  /// design's proportions on any phone.
-  static const _designWidth = 423.0;
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final date = DateFormat('EEEE, d MMMM', context.localeName).format(now);
     final media = MediaQuery.of(context);
-    // 27 px in the 423 px frame.
-    final gap = AppSpacing.blockGap * media.size.width / _designWidth;
+    // 27 px in the 423 px frame (DesignScale makes the layout width 423 on
+    // phones; wider tablets get proportionally larger gaps).
+    final gap =
+        AppSpacing.blockGap * media.size.width / DesignScale.designWidth;
     // The floating navigation sits 16 px above the system inset.
     final bottom =
         media.viewPadding.bottom + 16 + AppSpacing.bottomNavHeight + gap;

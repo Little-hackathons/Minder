@@ -11,6 +11,7 @@ import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/app_localizations.dart';
 import 'package:minder/l10n/l10n.dart';
+import 'package:minder/shared/widgets/design_scale.dart';
 import 'package:minder/shared/widgets/splash_animation.dart';
 
 Future<void> main() async {
@@ -172,6 +173,8 @@ class _MinderAppState extends State<MinderApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark(),
           routerConfig: router,
+          // Keeps the Figma proportions on every screen width.
+          builder: (context, child) => DesignScale(child: child!),
           locale: Locale(language),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
