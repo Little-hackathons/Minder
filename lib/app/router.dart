@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:vasion/features/today/today_screen.dart';
-import 'package:vasion/features/checklists/presentation/screens/checklists_screen.dart';
-import 'package:vasion/features/checklists/presentation/screens/checklist_detail_screen.dart';
-import 'package:vasion/features/kanban/presentation/screens/kanban_screen.dart';
-import 'package:vasion/features/kanban/presentation/screens/kanban_board_screen.dart';
-import 'package:vasion/features/kanban/presentation/screens/kanban_card_screen.dart';
-import 'package:vasion/features/eisenhower/presentation/screens/eisenhower_screen.dart';
-import 'package:vasion/shared/widgets/main_shell.dart';
+import 'package:minder/features/today/today_screen.dart';
+import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
+import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
+import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
+import 'package:minder/features/kanban/presentation/screens/kanban_board_screen.dart';
+import 'package:minder/features/kanban/presentation/screens/kanban_card_screen.dart';
+import 'package:minder/features/eisenhower/presentation/screens/eisenhower_screen.dart';
+import 'package:minder/shared/widgets/main_shell.dart';
 
 final router = GoRouter(
   initialLocation: '/today',

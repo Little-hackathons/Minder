@@ -1,4 +1,4 @@
-package com.vasin.vasion
+package com.vasin.minder
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,6 +1,6 @@
 import 'package:isar/isar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:vasion/shared/models/app_models.dart';
+import 'package:minder/shared/models/app_models.dart';
 
 class DatabaseService {
   static DatabaseService? _instance;
@@ -34,6 +34,8 @@ class DatabaseService {
         EisenhowerTaskSchema,
       ],
       directory: dir.path,
+      // DO NOT RENAME: the name is the database file on the device.
+      // A new name opens an empty database next to the existing data.
       name: 'vasion_db',
       compactOnLaunch: const CompactCondition(
         minFileSize: 8 * 1024 * 1024,

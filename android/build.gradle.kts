@@ -25,7 +25,7 @@ subprojects {
     plugins.withId("com.android.library") {
         extensions.findByType(LibraryExtension::class.java)?.apply {
             if (namespace == null) {
-                namespace = "com.vasion.${project.name.replace('-', '_')}"
+                namespace = "com.vasin.minder.${project.name.replace('-', '_')}"
             }
         }
     }

@@ -6,20 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lottie/lottie.dart';
-import 'package:vasion/core/database/database_service.dart';
-import 'package:vasion/app/router.dart';
-import 'package:vasion/core/theme/app_theme.dart';
-import 'package:vasion/shared/widgets/splash_animation.dart';
+import 'package:minder/core/database/database_service.dart';
+import 'package:minder/app/router.dart';
+import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/shared/widgets/splash_animation.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Both start while the native launch screen is still shown: the database
   // opens in the background, the splash is parsed before the first frame.
-  // A startup error is handled by VasionApp; ignore() only stops it from
+  // A startup error is handled by MinderApp; ignore() only stops it from
   // being reported as uncaught if it fails before the app subscribes.
   final startup = _bootstrap()..ignore();
   final splash = await loadSplashComposition();
-  runApp(ProviderScope(child: VasionApp(startup: startup, splash: splash)));
+  runApp(ProviderScope(child: MinderApp(startup: startup, splash: splash)));
 }
 
 Future<void> _bootstrap() async {
@@ -27,8 +27,8 @@ Future<void> _bootstrap() async {
   await DatabaseService.instance.init();
 }
 
-class VasionApp extends StatefulWidget {
-  const VasionApp({super.key, required this.startup, this.splash});
+class MinderApp extends StatefulWidget {
+  const MinderApp({super.key, required this.startup, this.splash});
 
   final Future<void> startup;
 
@@ -36,10 +36,10 @@ class VasionApp extends StatefulWidget {
   final LottieComposition? splash;
 
   @override
-  State<VasionApp> createState() => _VasionAppState();
+  State<MinderApp> createState() => _MinderAppState();
 }
 
-class _VasionAppState extends State<VasionApp> {
+class _MinderAppState extends State<MinderApp> {
   static const _splashFadeDuration = Duration(milliseconds: 450);
 
   final ThemeMode _themeMode = ThemeMode.dark;

@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.vasin.vasion"
+    namespace = "com.vasin.minder"
     compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
@@ -21,7 +21,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        // DO NOT CHANGE: Android ties the installed app and its data to this id.
+        // A new id installs a separate app, and the existing database stays behind.
         applicationId = "com.vasin.vasion"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:vasion/core/database/database_service.dart';
+import 'package:minder/core/database/database_service.dart';
 
 Future<void> showGlobalSearchDialog(BuildContext context) async {
   final controller = TextEditingController();
