@@ -22,40 +22,71 @@ import 'package:minder/shared/widgets/sky_icon.dart';
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  /// Height of the list, matrix and kanban blocks in the design.
-  static const _blockHeight = 216.0;
+  /// Width of the Figma frame; gaps scale from it so the dashboard keeps the
+  /// design's proportions on any phone.
+  static const _designWidth = 423.0;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final date = DateFormat('EEEE, d MMMM', context.localeName).format(now);
+    final media = MediaQuery.of(context);
+    // 27 px in the 423 px frame.
+    final gap = AppSpacing.blockGap * media.size.width / _designWidth;
+    // The floating navigation sits 16 px above the system inset.
+    final bottom =
+        media.viewPadding.bottom + 16 + AppSpacing.bottomNavHeight + gap;
 
+    // The dashboard never scrolls: «Девять дел» keeps its natural height and
+    // the two rows below share the rest equally (216 / 216 in the design).
     return MinderScaffold(
       header: TopLevelHeader(title: context.l10n.appTitle, subtitle: date),
-      body: ListView(
+      body: Padding(
         padding: EdgeInsets.fromLTRB(
           AppSpacing.screenEdge,
-          AppSpacing.blockGap,
+          gap,
           AppSpacing.screenEdge,
-          MinderScaffold.navInset(context),
+          bottom,
         ),
-        children: [
-          const _NineWidget(),
-          const SizedBox(height: AppSpacing.blockGap),
-          SizedBox(
-            height: _blockHeight,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _ListsWidget(now: now)),
-                const SizedBox(width: AppSpacing.blockGap),
-                const Expanded(child: _MatrixWidget()),
-              ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const _NineWidget(),
+            SizedBox(height: gap),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: _ListsWidget(now: now)),
+                  SizedBox(width: gap),
+                  const Expanded(child: _MatrixWidget()),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: AppSpacing.blockGap),
-          SizedBox(height: _blockHeight, child: _KanbanWidget(now: now)),
-        ],
+            SizedBox(height: gap),
+            Expanded(child: _KanbanWidget(now: now)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Shrinks [child] uniformly when the block is too low for it, keeping its
+/// width, so nothing is cut on short screens.
+class _FitInBlock extends StatelessWidget {
+  const _FitInBlock({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, box) => Center(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: SizedBox(width: box.maxWidth, child: child),
+        ),
       ),
     );
   }
@@ -219,7 +250,7 @@ class _ListsWidget extends ConsumerWidget {
       content = const SizedBox.shrink();
     } else if (lists.isEmpty) {
       content = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             l10n.homeListsCreateFirst,
@@ -238,7 +269,7 @@ class _ListsWidget extends ConsumerWidget {
     } else if (active != null) {
       final window = TimeWindow(active.windowStart!, active.windowEnd!);
       content = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           SkyIcon(daytime: window.isDaytime, size: 80),
           const SizedBox(height: 6),
@@ -257,7 +288,7 @@ class _ListsWidget extends ConsumerWidget {
       );
     } else {
       content = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             l10n.homeListsFree,
@@ -286,7 +317,7 @@ class _ListsWidget extends ConsumerWidget {
           Expanded(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-              child: content,
+              child: _FitInBlock(child: content),
             ),
           ),
         ],
@@ -452,24 +483,26 @@ class _KanbanWidget extends ConsumerWidget {
     if (boards == null) {
       content = const SizedBox.shrink();
     } else if (boards.isEmpty) {
-      content = Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            l10n.homeKanbanAddFirst,
-            textAlign: TextAlign.center,
-            style: context.text.body,
-          ),
-          const SizedBox(height: 18),
-          AddButton(
-            primary: false,
-            tooltip: l10n.newElementBoard,
-            onPressed: () => CreateFlows.board(context, ref),
-          ),
-        ],
+      content = _FitInBlock(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.homeKanbanAddFirst,
+              textAlign: TextAlign.center,
+              style: context.text.body,
+            ),
+            const SizedBox(height: 18),
+            AddButton(
+              primary: false,
+              tooltip: l10n.newElementBoard,
+              onPressed: () => CreateFlows.board(context, ref),
+            ),
+          ],
+        ),
       );
     } else if (due.isEmpty) {
-      content = Center(
+      content = _FitInBlock(
         child: Text(
           l10n.homeKanbanNothingDue,
           textAlign: TextAlign.center,

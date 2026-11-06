@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
@@ -8,8 +9,13 @@ import 'helpers.dart';
 
 final _now = DateTime(2026, 11, 6, 8, 15);
 
-Future<void> _pumpHome(WidgetTester tester, Isar isar, double width) async {
-  setViewport(tester, width);
+Future<void> _pumpHome(
+  WidgetTester tester,
+  Isar isar,
+  double width, {
+  double height = 780,
+}) async {
+  setViewport(tester, width, height: height);
   await tester.pumpWidget(
     ProviderScope(
       overrides: testOverrides(isar, _now),
@@ -115,22 +121,29 @@ Future<void> _seed(Isar isar) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final width in [360.0, 412.0]) {
-    testWidgets('empty home at $width dp', (tester) async {
+  // 360×780 is the S22; 360×640 a short phone; 412×915 a tall one.
+  for (final (width, height) in [
+    (360.0, 780.0),
+    (360.0, 640.0),
+    (412.0, 915.0)
+  ]) {
+    testWidgets('empty home at ${width}x$height', (tester) async {
       final isar = (await tester.runAsync(openTestIsar))!;
-      await _pumpHome(tester, isar, width);
+      await _pumpHome(tester, isar, width, height: height);
 
       expect(find.text('Дела не заполнены'), findsOneWidget);
       expect(find.text('Создать первый список'), findsOneWidget);
       expect(find.text('Добавить первую доску'), findsOneWidget);
       expect(find.text('0'), findsNWidgets(4));
+      expect(find.byType(Scrollable), findsNothing,
+          reason: 'home must not scroll');
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('filled home at $width dp', (tester) async {
+    testWidgets('filled home at ${width}x$height', (tester) async {
       final isar = (await tester.runAsync(openTestIsar))!;
       await tester.runAsync(() => _seed(isar));
-      await _pumpHome(tester, isar, width);
+      await _pumpHome(tester, isar, width, height: height);
 
       expect(find.text('1/9 завершено'), findsOneWidget);
       // 8:15 is inside the 7:00-11:00 window of «Утренний».
