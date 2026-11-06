@@ -1,592 +1,183 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
-import 'package:minder/core/database/database_service.dart';
+import 'package:go_router/go_router.dart';
+import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/data/matrix_repository.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/features/eisenhower/matrix_ui.dart';
+import 'package:minder/l10n/l10n.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/widgets/screen_header.dart';
 
-class EisenhowerScreen extends ConsumerStatefulWidget {
+/// Eisenhower matrix (Figma 47:1860, empty 247:2293): four quadrant cards
+/// filling the screen, no scrolling.
+class EisenhowerScreen extends ConsumerWidget {
   const EisenhowerScreen({super.key});
 
   @override
-  ConsumerState<EisenhowerScreen> createState() => _EisenhowerScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final tasks = ref.watch(matrixTasksProvider).valueOrNull ?? const [];
+    final inWork = ref.watch(inWorkTaskUidsProvider);
+    final bottom = MediaQuery.viewPaddingOf(context).bottom +
+        16 +
+        AppSpacing.bottomNavHeight +
+        AppSpacing.blockGap;
 
-class _EisenhowerScreenState extends ConsumerState<EisenhowerScreen> {
-  Map<int, List<EisenhowerTask>> _tasksByQuadrant = {
-    1: [],
-    2: [],
-    3: [],
-    4: [],
-  };
-  bool _loading = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final db = DatabaseService.instance;
-    final Map<int, List<EisenhowerTask>> result = {};
-    for (int q = 1; q <= 4; q++) {
-      result[q] = await db.getTasksByQuadrant(q);
+    Widget card(Quadrant q) {
+      final active = tasks.where((t) => t.quadrant == q.id && !t.isCompleted);
+      return _QuadrantCard(
+        quadrant: q,
+        active: active.length,
+        inWork: active.where((t) => inWork.contains(t.uid)).length,
+        onTap: () => context.push('/eisenhower/q/${q.id}'),
+      );
     }
 
-    if (mounted) {
-      setState(() {
-        _tasksByQuadrant = result;
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _addTask(int quadrant) async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+    return MinderScaffold(
+      header: TopLevelHeader(title: context.l10n.matrixTitle),
+      body: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenEdge,
+          AppSpacing.blockGap,
+          AppSpacing.screenEdge,
+          bottom,
         ),
-        title: Text(_quadrantTitle(quadrant)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Название задачи'),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Отмена',
-                style: TextStyle(
-                  color: Theme.of(ctx).colorScheme.onSurface.withOpacity(0.5),
-                )),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Добавить',
-                style: TextStyle(color: AppColors.yellow)),
-          ),
-        ],
-      ),
-    );
-
-    if (result != null && result.isNotEmpty) {
-      final task = EisenhowerTask()
-        ..uid = const Uuid().v4()
-        ..title = result
-        ..description = ''
-        ..quadrant = quadrant
-        ..isCompleted = false
-        ..position = _tasksByQuadrant[quadrant]!.length
-        ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now()
-        ..syncVersion = 1;
-      await DatabaseService.instance.saveTask(task);
-      await _load();
-    }
-  }
-
-  Future<void> _moveTask(EisenhowerTask task, int newQuadrant) async {
-    task.quadrant = newQuadrant;
-    task.updatedAt = DateTime.now();
-    task.syncVersion++;
-    await DatabaseService.instance.saveTask(task);
-    await _load();
-  }
-
-  Future<void> _toggleTask(EisenhowerTask task) async {
-    task.isCompleted = !task.isCompleted;
-    task.updatedAt = DateTime.now();
-    task.syncVersion++;
-    await DatabaseService.instance.saveTask(task);
-    await _load();
-  }
-
-  Future<void> _deleteTask(EisenhowerTask task) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        title: const Text('Удалить задачу?'),
-        content: const Text('Это действие нельзя отменить'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child:
-                const Text('Удалить', style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
-    );
-
-    if (confirm == true) {
-      await DatabaseService.instance.deleteTask(task.uid);
-      await _load();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Матрица'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.info_outline_rounded),
-            onPressed: _showInfo,
-          ),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : Column(
-              children: [
-                Expanded(
-                  child: _MobileMatrix(
-                    tasksByQuadrant: _tasksByQuadrant,
-                    onAdd: _addTask,
-                    onMove: _moveTask,
-                    onToggle: _toggleTask,
-                    onDelete: _deleteTask,
-                  ),
-                ),
-              ],
-            ),
-    );
-  }
-
-  void _showInfo() {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        title: const Text('Матрица Эйзенхауэра'),
-        content: const Text(
-          'Инструмент приоритизации задач по двум осям:\n\n'
-          '⚡ Важно + Срочно — делай сейчас\n'
-          '📅 Важно + Несрочно — планируй\n'
-          '📬 Неважно + Срочно — делегируй\n'
-          '🗑 Неважно + Несрочно — удали\n\n'
-          'Долгое нажатие на задачу — переместить в другой квадрант.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child:
-                const Text('Понял', style: TextStyle(color: AppColors.yellow)),
-          ),
-        ],
-      ),
-    );
-  }
-
-  String _quadrantTitle(int q) {
-    switch (q) {
-      case 1:
-        return '⚡ Важно + Срочно';
-      case 2:
-        return '📅 Важно + Несрочно';
-      case 3:
-        return '📬 Неважно + Срочно';
-      case 4:
-        return '🗑 Неважно + Несрочно';
-      default:
-        return '';
-    }
-  }
-}
-
-// ─── МОБИЛЬНЫЙ — прокрутка ───────────────────────────────────────────────────
-
-class _MobileMatrix extends StatelessWidget {
-  final Map<int, List<EisenhowerTask>> tasksByQuadrant;
-  final Function(int) onAdd;
-  final Function(EisenhowerTask, int) onMove;
-  final Function(EisenhowerTask) onToggle;
-  final Function(EisenhowerTask) onDelete;
-
-  const _MobileMatrix({
-    required this.tasksByQuadrant,
-    required this.onAdd,
-    required this.onMove,
-    required this.onToggle,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
-      children: [
-        for (int q = 1; q <= 4; q++) ...[
-          _Quadrant(
-            quadrant: q,
-            tasks: tasksByQuadrant[q]!,
-            onAdd: onAdd,
-            onMove: onMove,
-            onToggle: onToggle,
-            onDelete: onDelete,
-            compact: true,
-          ),
-          const SizedBox(height: 12),
-        ],
-      ],
-    );
-  }
-}
-
-// ─── КВАДРАНТ ────────────────────────────────────────────────────────────────
-
-class _Quadrant extends StatelessWidget {
-  final int quadrant;
-  final List<EisenhowerTask> tasks;
-  final Function(int) onAdd;
-  final Function(EisenhowerTask, int) onMove;
-  final Function(EisenhowerTask) onToggle;
-  final Function(EisenhowerTask) onDelete;
-  final bool compact;
-
-  const _Quadrant({
-    required this.quadrant,
-    required this.tasks,
-    required this.onAdd,
-    required this.onMove,
-    required this.onToggle,
-    required this.onDelete,
-    this.compact = false,
-  });
-
-  Color get _color {
-    switch (quadrant) {
-      case 1:
-        return AppColors.error;
-      case 2:
-        return AppColors.yellow;
-      case 3:
-        return AppColors.warning;
-      case 4:
-        return AppColors.darkTextSecondary;
-      default:
-        return AppColors.darkTextSecondary;
-    }
-  }
-
-  String get _title {
-    switch (quadrant) {
-      case 1:
-        return '⚡ Важно + Срочно';
-      case 2:
-        return '📅 Важно + Несрочно';
-      case 3:
-        return '📬 Неважно + Срочно';
-      case 4:
-        return '🗑 Неважно + Несрочно';
-      default:
-        return '';
-    }
-  }
-
-  String get _hint {
-    switch (quadrant) {
-      case 1:
-        return 'Делай сейчас';
-      case 2:
-        return 'Запланируй';
-      case 3:
-        return 'Делегируй';
-      case 4:
-        return 'Удали или отложи';
-      default:
-        return '';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return DragTarget<EisenhowerTask>(
-      onAcceptWithDetails: (details) => onMove(details.data, quadrant),
-      builder: (ctx, candidateData, _) {
-        final isHighlighted = candidateData.isNotEmpty;
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          decoration: BoxDecoration(
-            color:
-                isHighlighted ? _color.withOpacity(0.08) : AppColors.darkCard,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: isHighlighted
-                  ? _color.withOpacity(0.4)
-                  : _color.withOpacity(0.15),
-              width: isHighlighted ? 1.5 : 1,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
-            children: [
-              // Заголовок квадранта
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _title,
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontSize: 13,
-                            ),
-                          ),
-                          Text(
-                            _hint,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: _color.withOpacity(0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () => onAdd(quadrant),
-                      child: Container(
-                        padding: const EdgeInsets.all(6),
-                        decoration: BoxDecoration(
-                          color: _color.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(AppRadius.sm),
-                        ),
-                        child: Icon(Icons.add_rounded, size: 16, color: _color),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1),
-              // Задачи
-              if (compact)
-                ..._buildTaskList(context, theme)
-              else
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.zero,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: _buildTaskList(context, theme),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  List<Widget> _buildTaskList(BuildContext context, ThemeData theme) {
-    if (tasks.isEmpty) {
-      return [
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Text(
-            'Нет задач',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.25),
-            ),
-          ),
-        ),
-        const SizedBox(height: 4),
-      ];
-    }
-
-    return [
-      ...tasks.map(
-        (task) => _TaskItem(
-          task: task,
-          color: _color,
-          onToggle: () => onToggle(task),
-          onMove: (q) => onMove(task, q),
-          onDelete: () => onDelete(task),
-        ),
-      ),
-      const SizedBox(height: 4),
-    ];
-  }
-}
-
-class _TaskItem extends StatelessWidget {
-  final EisenhowerTask task;
-  final Color color;
-  final VoidCallback onToggle;
-  final Function(int) onMove;
-  final VoidCallback onDelete;
-
-  const _TaskItem({
-    required this.task,
-    required this.color,
-    required this.onToggle,
-    required this.onMove,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Draggable<EisenhowerTask>(
-      data: task,
-      feedback: Material(
-        color: Colors.transparent,
-        child: Container(
-          width: 200,
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: color.withOpacity(0.15),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-            border: Border.all(color: color.withOpacity(0.3)),
-          ),
-          child: Text(task.title, style: theme.textTheme.bodySmall),
-        ),
-      ),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: _buildContent(context, theme),
-      ),
-      child: GestureDetector(
-        onLongPress: () => _showOptions(context),
-        child: _buildContent(context, theme),
-      ),
-    );
-  }
-
-  Widget _buildContent(BuildContext context, ThemeData theme) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: onToggle,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                color: task.isCompleted ? color : Colors.transparent,
-                border: Border.all(
-                  color: task.isCompleted ? color : color.withOpacity(0.4),
-                  width: 1.5,
-                ),
-                borderRadius: BorderRadius.circular(5),
-              ),
-              child: task.isCompleted
-                  ? const Icon(Icons.check, size: 13, color: Colors.black)
-                  : null,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              task.title,
-              style: theme.textTheme.bodySmall?.copyWith(
-                decoration:
-                    task.isCompleted ? TextDecoration.lineThrough : null,
-                color: task.isCompleted
-                    ? theme.colorScheme.onSurface.withOpacity(0.3)
-                    : null,
-              ),
-            ),
-          ),
-          GestureDetector(
-            onTap: onDelete,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: Icon(Icons.delete_outline_rounded,
-                  size: 18,
-                  color: theme.colorScheme.onSurface.withOpacity(0.4)),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _showOptions(BuildContext context) {
-    final otherQuadrants =
-        [1, 2, 3, 4].where((q) => q != task.quadrant).toList();
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.all(20),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.darkBorder,
-                  borderRadius: BorderRadius.circular(AppRadius.full),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: card(Quadrant.importantUrgent)),
+                  const SizedBox(width: AppSpacing.blockGap),
+                  Expanded(child: card(Quadrant.importantNotUrgent)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Expanded(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: card(Quadrant.notImportantUrgent)),
+                  const SizedBox(width: AppSpacing.blockGap),
+                  Expanded(child: card(Quadrant.notImportantNotUrgent)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A quadrant card: outlined in its urgency colour, «Важно / Срочно» with
+/// the chevron, the advice in big coloured letters and the «x/y в работе»
+/// badge in the corner. The whole card is tappable.
+class _QuadrantCard extends StatelessWidget {
+  const _QuadrantCard({
+    required this.quadrant,
+    required this.active,
+    required this.inWork,
+    required this.onTap,
+  });
+
+  final Quadrant quadrant;
+  final int active;
+  final int inWork;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final color = quadrant.color;
+    return Material(
+      color: AppColors.block,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.block),
+        side: BorderSide(color: color, width: 2),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 29, 25, 0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.topLeft,
+                      child: Text(
+                        quadrant.shortTitle(l10n),
+                        style: context.text.titleSection,
+                      ),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.only(top: 18, left: 6),
+                    child: AppIcon(
+                      AppIcons.chevronRight,
+                      size: 12,
+                      color: AppColors.grey,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            // The advice wraps by width like in the design («Добавь в /
+            // планы») and shrinks only if the card is too low for it.
+            Expanded(
+              // Full card width, as the text box in the design.
+              child: Padding(
+                padding: EdgeInsets.zero,
+                child: LayoutBuilder(
+                  builder: (context, box) => Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: box.maxWidth,
+                        child: Text(
+                          quadrant.advice(l10n),
+                          textAlign: TextAlign.center,
+                          style: context.text.display.copyWith(color: color),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 16),
-            Text(task.title,
-                style: Theme.of(ctx).textTheme.titleMedium, maxLines: 2),
-            const SizedBox(height: 16),
-            Text('Переместить в:', style: Theme.of(ctx).textTheme.bodySmall),
-            const SizedBox(height: 8),
-            ...otherQuadrants.map((q) {
-              final labels = {
-                1: '⚡ Важно + Срочно',
-                2: '📅 Важно + Несрочно',
-                3: '📬 Неважно + Срочно',
-                4: '🗑 Неважно + Несрочно',
-              };
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(labels[q]!),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  onMove(q);
-                },
-              );
-            }),
-            const Divider(),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.delete_outline_rounded,
-                  color: AppColors.error),
-              title: const Text('Удалить'),
-              onTap: () {
-                Navigator.pop(ctx);
-                onDelete();
-              },
+            Align(
+              alignment: Alignment.bottomLeft,
+              child: Container(
+                height: 30,
+                padding: const EdgeInsets.only(left: 16, right: 18),
+                decoration: BoxDecoration(
+                  color: color,
+                  borderRadius: const BorderRadius.only(
+                    topRight: Radius.circular(15),
+                  ),
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    active == 0
+                        ? l10n.matrixNotFilled
+                        : l10n.matrixInWork(inWork, active),
+                    maxLines: 1,
+                    style: context.text.body.copyWith(color: AppColors.block),
+                  ),
+                ),
+              ),
             ),
-            const SizedBox(height: 8),
           ],
         ),
       ),

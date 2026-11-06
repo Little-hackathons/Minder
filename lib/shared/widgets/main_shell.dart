@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/data/actions.dart';
+import 'package:minder/features/eisenhower/matrix_ui.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
@@ -19,8 +20,10 @@ class MainShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.path;
     final tab = NavTab.fromLocation(location);
-    // The bar is shown only on the four top-level screens.
-    final showNav = tab != null && location == tab.path;
+    // The bar is shown on the four top-level screens and, as in the design,
+    // on a matrix quadrant.
+    final showNav = tab != null &&
+        (location == tab.path || location.startsWith('/eisenhower/q/'));
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Stack(
@@ -81,8 +84,7 @@ Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
           color: AppColors.primary,
         ),
         label: context.l10n.newElementMatrixTask,
-        // The quadrant picker arrives with the matrix screens.
-        onTap: () => then(() async => context.go(NavTab.matrix.path)),
+        onTap: () => then(() => MatrixFlows.createFromFab(context, ref)),
       ),
     ],
   );

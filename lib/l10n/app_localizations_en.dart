@@ -257,4 +257,103 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get listAddItem => 'Add item';
+
+  @override
+  String get commonOk => 'Got it';
+
+  @override
+  String get matrixTitle => 'Matrix';
+
+  @override
+  String get quadrantShort1 => 'Important\nUrgent';
+
+  @override
+  String get quadrantShort2 => 'Important\nNot urgent';
+
+  @override
+  String get quadrantShort3 => 'Not important\nUrgent';
+
+  @override
+  String get quadrantShort4 => 'Not important\nNot urgent';
+
+  @override
+  String get quadrantAdvice1 => 'Do it now';
+
+  @override
+  String get quadrantAdvice2 => 'Schedule it';
+
+  @override
+  String get quadrantAdvice3 => 'Delegate it';
+
+  @override
+  String get quadrantAdvice4 => 'Postpone or drop';
+
+  @override
+  String matrixInWork(int inWork, int total) {
+    return '$inWork/$total in progress';
+  }
+
+  @override
+  String get matrixNotFilled => 'Empty';
+
+  @override
+  String get matrixQuadrantEmpty => 'Nothing here yet. Tap «+» to add a task';
+
+  @override
+  String get matrixNewTaskTitle => 'New task';
+
+  @override
+  String get matrixNewTaskHint => 'Task name...';
+
+  @override
+  String get matrixAddTask => 'Add task';
+
+  @override
+  String get matrixMove => 'Move';
+
+  @override
+  String get matrixMoveTitle => 'Move to';
+
+  @override
+  String get matrixChooseQuadrant => 'Quadrant';
+
+  @override
+  String get matrixDeleteInWork =>
+      'The task is in progress: its item in Nine things will be deleted too. This can\'t be undone';
+
+  @override
+  String get matrixInWorkHint => 'In progress. Close it in Nine things';
+
+  @override
+  String get nineTitle => 'Nine things';
+
+  @override
+  String get nineSlotsFullTitle => 'All slots taken';
+
+  @override
+  String get nineSlotsFullMessage =>
+      'Nine things has no free slots. Finish or delete an item to free one';
+
+  @override
+  String get nineTitleHint => 'Item name...';
+
+  @override
+  String get nineSizeHint => 'Choose';
+
+  @override
+  String get nineTimeHint => '5 minutes...';
+
+  @override
+  String get nineSizeBig => 'Big';
+
+  @override
+  String get nineSizeMedium => 'Medium';
+
+  @override
+  String get nineSizeSmall => 'Small';
+
+  @override
+  String nineSizeFull(String size) {
+    return '$size (full)';
+  }
 }

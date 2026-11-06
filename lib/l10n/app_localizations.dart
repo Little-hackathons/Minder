@@ -577,6 +577,192 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Добавить пункт'**
   String get listAddItem;
+
+  /// No description provided for @commonOk.
+  ///
+  /// In ru, this message translates to:
+  /// **'Понятно'**
+  String get commonOk;
+
+  /// No description provided for @matrixTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Матрица'**
+  String get matrixTitle;
+
+  /// No description provided for @quadrantShort1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Важно\nСрочно'**
+  String get quadrantShort1;
+
+  /// No description provided for @quadrantShort2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Важно\nНесрочно'**
+  String get quadrantShort2;
+
+  /// No description provided for @quadrantShort3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неважно\nСрочно'**
+  String get quadrantShort3;
+
+  /// No description provided for @quadrantShort4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Неважно\nНесрочно'**
+  String get quadrantShort4;
+
+  /// No description provided for @quadrantAdvice1.
+  ///
+  /// In ru, this message translates to:
+  /// **'Делай сейчас'**
+  String get quadrantAdvice1;
+
+  /// No description provided for @quadrantAdvice2.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавь в планы'**
+  String get quadrantAdvice2;
+
+  /// No description provided for @quadrantAdvice3.
+  ///
+  /// In ru, this message translates to:
+  /// **'Поручи кому-то'**
+  String get quadrantAdvice3;
+
+  /// No description provided for @quadrantAdvice4.
+  ///
+  /// In ru, this message translates to:
+  /// **'Отложи или удали'**
+  String get quadrantAdvice4;
+
+  /// No description provided for @matrixInWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'{inWork}/{total} в работе'**
+  String matrixInWork(int inWork, int total);
+
+  /// No description provided for @matrixNotFilled.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не заполнено'**
+  String get matrixNotFilled;
+
+  /// No description provided for @matrixQuadrantEmpty.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пока пусто. Нажми «+», чтобы добавить задачу'**
+  String get matrixQuadrantEmpty;
+
+  /// No description provided for @matrixNewTaskTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новая задача'**
+  String get matrixNewTaskTitle;
+
+  /// No description provided for @matrixNewTaskHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название задачи...'**
+  String get matrixNewTaskHint;
+
+  /// No description provided for @matrixAddTask.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить задачу'**
+  String get matrixAddTask;
+
+  /// No description provided for @matrixMove.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить'**
+  String get matrixMove;
+
+  /// No description provided for @matrixMoveTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Переместить в'**
+  String get matrixMoveTitle;
+
+  /// No description provided for @matrixChooseQuadrant.
+  ///
+  /// In ru, this message translates to:
+  /// **'Квадрант'**
+  String get matrixChooseQuadrant;
+
+  /// No description provided for @matrixDeleteInWork.
+  ///
+  /// In ru, this message translates to:
+  /// **'Задача в работе: дело в «Девяти делах» тоже удалится. Это действие нельзя отменить'**
+  String get matrixDeleteInWork;
+
+  /// No description provided for @matrixInWorkHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'В работе. Закрой в «Девяти делах»'**
+  String get matrixInWorkHint;
+
+  /// No description provided for @nineTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Девять дел'**
+  String get nineTitle;
+
+  /// No description provided for @nineSlotsFullTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Все слоты заняты'**
+  String get nineSlotsFullTitle;
+
+  /// No description provided for @nineSlotsFullMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'В «Девяти делах» нет свободных мест. Заверши или удали дело, чтобы освободить слот'**
+  String get nineSlotsFullMessage;
+
+  /// No description provided for @nineTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название дела...'**
+  String get nineTitleHint;
+
+  /// No description provided for @nineSizeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выбрать'**
+  String get nineSizeHint;
+
+  /// No description provided for @nineTimeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 минут...'**
+  String get nineTimeHint;
+
+  /// No description provided for @nineSizeBig.
+  ///
+  /// In ru, this message translates to:
+  /// **'Большое'**
+  String get nineSizeBig;
+
+  /// No description provided for @nineSizeMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Среднее'**
+  String get nineSizeMedium;
+
+  /// No description provided for @nineSizeSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Маленькое'**
+  String get nineSizeSmall;
+
+  /// No description provided for @nineSizeFull.
+  ///
+  /// In ru, this message translates to:
+  /// **'{size} (мест нет)'**
+  String nineSizeFull(String size);
 }
 
 class _AppLocalizationsDelegate

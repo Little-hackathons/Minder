@@ -27,7 +27,10 @@ enum AppIcons {
   emptyLists('empty_lists'),
   emptyKanban('empty_kanban'),
   axisUp('axis_up'),
-  axisLeft('axis_left');
+  axisLeft('axis_left'),
+  lightning('lightning'),
+  nineGlyph('nine_glyph'),
+  chevronDown('chevron_down');
 
   const AppIcons(this.file);
   final String file;

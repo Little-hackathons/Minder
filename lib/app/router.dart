@@ -9,7 +9,9 @@ import 'package:minder/features/checklists/presentation/screens/checklist_detail
 import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
 import 'package:minder/features/kanban/presentation/screens/kanban_board_screen.dart';
 import 'package:minder/features/kanban/presentation/screens/kanban_card_screen.dart';
+import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/features/eisenhower/presentation/screens/eisenhower_screen.dart';
+import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
 import 'package:minder/shared/widgets/main_shell.dart';
 
 final router = GoRouter(
@@ -74,10 +76,15 @@ final router = GoRouter(
           path: '/eisenhower',
           pageBuilder: (c, s) => _fade(const EisenhowerScreen()),
           routes: [
-            // Quadrant screen; temporarily the old matrix until its step.
             GoRoute(
               path: 'q/:id',
-              pageBuilder: (c, s) => _slide(const EisenhowerScreen()),
+              pageBuilder: (c, s) => _fade(
+                QuadrantScreen(
+                  quadrant: Quadrant.of(
+                    int.tryParse(s.pathParameters['id'] ?? '') ?? 1,
+                  ),
+                ),
+              ),
             ),
           ],
         ),

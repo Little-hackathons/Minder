@@ -116,5 +116,53 @@
   },
   "listReset": "Сбросить список",
   "listEmptyItems": "Добавь первый пункт",
-  "listAddItem": "Добавить пункт"
+  "listAddItem": "Добавить пункт",
+  "commonOk": "Понятно",
+  "matrixTitle": "Матрица",
+  "quadrantShort1": "Важно\nСрочно",
+  "quadrantShort2": "Важно\nНесрочно",
+  "quadrantShort3": "Неважно\nСрочно",
+  "quadrantShort4": "Неважно\nНесрочно",
+  "quadrantAdvice1": "Делай сейчас",
+  "quadrantAdvice2": "Добавь в планы",
+  "quadrantAdvice3": "Поручи кому-то",
+  "quadrantAdvice4": "Отложи или удали",
+  "matrixInWork": "{inWork}/{total} в работе",
+  "@matrixInWork": {
+    "placeholders": {
+      "inWork": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixNotFilled": "Не заполнено",
+  "matrixQuadrantEmpty": "Здесь пока пусто. Нажми «+», чтобы добавить задачу",
+  "matrixNewTaskTitle": "Новая задача",
+  "matrixNewTaskHint": "Название задачи...",
+  "matrixAddTask": "Добавить задачу",
+  "matrixMove": "Переместить",
+  "matrixMoveTitle": "Переместить в",
+  "matrixChooseQuadrant": "Квадрант",
+  "matrixDeleteInWork": "Задача в работе: дело в «Девяти делах» тоже удалится. Это действие нельзя отменить",
+  "matrixInWorkHint": "В работе. Закрой в «Девяти делах»",
+  "nineTitle": "Девять дел",
+  "nineSlotsFullTitle": "Все слоты заняты",
+  "nineSlotsFullMessage": "В «Девяти делах» нет свободных мест. Заверши или удали дело, чтобы освободить слот",
+  "nineTitleHint": "Название дела...",
+  "nineSizeHint": "Выбрать",
+  "nineTimeHint": "5 минут...",
+  "nineSizeBig": "Большое",
+  "nineSizeMedium": "Среднее",
+  "nineSizeSmall": "Маленькое",
+  "nineSizeFull": "{size} (мест нет)",
+  "@nineSizeFull": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  }
 }

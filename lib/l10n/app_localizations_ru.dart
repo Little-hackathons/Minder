@@ -257,4 +257,104 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get listAddItem => 'Добавить пункт';
+
+  @override
+  String get commonOk => 'Понятно';
+
+  @override
+  String get matrixTitle => 'Матрица';
+
+  @override
+  String get quadrantShort1 => 'Важно\nСрочно';
+
+  @override
+  String get quadrantShort2 => 'Важно\nНесрочно';
+
+  @override
+  String get quadrantShort3 => 'Неважно\nСрочно';
+
+  @override
+  String get quadrantShort4 => 'Неважно\nНесрочно';
+
+  @override
+  String get quadrantAdvice1 => 'Делай сейчас';
+
+  @override
+  String get quadrantAdvice2 => 'Добавь в планы';
+
+  @override
+  String get quadrantAdvice3 => 'Поручи кому-то';
+
+  @override
+  String get quadrantAdvice4 => 'Отложи или удали';
+
+  @override
+  String matrixInWork(int inWork, int total) {
+    return '$inWork/$total в работе';
+  }
+
+  @override
+  String get matrixNotFilled => 'Не заполнено';
+
+  @override
+  String get matrixQuadrantEmpty =>
+      'Здесь пока пусто. Нажми «+», чтобы добавить задачу';
+
+  @override
+  String get matrixNewTaskTitle => 'Новая задача';
+
+  @override
+  String get matrixNewTaskHint => 'Название задачи...';
+
+  @override
+  String get matrixAddTask => 'Добавить задачу';
+
+  @override
+  String get matrixMove => 'Переместить';
+
+  @override
+  String get matrixMoveTitle => 'Переместить в';
+
+  @override
+  String get matrixChooseQuadrant => 'Квадрант';
+
+  @override
+  String get matrixDeleteInWork =>
+      'Задача в работе: дело в «Девяти делах» тоже удалится. Это действие нельзя отменить';
+
+  @override
+  String get matrixInWorkHint => 'В работе. Закрой в «Девяти делах»';
+
+  @override
+  String get nineTitle => 'Девять дел';
+
+  @override
+  String get nineSlotsFullTitle => 'Все слоты заняты';
+
+  @override
+  String get nineSlotsFullMessage =>
+      'В «Девяти делах» нет свободных мест. Заверши или удали дело, чтобы освободить слот';
+
+  @override
+  String get nineTitleHint => 'Название дела...';
+
+  @override
+  String get nineSizeHint => 'Выбрать';
+
+  @override
+  String get nineTimeHint => '5 минут...';
+
+  @override
+  String get nineSizeBig => 'Большое';
+
+  @override
+  String get nineSizeMedium => 'Среднее';
+
+  @override
+  String get nineSizeSmall => 'Маленькое';
+
+  @override
+  String nineSizeFull(String size) {
+    return '$size (мест нет)';
+  }
 }

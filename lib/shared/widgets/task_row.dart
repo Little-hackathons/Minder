@@ -13,12 +13,16 @@ class MinderCheckbox extends StatelessWidget {
     required this.onChanged,
     this.checkedColor = AppColors.primary,
     this.semanticLabel,
+    this.hitSize = 44,
   });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
   final Color checkedColor;
   final String? semanticLabel;
+
+  /// Touch area around the 22 px box.
+  final double hitSize;
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +33,7 @@ class MinderCheckbox extends StatelessWidget {
         onTap: onChanged == null ? null : () => onChanged!(!value),
         radius: 22,
         child: SizedBox.square(
-          // 48 dp touch target around the 22 px box.
-          dimension: 44,
+          dimension: hitSize,
           child: Center(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 150),
