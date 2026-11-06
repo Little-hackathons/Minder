@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/shared/widgets/settings_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
@@ -87,10 +88,8 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
       appBar: AppBar(
         title: const Text('Списки'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => context.push('/settings'),
-          ),
+          const SettingsButton(),
+          SizedBox(width: 16),
         ],
       ),
       body: _loading

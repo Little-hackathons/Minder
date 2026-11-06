@@ -23,6 +23,7 @@ dependencies:
   json_annotation: ^4.9.0
   animated_reorderable_list: ^1.3.0
   lottie: ^3.6.1
+  flutter_svg: ^2.3.2
 
 dev_dependencies:
   flutter_test:
@@ -40,6 +41,7 @@ flutter:
     - assets/images/
     - assets/animations/
     - assets/fonts/
+    - assets/icons/
   fonts:
     - family: Nexa
       fonts:
