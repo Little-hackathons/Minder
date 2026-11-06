@@ -3608,28 +3608,34 @@ const KanbanCardSchema = CollectionSchema(
       name: r'priority',
       type: IsarType.long,
     ),
-    r'syncVersion': PropertySchema(
+    r'status': PropertySchema(
       id: 12,
+      name: r'status',
+      type: IsarType.long,
+      enumMap: _KanbanCardstatusEnumValueMap,
+    ),
+    r'syncVersion': PropertySchema(
+      id: 13,
       name: r'syncVersion',
       type: IsarType.long,
     ),
     r'tags': PropertySchema(
-      id: 13,
+      id: 14,
       name: r'tags',
       type: IsarType.stringList,
     ),
     r'title': PropertySchema(
-      id: 14,
+      id: 15,
       name: r'title',
       type: IsarType.string,
     ),
     r'uid': PropertySchema(
-      id: 15,
+      id: 16,
       name: r'uid',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -3648,6 +3654,19 @@ const KanbanCardSchema = CollectionSchema(
       properties: [
         IndexPropertySchema(
           name: r'uid',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    ),
+    r'boardUid': IndexSchema(
+      id: -3484630164610590722,
+      name: r'boardUid',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'boardUid',
           type: IndexType.hash,
           caseSensitive: true,
         )
@@ -3721,11 +3740,12 @@ void _kanbanCardSerialize(
   writer.writeString(offsets[9], object.notificationId);
   writer.writeLong(offsets[10], object.position);
   writer.writeLong(offsets[11], object.priority);
-  writer.writeLong(offsets[12], object.syncVersion);
-  writer.writeStringList(offsets[13], object.tags);
-  writer.writeString(offsets[14], object.title);
-  writer.writeString(offsets[15], object.uid);
-  writer.writeDateTime(offsets[16], object.updatedAt);
+  writer.writeLong(offsets[12], object.status.value);
+  writer.writeLong(offsets[13], object.syncVersion);
+  writer.writeStringList(offsets[14], object.tags);
+  writer.writeString(offsets[15], object.title);
+  writer.writeString(offsets[16], object.uid);
+  writer.writeDateTime(offsets[17], object.updatedAt);
 }
 
 KanbanCard _kanbanCardDeserialize(
@@ -3748,11 +3768,14 @@ KanbanCard _kanbanCardDeserialize(
   object.notificationId = reader.readStringOrNull(offsets[9]);
   object.position = reader.readLong(offsets[10]);
   object.priority = reader.readLong(offsets[11]);
-  object.syncVersion = reader.readLong(offsets[12]);
-  object.tags = reader.readStringList(offsets[13]) ?? [];
-  object.title = reader.readString(offsets[14]);
-  object.uid = reader.readString(offsets[15]);
-  object.updatedAt = reader.readDateTime(offsets[16]);
+  object.status =
+      _KanbanCardstatusValueEnumMap[reader.readLongOrNull(offsets[12])] ??
+          CardStatus.notStarted;
+  object.syncVersion = reader.readLong(offsets[13]);
+  object.tags = reader.readStringList(offsets[14]) ?? [];
+  object.title = reader.readString(offsets[15]);
+  object.uid = reader.readString(offsets[16]);
+  object.updatedAt = reader.readDateTime(offsets[17]);
   return object;
 }
 
@@ -3788,19 +3811,33 @@ P _kanbanCardDeserializeProp<P>(
     case 11:
       return (reader.readLong(offset)) as P;
     case 12:
-      return (reader.readLong(offset)) as P;
+      return (_KanbanCardstatusValueEnumMap[reader.readLongOrNull(offset)] ??
+          CardStatus.notStarted) as P;
     case 13:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readLong(offset)) as P;
     case 14:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 15:
       return (reader.readString(offset)) as P;
     case 16:
+      return (reader.readString(offset)) as P;
+    case 17:
       return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
 }
+
+const _KanbanCardstatusEnumValueMap = {
+  'notStarted': 0,
+  'inProgress': 1,
+  'done': 2,
+};
+const _KanbanCardstatusValueEnumMap = {
+  0: CardStatus.notStarted,
+  1: CardStatus.inProgress,
+  2: CardStatus.done,
+};
 
 Id _kanbanCardGetId(KanbanCard object) {
   return object.id;
@@ -3983,6 +4020,51 @@ extension KanbanCardQueryWhere
               indexName: r'uid',
               lower: [],
               upper: [uid],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterWhereClause> boardUidEqualTo(
+      String boardUid) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'boardUid',
+        value: [boardUid],
+      ));
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterWhereClause> boardUidNotEqualTo(
+      String boardUid) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'boardUid',
+              lower: [],
+              upper: [boardUid],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'boardUid',
+              lower: [boardUid],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'boardUid',
+              lower: [boardUid],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'boardUid',
+              lower: [],
+              upper: [boardUid],
               includeUpper: false,
             ));
       }
@@ -5355,6 +5437,59 @@ extension KanbanCardQueryFilter
     });
   }
 
+  QueryBuilder<KanbanCard, KanbanCard, QAfterFilterCondition> statusEqualTo(
+      CardStatus value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'status',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterFilterCondition> statusGreaterThan(
+    CardStatus value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'status',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterFilterCondition> statusLessThan(
+    CardStatus value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'status',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterFilterCondition> statusBetween(
+    CardStatus lower,
+    CardStatus upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'status',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<KanbanCard, KanbanCard, QAfterFilterCondition>
       syncVersionEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
@@ -6078,6 +6213,18 @@ extension KanbanCardQuerySortBy
     });
   }
 
+  QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> sortByStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.asc);
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> sortByStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.desc);
+    });
+  }
+
   QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> sortBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncVersion', Sort.asc);
@@ -6262,6 +6409,18 @@ extension KanbanCardQuerySortThenBy
     });
   }
 
+  QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> thenByStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.asc);
+    });
+  }
+
+  QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> thenByStatusDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'status', Sort.desc);
+    });
+  }
+
   QueryBuilder<KanbanCard, KanbanCard, QAfterSortBy> thenBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncVersion', Sort.asc);
@@ -6391,6 +6550,12 @@ extension KanbanCardQueryWhereDistinct
     });
   }
 
+  QueryBuilder<KanbanCard, KanbanCard, QDistinct> distinctByStatus() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'status');
+    });
+  }
+
   QueryBuilder<KanbanCard, KanbanCard, QDistinct> distinctBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'syncVersion');
@@ -6506,6 +6671,12 @@ extension KanbanCardQueryProperty
     });
   }
 
+  QueryBuilder<KanbanCard, CardStatus, QQueryOperations> statusProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'status');
+    });
+  }
+
   QueryBuilder<KanbanCard, int, QQueryOperations> syncVersionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'syncVersion');
@@ -6578,30 +6749,45 @@ const ChecklistSchema = CollectionSchema(
       name: r'linkedEntityUid',
       type: IsarType.string,
     ),
-    r'syncVersion': PropertySchema(
+    r'position': PropertySchema(
       id: 6,
+      name: r'position',
+      type: IsarType.long,
+    ),
+    r'syncVersion': PropertySchema(
+      id: 7,
       name: r'syncVersion',
       type: IsarType.long,
     ),
     r'tags': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'tags',
       type: IsarType.stringList,
     ),
     r'title': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'title',
       type: IsarType.string,
     ),
     r'uid': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'uid',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'updatedAt',
       type: IsarType.dateTime,
+    ),
+    r'windowEnd': PropertySchema(
+      id: 12,
+      name: r'windowEnd',
+      type: IsarType.long,
+    ),
+    r'windowStart': PropertySchema(
+      id: 13,
+      name: r'windowStart',
+      type: IsarType.long,
     )
   },
   estimateSize: _checklistEstimateSize,
@@ -6668,11 +6854,14 @@ void _checklistSerialize(
   writer.writeBool(offsets[3], object.isPinned);
   writer.writeBool(offsets[4], object.isTemplate);
   writer.writeString(offsets[5], object.linkedEntityUid);
-  writer.writeLong(offsets[6], object.syncVersion);
-  writer.writeStringList(offsets[7], object.tags);
-  writer.writeString(offsets[8], object.title);
-  writer.writeString(offsets[9], object.uid);
-  writer.writeDateTime(offsets[10], object.updatedAt);
+  writer.writeLong(offsets[6], object.position);
+  writer.writeLong(offsets[7], object.syncVersion);
+  writer.writeStringList(offsets[8], object.tags);
+  writer.writeString(offsets[9], object.title);
+  writer.writeString(offsets[10], object.uid);
+  writer.writeDateTime(offsets[11], object.updatedAt);
+  writer.writeLong(offsets[12], object.windowEnd);
+  writer.writeLong(offsets[13], object.windowStart);
 }
 
 Checklist _checklistDeserialize(
@@ -6689,11 +6878,14 @@ Checklist _checklistDeserialize(
   object.isPinned = reader.readBool(offsets[3]);
   object.isTemplate = reader.readBool(offsets[4]);
   object.linkedEntityUid = reader.readStringOrNull(offsets[5]);
-  object.syncVersion = reader.readLong(offsets[6]);
-  object.tags = reader.readStringList(offsets[7]) ?? [];
-  object.title = reader.readString(offsets[8]);
-  object.uid = reader.readString(offsets[9]);
-  object.updatedAt = reader.readDateTime(offsets[10]);
+  object.position = reader.readLong(offsets[6]);
+  object.syncVersion = reader.readLong(offsets[7]);
+  object.tags = reader.readStringList(offsets[8]) ?? [];
+  object.title = reader.readString(offsets[9]);
+  object.uid = reader.readString(offsets[10]);
+  object.updatedAt = reader.readDateTime(offsets[11]);
+  object.windowEnd = reader.readLongOrNull(offsets[12]);
+  object.windowStart = reader.readLongOrNull(offsets[13]);
   return object;
 }
 
@@ -6719,13 +6911,19 @@ P _checklistDeserializeProp<P>(
     case 6:
       return (reader.readLong(offset)) as P;
     case 7:
-      return (reader.readStringList(offset) ?? []) as P;
+      return (reader.readLong(offset)) as P;
     case 8:
-      return (reader.readString(offset)) as P;
+      return (reader.readStringList(offset) ?? []) as P;
     case 9:
       return (reader.readString(offset)) as P;
     case 10:
+      return (reader.readString(offset)) as P;
+    case 11:
       return (reader.readDateTime(offset)) as P;
+    case 12:
+      return (reader.readLongOrNull(offset)) as P;
+    case 13:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -7324,6 +7522,59 @@ extension ChecklistQueryFilter
     });
   }
 
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> positionEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> positionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> positionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> positionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'position',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Checklist, Checklist, QAfterFilterCondition> syncVersionEqualTo(
       int value) {
     return QueryBuilder.apply(this, (query) {
@@ -7910,6 +8161,149 @@ extension ChecklistQueryFilter
       ));
     });
   }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowEndIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'windowEnd',
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition>
+      windowEndIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'windowEnd',
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowEndEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'windowEnd',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition>
+      windowEndGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'windowEnd',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowEndLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'windowEnd',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowEndBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'windowEnd',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition>
+      windowStartIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'windowStart',
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition>
+      windowStartIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'windowStart',
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowStartEqualTo(
+      int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'windowStart',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition>
+      windowStartGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'windowStart',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowStartLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'windowStart',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterFilterCondition> windowStartBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'windowStart',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
 }
 
 extension ChecklistQueryObject
@@ -7991,6 +8385,18 @@ extension ChecklistQuerySortBy on QueryBuilder<Checklist, Checklist, QSortBy> {
     });
   }
 
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
+    });
+  }
+
   QueryBuilder<Checklist, Checklist, QAfterSortBy> sortBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncVersion', Sort.asc);
@@ -8036,6 +8442,30 @@ extension ChecklistQuerySortBy on QueryBuilder<Checklist, Checklist, QSortBy> {
   QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByUpdatedAtDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByWindowEnd() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowEnd', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByWindowEndDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowEnd', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByWindowStart() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowStart', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> sortByWindowStartDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowStart', Sort.desc);
     });
   }
 }
@@ -8126,6 +8556,18 @@ extension ChecklistQuerySortThenBy
     });
   }
 
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
+    });
+  }
+
   QueryBuilder<Checklist, Checklist, QAfterSortBy> thenBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'syncVersion', Sort.asc);
@@ -8173,6 +8615,30 @@ extension ChecklistQuerySortThenBy
       return query.addSortBy(r'updatedAt', Sort.desc);
     });
   }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByWindowEnd() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowEnd', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByWindowEndDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowEnd', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByWindowStart() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowStart', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QAfterSortBy> thenByWindowStartDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'windowStart', Sort.desc);
+    });
+  }
 }
 
 extension ChecklistQueryWhereDistinct
@@ -8215,6 +8681,12 @@ extension ChecklistQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Checklist, Checklist, QDistinct> distinctByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'position');
+    });
+  }
+
   QueryBuilder<Checklist, Checklist, QDistinct> distinctBySyncVersion() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'syncVersion');
@@ -8244,6 +8716,18 @@ extension ChecklistQueryWhereDistinct
   QueryBuilder<Checklist, Checklist, QDistinct> distinctByUpdatedAt() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'updatedAt');
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QDistinct> distinctByWindowEnd() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'windowEnd');
+    });
+  }
+
+  QueryBuilder<Checklist, Checklist, QDistinct> distinctByWindowStart() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'windowStart');
     });
   }
 }
@@ -8292,6 +8776,12 @@ extension ChecklistQueryProperty
     });
   }
 
+  QueryBuilder<Checklist, int, QQueryOperations> positionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'position');
+    });
+  }
+
   QueryBuilder<Checklist, int, QQueryOperations> syncVersionProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'syncVersion');
@@ -8319,6 +8809,18 @@ extension ChecklistQueryProperty
   QueryBuilder<Checklist, DateTime, QQueryOperations> updatedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'updatedAt');
+    });
+  }
+
+  QueryBuilder<Checklist, int?, QQueryOperations> windowEndProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'windowEnd');
+    });
+  }
+
+  QueryBuilder<Checklist, int?, QQueryOperations> windowStartProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'windowStart');
     });
   }
 }
@@ -8349,43 +8851,48 @@ const ChecklistItemSchema = CollectionSchema(
       name: r'dueDate',
       type: IsarType.dateTime,
     ),
-    r'isCompleted': PropertySchema(
+    r'durationSeconds': PropertySchema(
       id: 3,
+      name: r'durationSeconds',
+      type: IsarType.long,
+    ),
+    r'isCompleted': PropertySchema(
+      id: 4,
       name: r'isCompleted',
       type: IsarType.bool,
     ),
     r'parentItemUid': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'parentItemUid',
       type: IsarType.string,
     ),
     r'position': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'position',
       type: IsarType.long,
     ),
     r'reminderAt': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'reminderAt',
       type: IsarType.dateTime,
     ),
     r'syncVersion': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'syncVersion',
       type: IsarType.long,
     ),
     r'title': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'title',
       type: IsarType.string,
     ),
     r'uid': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'uid',
       type: IsarType.string,
     ),
     r'updatedAt': PropertySchema(
-      id: 10,
+      id: 11,
       name: r'updatedAt',
       type: IsarType.dateTime,
     )
@@ -8404,6 +8911,19 @@ const ChecklistItemSchema = CollectionSchema(
       properties: [
         IndexPropertySchema(
           name: r'uid',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    ),
+    r'checklistUid': IndexSchema(
+      id: -3981525502630320780,
+      name: r'checklistUid',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'checklistUid',
           type: IndexType.hash,
           caseSensitive: true,
         )
@@ -8445,14 +8965,15 @@ void _checklistItemSerialize(
   writer.writeString(offsets[0], object.checklistUid);
   writer.writeDateTime(offsets[1], object.createdAt);
   writer.writeDateTime(offsets[2], object.dueDate);
-  writer.writeBool(offsets[3], object.isCompleted);
-  writer.writeString(offsets[4], object.parentItemUid);
-  writer.writeLong(offsets[5], object.position);
-  writer.writeDateTime(offsets[6], object.reminderAt);
-  writer.writeLong(offsets[7], object.syncVersion);
-  writer.writeString(offsets[8], object.title);
-  writer.writeString(offsets[9], object.uid);
-  writer.writeDateTime(offsets[10], object.updatedAt);
+  writer.writeLong(offsets[3], object.durationSeconds);
+  writer.writeBool(offsets[4], object.isCompleted);
+  writer.writeString(offsets[5], object.parentItemUid);
+  writer.writeLong(offsets[6], object.position);
+  writer.writeDateTime(offsets[7], object.reminderAt);
+  writer.writeLong(offsets[8], object.syncVersion);
+  writer.writeString(offsets[9], object.title);
+  writer.writeString(offsets[10], object.uid);
+  writer.writeDateTime(offsets[11], object.updatedAt);
 }
 
 ChecklistItem _checklistItemDeserialize(
@@ -8465,15 +8986,16 @@ ChecklistItem _checklistItemDeserialize(
   object.checklistUid = reader.readString(offsets[0]);
   object.createdAt = reader.readDateTime(offsets[1]);
   object.dueDate = reader.readDateTimeOrNull(offsets[2]);
+  object.durationSeconds = reader.readLongOrNull(offsets[3]);
   object.id = id;
-  object.isCompleted = reader.readBool(offsets[3]);
-  object.parentItemUid = reader.readStringOrNull(offsets[4]);
-  object.position = reader.readLong(offsets[5]);
-  object.reminderAt = reader.readDateTimeOrNull(offsets[6]);
-  object.syncVersion = reader.readLong(offsets[7]);
-  object.title = reader.readString(offsets[8]);
-  object.uid = reader.readString(offsets[9]);
-  object.updatedAt = reader.readDateTime(offsets[10]);
+  object.isCompleted = reader.readBool(offsets[4]);
+  object.parentItemUid = reader.readStringOrNull(offsets[5]);
+  object.position = reader.readLong(offsets[6]);
+  object.reminderAt = reader.readDateTimeOrNull(offsets[7]);
+  object.syncVersion = reader.readLong(offsets[8]);
+  object.title = reader.readString(offsets[9]);
+  object.uid = reader.readString(offsets[10]);
+  object.updatedAt = reader.readDateTime(offsets[11]);
   return object;
 }
 
@@ -8491,20 +9013,22 @@ P _checklistItemDeserializeProp<P>(
     case 2:
       return (reader.readDateTimeOrNull(offset)) as P;
     case 3:
-      return (reader.readBool(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 4:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBool(offset)) as P;
     case 5:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 6:
-      return (reader.readDateTimeOrNull(offset)) as P;
-    case 7:
       return (reader.readLong(offset)) as P;
+    case 7:
+      return (reader.readDateTimeOrNull(offset)) as P;
     case 8:
-      return (reader.readString(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 9:
       return (reader.readString(offset)) as P;
     case 10:
+      return (reader.readString(offset)) as P;
+    case 11:
       return (reader.readDateTime(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -8698,6 +9222,51 @@ extension ChecklistItemQueryWhere
               indexName: r'uid',
               lower: [],
               upper: [uid],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterWhereClause>
+      checklistUidEqualTo(String checklistUid) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'checklistUid',
+        value: [checklistUid],
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterWhereClause>
+      checklistUidNotEqualTo(String checklistUid) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'checklistUid',
+              lower: [],
+              upper: [checklistUid],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'checklistUid',
+              lower: [checklistUid],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'checklistUid',
+              lower: [checklistUid],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'checklistUid',
+              lower: [],
+              upper: [checklistUid],
               includeUpper: false,
             ));
       }
@@ -8965,6 +9534,80 @@ extension ChecklistItemQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'dueDate',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'durationSeconds',
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'durationSeconds',
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterFilterCondition>
+      durationSecondsBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'durationSeconds',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -9751,6 +10394,20 @@ extension ChecklistItemQuerySortBy
     });
   }
 
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy>
+      sortByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy>
+      sortByDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
   QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy> sortByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'isCompleted', Sort.asc);
@@ -9896,6 +10553,20 @@ extension ChecklistItemQuerySortThenBy
     });
   }
 
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy>
+      thenByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy>
+      thenByDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
   QueryBuilder<ChecklistItem, ChecklistItem, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
@@ -10034,6 +10705,13 @@ extension ChecklistItemQueryWhereDistinct
   }
 
   QueryBuilder<ChecklistItem, ChecklistItem, QDistinct>
+      distinctByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'durationSeconds');
+    });
+  }
+
+  QueryBuilder<ChecklistItem, ChecklistItem, QDistinct>
       distinctByIsCompleted() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'isCompleted');
@@ -10111,6 +10789,13 @@ extension ChecklistItemQueryProperty
   QueryBuilder<ChecklistItem, DateTime?, QQueryOperations> dueDateProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'dueDate');
+    });
+  }
+
+  QueryBuilder<ChecklistItem, int?, QQueryOperations>
+      durationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'durationSeconds');
     });
   }
 
@@ -12373,6 +13058,2109 @@ extension EisenhowerTaskQueryProperty
   QueryBuilder<EisenhowerTask, DateTime, QQueryOperations> updatedAtProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'updatedAt');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetNineThingCollection on Isar {
+  IsarCollection<NineThing> get nineThings => this.collection();
+}
+
+const NineThingSchema = CollectionSchema(
+  name: r'NineThing',
+  id: 5868553037533714600,
+  properties: {
+    r'createdAt': PropertySchema(
+      id: 0,
+      name: r'createdAt',
+      type: IsarType.dateTime,
+    ),
+    r'durationSeconds': PropertySchema(
+      id: 1,
+      name: r'durationSeconds',
+      type: IsarType.long,
+    ),
+    r'eisenhowerTaskUid': PropertySchema(
+      id: 2,
+      name: r'eisenhowerTaskUid',
+      type: IsarType.string,
+    ),
+    r'isCompleted': PropertySchema(
+      id: 3,
+      name: r'isCompleted',
+      type: IsarType.bool,
+    ),
+    r'position': PropertySchema(
+      id: 4,
+      name: r'position',
+      type: IsarType.long,
+    ),
+    r'size': PropertySchema(
+      id: 5,
+      name: r'size',
+      type: IsarType.long,
+      enumMap: _NineThingsizeEnumValueMap,
+    ),
+    r'title': PropertySchema(
+      id: 6,
+      name: r'title',
+      type: IsarType.string,
+    ),
+    r'uid': PropertySchema(
+      id: 7,
+      name: r'uid',
+      type: IsarType.string,
+    ),
+    r'updatedAt': PropertySchema(
+      id: 8,
+      name: r'updatedAt',
+      type: IsarType.dateTime,
+    )
+  },
+  estimateSize: _nineThingEstimateSize,
+  serialize: _nineThingSerialize,
+  deserialize: _nineThingDeserialize,
+  deserializeProp: _nineThingDeserializeProp,
+  idName: r'id',
+  indexes: {
+    r'uid': IndexSchema(
+      id: 8193695471701937315,
+      name: r'uid',
+      unique: true,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'uid',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    ),
+    r'eisenhowerTaskUid': IndexSchema(
+      id: 1233402665750795211,
+      name: r'eisenhowerTaskUid',
+      unique: false,
+      replace: false,
+      properties: [
+        IndexPropertySchema(
+          name: r'eisenhowerTaskUid',
+          type: IndexType.hash,
+          caseSensitive: true,
+        )
+      ],
+    )
+  },
+  links: {},
+  embeddedSchemas: {},
+  getId: _nineThingGetId,
+  getLinks: _nineThingGetLinks,
+  attach: _nineThingAttach,
+  version: '3.1.0+1',
+);
+
+int _nineThingEstimateSize(
+  NineThing object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  {
+    final value = object.eisenhowerTaskUid;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  bytesCount += 3 + object.title.length * 3;
+  bytesCount += 3 + object.uid.length * 3;
+  return bytesCount;
+}
+
+void _nineThingSerialize(
+  NineThing object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeDateTime(offsets[0], object.createdAt);
+  writer.writeLong(offsets[1], object.durationSeconds);
+  writer.writeString(offsets[2], object.eisenhowerTaskUid);
+  writer.writeBool(offsets[3], object.isCompleted);
+  writer.writeLong(offsets[4], object.position);
+  writer.writeLong(offsets[5], object.size.value);
+  writer.writeString(offsets[6], object.title);
+  writer.writeString(offsets[7], object.uid);
+  writer.writeDateTime(offsets[8], object.updatedAt);
+}
+
+NineThing _nineThingDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = NineThing();
+  object.createdAt = reader.readDateTime(offsets[0]);
+  object.durationSeconds = reader.readLong(offsets[1]);
+  object.eisenhowerTaskUid = reader.readStringOrNull(offsets[2]);
+  object.id = id;
+  object.isCompleted = reader.readBool(offsets[3]);
+  object.position = reader.readLong(offsets[4]);
+  object.size = _NineThingsizeValueEnumMap[reader.readLongOrNull(offsets[5])] ??
+      NineSize.big;
+  object.title = reader.readString(offsets[6]);
+  object.uid = reader.readString(offsets[7]);
+  object.updatedAt = reader.readDateTime(offsets[8]);
+  return object;
+}
+
+P _nineThingDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readDateTime(offset)) as P;
+    case 1:
+      return (reader.readLong(offset)) as P;
+    case 2:
+      return (reader.readStringOrNull(offset)) as P;
+    case 3:
+      return (reader.readBool(offset)) as P;
+    case 4:
+      return (reader.readLong(offset)) as P;
+    case 5:
+      return (_NineThingsizeValueEnumMap[reader.readLongOrNull(offset)] ??
+          NineSize.big) as P;
+    case 6:
+      return (reader.readString(offset)) as P;
+    case 7:
+      return (reader.readString(offset)) as P;
+    case 8:
+      return (reader.readDateTime(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+const _NineThingsizeEnumValueMap = {
+  'big': 0,
+  'medium': 1,
+  'small': 2,
+};
+const _NineThingsizeValueEnumMap = {
+  0: NineSize.big,
+  1: NineSize.medium,
+  2: NineSize.small,
+};
+
+Id _nineThingGetId(NineThing object) {
+  return object.id;
+}
+
+List<IsarLinkBase<dynamic>> _nineThingGetLinks(NineThing object) {
+  return [];
+}
+
+void _nineThingAttach(IsarCollection<dynamic> col, Id id, NineThing object) {
+  object.id = id;
+}
+
+extension NineThingByIndex on IsarCollection<NineThing> {
+  Future<NineThing?> getByUid(String uid) {
+    return getByIndex(r'uid', [uid]);
+  }
+
+  NineThing? getByUidSync(String uid) {
+    return getByIndexSync(r'uid', [uid]);
+  }
+
+  Future<bool> deleteByUid(String uid) {
+    return deleteByIndex(r'uid', [uid]);
+  }
+
+  bool deleteByUidSync(String uid) {
+    return deleteByIndexSync(r'uid', [uid]);
+  }
+
+  Future<List<NineThing?>> getAllByUid(List<String> uidValues) {
+    final values = uidValues.map((e) => [e]).toList();
+    return getAllByIndex(r'uid', values);
+  }
+
+  List<NineThing?> getAllByUidSync(List<String> uidValues) {
+    final values = uidValues.map((e) => [e]).toList();
+    return getAllByIndexSync(r'uid', values);
+  }
+
+  Future<int> deleteAllByUid(List<String> uidValues) {
+    final values = uidValues.map((e) => [e]).toList();
+    return deleteAllByIndex(r'uid', values);
+  }
+
+  int deleteAllByUidSync(List<String> uidValues) {
+    final values = uidValues.map((e) => [e]).toList();
+    return deleteAllByIndexSync(r'uid', values);
+  }
+
+  Future<Id> putByUid(NineThing object) {
+    return putByIndex(r'uid', object);
+  }
+
+  Id putByUidSync(NineThing object, {bool saveLinks = true}) {
+    return putByIndexSync(r'uid', object, saveLinks: saveLinks);
+  }
+
+  Future<List<Id>> putAllByUid(List<NineThing> objects) {
+    return putAllByIndex(r'uid', objects);
+  }
+
+  List<Id> putAllByUidSync(List<NineThing> objects, {bool saveLinks = true}) {
+    return putAllByIndexSync(r'uid', objects, saveLinks: saveLinks);
+  }
+}
+
+extension NineThingQueryWhereSort
+    on QueryBuilder<NineThing, NineThing, QWhere> {
+  QueryBuilder<NineThing, NineThing, QAfterWhere> anyId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension NineThingQueryWhere
+    on QueryBuilder<NineThing, NineThing, QWhereClause> {
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> idEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> idNotEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> idGreaterThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: id, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> idLessThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: id, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> idBetween(
+    Id lowerId,
+    Id upperId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> uidEqualTo(String uid) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'uid',
+        value: [uid],
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause> uidNotEqualTo(
+      String uid) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [],
+              upper: [uid],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [uid],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [uid],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'uid',
+              lower: [],
+              upper: [uid],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause>
+      eisenhowerTaskUidIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'eisenhowerTaskUid',
+        value: [null],
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause>
+      eisenhowerTaskUidIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.between(
+        indexName: r'eisenhowerTaskUid',
+        lower: [null],
+        includeLower: false,
+        upper: [],
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause>
+      eisenhowerTaskUidEqualTo(String? eisenhowerTaskUid) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IndexWhereClause.equalTo(
+        indexName: r'eisenhowerTaskUid',
+        value: [eisenhowerTaskUid],
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterWhereClause>
+      eisenhowerTaskUidNotEqualTo(String? eisenhowerTaskUid) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'eisenhowerTaskUid',
+              lower: [],
+              upper: [eisenhowerTaskUid],
+              includeUpper: false,
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'eisenhowerTaskUid',
+              lower: [eisenhowerTaskUid],
+              includeLower: false,
+              upper: [],
+            ));
+      } else {
+        return query
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'eisenhowerTaskUid',
+              lower: [eisenhowerTaskUid],
+              includeLower: false,
+              upper: [],
+            ))
+            .addWhereClause(IndexWhereClause.between(
+              indexName: r'eisenhowerTaskUid',
+              lower: [],
+              upper: [eisenhowerTaskUid],
+              includeUpper: false,
+            ));
+      }
+    });
+  }
+}
+
+extension NineThingQueryFilter
+    on QueryBuilder<NineThing, NineThing, QFilterCondition> {
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> createdAtEqualTo(
+      DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      createdAtGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> createdAtLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> createdAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'createdAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      durationSecondsEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      durationSecondsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      durationSecondsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'durationSeconds',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      durationSecondsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'durationSeconds',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'eisenhowerTaskUid',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'eisenhowerTaskUid',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'eisenhowerTaskUid',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'eisenhowerTaskUid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'eisenhowerTaskUid',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'eisenhowerTaskUid',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      eisenhowerTaskUidIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'eisenhowerTaskUid',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> idEqualTo(
+      Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> idBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> isCompletedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'isCompleted',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> positionEqualTo(
+      int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> positionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> positionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'position',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> positionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'position',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> sizeEqualTo(
+      NineSize value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'size',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> sizeGreaterThan(
+    NineSize value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'size',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> sizeLessThan(
+    NineSize value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'size',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> sizeBetween(
+    NineSize lower,
+    NineSize upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'size',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'title',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'title',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'title',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'title',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> titleIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'title',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'uid',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'uid',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'uid',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'uid',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> uidIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'uid',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> updatedAtEqualTo(
+      DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'updatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition>
+      updatedAtGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'updatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> updatedAtLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'updatedAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterFilterCondition> updatedAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'updatedAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension NineThingQueryObject
+    on QueryBuilder<NineThing, NineThing, QFilterCondition> {}
+
+extension NineThingQueryLinks
+    on QueryBuilder<NineThing, NineThing, QFilterCondition> {}
+
+extension NineThingQuerySortBy on QueryBuilder<NineThing, NineThing, QSortBy> {
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByEisenhowerTaskUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eisenhowerTaskUid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy>
+      sortByEisenhowerTaskUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eisenhowerTaskUid', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByIsCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortBySize() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'size', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortBySizeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'size', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uid', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> sortByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+}
+
+extension NineThingQuerySortThenBy
+    on QueryBuilder<NineThing, NineThing, QSortThenBy> {
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByDurationSecondsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByEisenhowerTaskUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eisenhowerTaskUid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy>
+      thenByEisenhowerTaskUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'eisenhowerTaskUid', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByIsCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'isCompleted', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByPositionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'position', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenBySize() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'size', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenBySizeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'size', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByTitle() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByTitleDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'title', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByUid() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uid', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByUidDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'uid', Sort.desc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QAfterSortBy> thenByUpdatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'updatedAt', Sort.desc);
+    });
+  }
+}
+
+extension NineThingQueryWhereDistinct
+    on QueryBuilder<NineThing, NineThing, QDistinct> {
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByDurationSeconds() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'durationSeconds');
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByEisenhowerTaskUid(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'eisenhowerTaskUid',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByIsCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'isCompleted');
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByPosition() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'position');
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctBySize() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'size');
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByTitle(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'title', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByUid(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'uid', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<NineThing, NineThing, QDistinct> distinctByUpdatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'updatedAt');
+    });
+  }
+}
+
+extension NineThingQueryProperty
+    on QueryBuilder<NineThing, NineThing, QQueryProperty> {
+  QueryBuilder<NineThing, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<NineThing, DateTime, QQueryOperations> createdAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'createdAt');
+    });
+  }
+
+  QueryBuilder<NineThing, int, QQueryOperations> durationSecondsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'durationSeconds');
+    });
+  }
+
+  QueryBuilder<NineThing, String?, QQueryOperations>
+      eisenhowerTaskUidProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'eisenhowerTaskUid');
+    });
+  }
+
+  QueryBuilder<NineThing, bool, QQueryOperations> isCompletedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'isCompleted');
+    });
+  }
+
+  QueryBuilder<NineThing, int, QQueryOperations> positionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'position');
+    });
+  }
+
+  QueryBuilder<NineThing, NineSize, QQueryOperations> sizeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'size');
+    });
+  }
+
+  QueryBuilder<NineThing, String, QQueryOperations> titleProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'title');
+    });
+  }
+
+  QueryBuilder<NineThing, String, QQueryOperations> uidProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'uid');
+    });
+  }
+
+  QueryBuilder<NineThing, DateTime, QQueryOperations> updatedAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'updatedAt');
+    });
+  }
+}
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetAppSettingsCollection on Isar {
+  IsarCollection<AppSettings> get appSettings => this.collection();
+}
+
+const AppSettingsSchema = CollectionSchema(
+  name: r'AppSettings',
+  id: -5633561779022347008,
+  properties: {
+    r'languageCode': PropertySchema(
+      id: 0,
+      name: r'languageCode',
+      type: IsarType.string,
+    ),
+    r'schemaVersion': PropertySchema(
+      id: 1,
+      name: r'schemaVersion',
+      type: IsarType.long,
+    )
+  },
+  estimateSize: _appSettingsEstimateSize,
+  serialize: _appSettingsSerialize,
+  deserialize: _appSettingsDeserialize,
+  deserializeProp: _appSettingsDeserializeProp,
+  idName: r'id',
+  indexes: {},
+  links: {},
+  embeddedSchemas: {},
+  getId: _appSettingsGetId,
+  getLinks: _appSettingsGetLinks,
+  attach: _appSettingsAttach,
+  version: '3.1.0+1',
+);
+
+int _appSettingsEstimateSize(
+  AppSettings object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.languageCode.length * 3;
+  return bytesCount;
+}
+
+void _appSettingsSerialize(
+  AppSettings object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeString(offsets[0], object.languageCode);
+  writer.writeLong(offsets[1], object.schemaVersion);
+}
+
+AppSettings _appSettingsDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = AppSettings();
+  object.id = id;
+  object.languageCode = reader.readString(offsets[0]);
+  object.schemaVersion = reader.readLong(offsets[1]);
+  return object;
+}
+
+P _appSettingsDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readString(offset)) as P;
+    case 1:
+      return (reader.readLong(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _appSettingsGetId(AppSettings object) {
+  return object.id;
+}
+
+List<IsarLinkBase<dynamic>> _appSettingsGetLinks(AppSettings object) {
+  return [];
+}
+
+void _appSettingsAttach(
+    IsarCollection<dynamic> col, Id id, AppSettings object) {
+  object.id = id;
+}
+
+extension AppSettingsQueryWhereSort
+    on QueryBuilder<AppSettings, AppSettings, QWhere> {
+  QueryBuilder<AppSettings, AppSettings, QAfterWhere> anyId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension AppSettingsQueryWhere
+    on QueryBuilder<AppSettings, AppSettings, QWhereClause> {
+  QueryBuilder<AppSettings, AppSettings, QAfterWhereClause> idEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterWhereClause> idNotEqualTo(
+      Id id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterWhereClause> idGreaterThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: id, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterWhereClause> idLessThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: id, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterWhereClause> idBetween(
+    Id lowerId,
+    Id upperId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension AppSettingsQueryFilter
+    on QueryBuilder<AppSettings, AppSettings, QFilterCondition> {
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition> idEqualTo(
+      Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition> idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition> idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition> idBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'languageCode',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'languageCode',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'languageCode',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'languageCode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      languageCodeIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'languageCode',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      schemaVersionEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      schemaVersionGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      schemaVersionLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'schemaVersion',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterFilterCondition>
+      schemaVersionBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'schemaVersion',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension AppSettingsQueryObject
+    on QueryBuilder<AppSettings, AppSettings, QFilterCondition> {}
+
+extension AppSettingsQueryLinks
+    on QueryBuilder<AppSettings, AppSettings, QFilterCondition> {}
+
+extension AppSettingsQuerySortBy
+    on QueryBuilder<AppSettings, AppSettings, QSortBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortByLanguageCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'languageCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortByLanguageCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'languageCode', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> sortBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      sortBySchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.desc);
+    });
+  }
+}
+
+extension AppSettingsQuerySortThenBy
+    on QueryBuilder<AppSettings, AppSettings, QSortThenBy> {
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenByLanguageCode() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'languageCode', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenByLanguageCodeDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'languageCode', Sort.desc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy> thenBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.asc);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QAfterSortBy>
+      thenBySchemaVersionDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'schemaVersion', Sort.desc);
+    });
+  }
+}
+
+extension AppSettingsQueryWhereDistinct
+    on QueryBuilder<AppSettings, AppSettings, QDistinct> {
+  QueryBuilder<AppSettings, AppSettings, QDistinct> distinctByLanguageCode(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'languageCode', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<AppSettings, AppSettings, QDistinct> distinctBySchemaVersion() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'schemaVersion');
+    });
+  }
+}
+
+extension AppSettingsQueryProperty
+    on QueryBuilder<AppSettings, AppSettings, QQueryProperty> {
+  QueryBuilder<AppSettings, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<AppSettings, String, QQueryOperations> languageCodeProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'languageCode');
+    });
+  }
+
+  QueryBuilder<AppSettings, int, QQueryOperations> schemaVersionProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'schemaVersion');
     });
   }
 }

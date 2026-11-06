@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import 'package:intl/intl.dart';
 import 'package:minder/core/database/database_service.dart';
+import 'package:minder/core/database/migrations.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/shared/models/app_models.dart';
 
@@ -80,6 +81,7 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
         ..priority = 0
         ..colorValue = Colors.transparent.value
         ..isCompleted = isCompleted
+        ..status = _statusFor(columnUid, isCompleted)
         ..createdAt = DateTime.now()
         ..updatedAt = DateTime.now()
         ..syncVersion = 1;
@@ -96,10 +98,22 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
     card.columnUid = targetColumnUid;
     card.position = targetPosition;
     card.isCompleted = _isCompletedColumn(targetColumnUid);
+    card.status = _statusFor(targetColumnUid, card.isCompleted);
     card.updatedAt = DateTime.now();
     card.syncVersion++;
     await DatabaseService.instance.saveCard(card);
     await _load();
+  }
+
+  /// Keeps the new status in step with the old columns until this screen is
+  /// rewritten in phase 4 (same rule as the migration).
+  CardStatus _statusFor(String columnUid, bool isCompleted) {
+    final index = _columns.indexWhere((c) => c.uid == columnUid);
+    return legacyCardStatus(
+      isCompleted: isCompleted,
+      columnIndex: index < 0 ? null : index,
+      columnTitle: index < 0 ? null : _columns[index].title,
+    );
   }
 
   bool _isCompletedColumn(String columnUid) {

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:isar/isar.dart';
+import 'package:minder/core/database/migrations.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:minder/shared/models/app_models.dart';
 
@@ -18,31 +21,48 @@ class DatabaseService {
     return _isar!;
   }
 
-  Future<void> init() async {
-    if (_isar != null) return;
+  /// Every collection of the app database.
+  static const schemas = [
+    TagSchema,
+    KanbanBoardSchema,
+    KanbanColumnSchema,
+    KanbanCardSchema,
+    ChecklistSchema,
+    ChecklistItemSchema,
+    EisenhowerTaskSchema,
+    NineThingSchema,
+    AppSettingsSchema,
+  ];
 
-    final dir = await getApplicationDocumentsDirectory();
+  // DO NOT RENAME: the name is the database file on the device.
+  // A new name opens an empty database next to the existing data.
+  static const name = 'vasion_db';
 
-    _isar = await Isar.open(
-      [
-        TagSchema,
-        KanbanBoardSchema,
-        KanbanColumnSchema,
-        KanbanCardSchema,
-        ChecklistSchema,
-        ChecklistItemSchema,
-        EisenhowerTaskSchema,
-      ],
-      directory: dir.path,
-      // DO NOT RENAME: the name is the database file on the device.
-      // A new name opens an empty database next to the existing data.
-      name: 'vasion_db',
+  /// Opens the database in [directory] (also used by tests on a copy).
+  static Future<Isar> open(String directory) {
+    return Isar.open(
+      schemas,
+      directory: directory,
+      name: name,
       compactOnLaunch: const CompactCondition(
         minFileSize: 8 * 1024 * 1024,
         minBytes: 1 * 1024 * 1024,
         minRatio: 1.2,
       ),
     );
+  }
+
+  Future<void> init() async {
+    if (_isar != null) return;
+
+    final dir = await getApplicationDocumentsDirectory();
+    final isar = await open(dir.path);
+    // Runs once per schema version; backs the database up first.
+    await Migrations.run(
+      isar,
+      backupDir: '${dir.path}${Platform.pathSeparator}backups',
+    );
+    _isar = isar;
   }
 
   // ─── КАНБАН ────────────────────────────────────────────────────────────────
