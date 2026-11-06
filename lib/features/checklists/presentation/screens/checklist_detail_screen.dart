@@ -1,33 +1,25 @@
-import 'package:animated_reorderable_list/animated_reorderable_list.dart';
-// ReorderableGridDragStartListener не экспортирован из барреля пакета
-// в опубликованной версии 1.3.0, поэтому берём его напрямую из src.
-// ignore: implementation_imports
-import 'package:animated_reorderable_list/src/component/drag_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
-import 'package:minder/core/database/database_service.dart';
+import 'package:minder/core/logic/durations.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/lists_repository.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/features/checklists/list_dialogs.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/minder_buttons.dart';
+import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/widgets/progress_block.dart';
+import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/widgets/task_row.dart';
 
-/// Строка списка пунктов: сам пункт или разделитель секции "Выполнено".
-sealed class _ChecklistRow {
-  const _ChecklistRow();
-}
-
-class _ItemRow extends _ChecklistRow {
-  final ChecklistItem item;
-  const _ItemRow(this.item);
-}
-
-class _DividerRow extends _ChecklistRow {
-  const _DividerRow();
-}
-
+/// A list with its items (Figma 134:421).
 class ChecklistDetailScreen extends ConsumerStatefulWidget {
-  final String uid;
   const ChecklistDetailScreen({super.key, required this.uid});
+
+  final String uid;
 
   @override
   ConsumerState<ChecklistDetailScreen> createState() =>
@@ -35,486 +27,307 @@ class ChecklistDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
-  Checklist? _checklist;
-  List<ChecklistItem> _items = [];
-  bool _loading = true;
-  final _newItemController = TextEditingController();
+  final _newItem = TextEditingController();
+  final _newItemFocus = FocusNode();
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  /// Duration chosen with the clock button for the next new item.
+  int? _pendingDuration;
+
+  /// Order of the open items right after a drag, shown until the database
+  /// reports the same order (avoids a jump back while it saves).
+  List<String>? _optimisticOrder;
+
+  ListsRepository get _repo => ref.read(listsRepositoryProvider);
 
   @override
   void dispose() {
-    _newItemController.dispose();
+    _newItem.dispose();
+    _newItemFocus.dispose();
     super.dispose();
   }
 
-  Future<void> _load() async {
-    final db = DatabaseService.instance;
-    final checklists = await db.getChecklists();
-    final checklist = checklists.firstWhere((c) => c.uid == widget.uid);
-    final items = await db.getChecklistItems(widget.uid);
-    if (mounted) {
-      setState(() {
-        _checklist = checklist;
-        _items = items;
-        _loading = false;
-      });
-    }
-  }
-
-  // Прогресс выполнения
-  double get _progress {
-    if (_items.isEmpty) return 0;
-    final completed = _items.where((i) => i.isCompleted).length;
-    return completed / _items.length;
-  }
-
-  int get _completedCount => _items.where((i) => i.isCompleted).length;
-
-  Future<void> _addItem(String title) async {
+  Future<void> _add() async {
+    final title = _newItem.text.trim();
     if (title.isEmpty) return;
-    final item = ChecklistItem()
-      ..uid = const Uuid().v4()
-      ..checklistUid = widget.uid
-      ..title = title
-      ..isCompleted = false
-      ..position = _items.length
-      ..createdAt = DateTime.now()
-      ..updatedAt = DateTime.now()
-      ..syncVersion = 1;
-
-    await DatabaseService.instance.saveChecklistItem(item);
-    _newItemController.clear();
-    await _load();
+    final duration = _pendingDuration;
+    _newItem.clear();
+    setState(() => _pendingDuration = null);
+    await _repo.addItem(widget.uid, title, durationSeconds: duration);
+    _newItemFocus.requestFocus();
   }
 
-  Future<void> _toggleItem(ChecklistItem item) async {
-    item.isCompleted = !item.isCompleted;
-    item.updatedAt = DateTime.now();
-    item.syncVersion++;
-    await DatabaseService.instance.saveChecklistItem(item);
-    await _load();
+  Future<void> _pickPendingTime() async {
+    final seconds =
+        await showItemTimeDialog(context, initial: _pendingDuration);
+    if (seconds == null) return;
+    setState(() => _pendingDuration = seconds == 0 ? null : seconds);
   }
 
-  Future<void> _uncheckCompletedItems() async {
-    final completed = _items.where((item) => item.isCompleted).toList();
-    if (completed.isEmpty) return;
-
-    for (final item in completed) {
-      item.isCompleted = false;
-      item.updatedAt = DateTime.now();
-      item.syncVersion++;
-      await DatabaseService.instance.saveChecklistItem(item);
-    }
-
-    await _load();
-  }
-
-  Future<void> _deleteItem(ChecklistItem item) async {
-    await DatabaseService.instance.deleteChecklistItem(item.uid);
-    await _load();
-  }
-
-  Future<void> _deleteChecklist() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        title: const Text('Удалить список'),
-        content: const Text(
-            'Вы уверены? Это действие удалит весь список и все его пункты.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child:
-                const Text('Удалить', style: TextStyle(color: AppColors.error)),
-          ),
-        ],
-      ),
+  Future<void> _edit(ChecklistItem item) async {
+    final result = await showItemEditDialog(
+      context,
+      title: item.title,
+      durationSeconds: item.durationSeconds,
     );
-
-    if (confirmed != true) return;
-
-    await DatabaseService.instance.deleteChecklist(widget.uid);
-    if (mounted) context.pop();
-  }
-
-  List<_ChecklistRow> _buildRows() {
-    final pending = _items.where((i) => !i.isCompleted).toList();
-    final completed = _items.where((i) => i.isCompleted).toList();
-    return [
-      ...pending.map(_ItemRow.new),
-      if (completed.isNotEmpty) const _DividerRow(),
-      ...completed.map(_ItemRow.new),
-    ];
-  }
-
-  Future<void> _reorderRows(int oldIndex, int newIndex) async {
-    final rows = _buildRows();
-    if (newIndex > oldIndex) newIndex--;
-
-    final movedRow = rows[oldIndex];
-    if (movedRow is! _ItemRow) return;
-
-    rows.removeAt(oldIndex);
-    rows.insert(newIndex.clamp(0, rows.length), movedRow);
-
-    final reordered = rows.whereType<_ItemRow>().map((r) => r.item).toList();
-    for (int i = 0; i < reordered.length; i++) {
-      reordered[i].position = i;
-      reordered[i].syncVersion++;
-      await DatabaseService.instance.saveChecklistItem(reordered[i]);
+    switch (result) {
+      case ItemEdited(:final title, :final durationSeconds):
+        await _repo.updateItem(
+          item.uid,
+          title: title,
+          durationSeconds: durationSeconds,
+        );
+      case ItemDeleted():
+        await _repo.deleteItem(item.uid);
+      case null:
+        break;
     }
-    _items = reordered;
-    setState(() {});
+  }
+
+  Future<void> _clearDone() async {
+    final l10n = context.l10n;
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.listClearDoneTitle,
+      message: l10n.listClearDoneMessage,
+      confirmLabel: l10n.listClearDoneConfirm,
+    );
+    if (ok) await _repo.clearDone(widget.uid);
+  }
+
+  void _reorder(List<ChecklistItem> open, int oldIndex, int newIndex) {
+    final order = open.map((i) => i.uid).toList();
+    if (newIndex > oldIndex) newIndex -= 1;
+    order.insert(newIndex, order.removeAt(oldIndex));
+    setState(() => _optimisticOrder = order);
+    _repo.reorderOpenItems(widget.uid, order);
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final list = ref
+        .watch(checklistsProvider)
+        .valueOrNull
+        ?.where((l) => l.uid == widget.uid)
+        .firstOrNull;
+    final items =
+        ref.watch(checklistItemsProvider(widget.uid)).valueOrNull ?? const [];
 
-    if (_loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
+    var open = items.where((i) => !i.isCompleted).toList();
+    final done = items.where((i) => i.isCompleted).toList();
+    final optimistic = _optimisticOrder;
+    if (optimistic != null) {
+      final saved = open.map((i) => i.uid).toList();
+      if (_sameOrder(saved, optimistic)) {
+        _optimisticOrder = null;
+      } else {
+        final rank = {
+          for (var i = 0; i < optimistic.length; i++) optimistic[i]: i
+        };
+        open = [...open]..sort(
+            (a, b) =>
+                (rank[a.uid] ?? 1 << 30).compareTo(rank[b.uid] ?? 1 << 30),
+          );
+      }
     }
 
-    final completed = _items.where((i) => i.isCompleted).toList();
-    final rows = _buildRows();
+    final remaining = remainingSeconds<ChecklistItem>(
+      items,
+      isDone: (i) => i.isCompleted,
+      duration: (i) => i.durationSeconds,
+    );
 
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_checklist?.title ?? ''),
-        actions: [
-          IconButton(
-            tooltip: 'Удалить список',
-            icon: const Icon(Icons.delete_outline_rounded),
-            onPressed: () async {
-              await _deleteChecklist();
-            },
-          ),
-          if (_items.isNotEmpty)
-            TextButton(
-              onPressed: () async {
-                // Очистить выполненные
-                for (final item in completed) {
-                  await _deleteItem(item);
-                }
-              },
-              child: Text(
-                'Очистить выполненные',
-                style: TextStyle(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  fontSize: 13,
+    const gap = SliverToBoxAdapter(
+      child: SizedBox(height: AppSpacing.blockGap),
+    );
+
+    return MinderScaffold(
+      header: DetailHeader(
+        title: list?.title ?? '',
+        trailing: done.isEmpty
+            ? null
+            : TextButton(
+                onPressed: _clearDone,
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.grey,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                ),
+                child: Text(
+                  l10n.listClearDone,
+                  textAlign: TextAlign.right,
+                  style: context.text.labelTag.copyWith(color: AppColors.grey),
                 ),
               ),
-            ),
-        ],
       ),
-      body: Column(
-        children: [
-          // Прогресс-бар
-          if (_items.isNotEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        '$_completedCount из ${_items.length} выполнено',
-                        style: theme.textTheme.bodySmall,
+      body: CustomScrollView(
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screenEdge,
+            ),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                gap,
+                if (items.isNotEmpty) ...[
+                  SliverToBoxAdapter(
+                    child: ProgressBlock(
+                      headline: l10n.listRemaining(l10n.duration(remaining)),
+                      countLabel: l10n.listProgress(done.length, items.length),
+                      done: done.length,
+                      total: items.length,
+                    ),
+                  ),
+                  gap,
+                ],
+                SliverToBoxAdapter(child: _newItemRow(context)),
+                gap,
+                if (items.isEmpty)
+                  SliverToBoxAdapter(
+                    child: Text(
+                      l10n.listEmptyItems,
+                      textAlign: TextAlign.center,
+                      style: context.text.body.copyWith(color: AppColors.grey),
+                    ),
+                  ),
+                SliverReorderableList(
+                  itemCount: open.length,
+                  onReorder: (a, b) => _reorder(open, a, b),
+                  proxyDecorator: (child, _, __) =>
+                      Material(color: Colors.transparent, child: child),
+                  itemBuilder: (context, i) {
+                    final item = open[i];
+                    return Padding(
+                      key: ValueKey(item.uid),
+                      padding: const EdgeInsets.only(
+                        bottom: AppSpacing.rowGap,
                       ),
-                      Text(
-                        '${(_progress * 100).toInt()}%',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: AppColors.yellow,
-                          fontWeight: FontWeight.w600,
+                      child: TaskRow(
+                        title: item.title,
+                        done: false,
+                        duration: _durationLabel(item),
+                        onToggle: (v) => _repo.setDone(item.uid, v),
+                        onTap: () => _edit(item),
+                        trailing: ReorderableDragStartListener(
+                          index: i,
+                          child: const Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: 14,
+                              horizontal: 4,
+                            ),
+                            child: DragHandleBars(),
+                          ),
                         ),
                       ),
-                    ],
+                    );
+                  },
+                ),
+                if (done.isNotEmpty) ...[
+                  if (open.isNotEmpty)
+                    const SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: AppSpacing.blockGap - AppSpacing.rowGap,
+                      ),
+                    ),
+                  SliverList.separated(
+                    itemCount: done.length,
+                    separatorBuilder: (_, __) =>
+                        const SizedBox(height: AppSpacing.rowGap),
+                    itemBuilder: (context, i) {
+                      final item = done[i];
+                      return TaskRow(
+                        key: ValueKey(item.uid),
+                        title: item.title,
+                        done: true,
+                        duration: _durationLabel(item),
+                        onToggle: (v) => _repo.setDone(item.uid, v),
+                        onTap: () => _edit(item),
+                      );
+                    },
                   ),
-                  const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: _progress,
-                      backgroundColor:
-                          theme.colorScheme.outline.withValues(alpha: 0.3),
-                      valueColor:
-                          const AlwaysStoppedAnimation(AppColors.yellow),
-                      minHeight: 4,
+                  gap,
+                  SliverToBoxAdapter(
+                    child: Center(
+                      child: WideButton(
+                        label: l10n.listReset,
+                        onPressed: () => _repo.reset(widget.uid),
+                      ),
                     ),
                   ),
                 ],
-              ),
-            ),
-
-          // Кнопка завершения дня (снимает галочки, не удаляя пункты)
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-            alignment: Alignment.topCenter,
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 250),
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween<Offset>(
-                    begin: const Offset(0, -0.15),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
-                ),
-              ),
-              child: _completedCount > 0
-                  ? Padding(
-                      key: const ValueKey('finish-today-button'),
-                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-                      child:
-                          _FinishTodayButton(onPressed: _uncheckCompletedItems),
-                    )
-                  : const SizedBox(
-                      width: double.infinity,
-                      key: ValueKey('finish-today-empty'),
-                    ),
-            ),
-          ),
-
-          // Поле ввода нового пункта
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _newItemController,
-                    decoration: const InputDecoration(
-                      hintText: 'Добавить пункт...',
-                      prefixIcon: Icon(Icons.add, size: 20),
-                    ),
-                    onSubmitted: _addItem,
-                    textInputAction: TextInputAction.done,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                GestureDetector(
-                  onTap: () => _addItem(_newItemController.text),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.yellow,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.arrow_upward,
-                        color: Colors.black, size: 20),
+                SliverToBoxAdapter(
+                  child: SizedBox(
+                    height: MediaQuery.viewPaddingOf(context).bottom + 24,
                   ),
                 ),
               ],
-            ),
-          ),
-
-          // Список пунктов
-          Expanded(
-            child: AnimatedReorderableListView<_ChecklistRow>(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              items: rows,
-              isSameItem: (a, b) => switch ((a, b)) {
-                (_ItemRow a, _ItemRow b) => a.item.uid == b.item.uid,
-                (_DividerRow _, _DividerRow _) => true,
-                _ => false,
-              },
-              buildDefaultDragHandles: false,
-              enterTransition: [
-                FadeIn(duration: const Duration(milliseconds: 250)),
-                SlideInUp(duration: const Duration(milliseconds: 250)),
-              ],
-              exitTransition: [
-                FadeIn(duration: const Duration(milliseconds: 250)),
-                SlideInDown(duration: const Duration(milliseconds: 250)),
-              ],
-              insertDuration: const Duration(milliseconds: 250),
-              removeDuration: const Duration(milliseconds: 250),
-              onReorder: _reorderRows,
-              itemBuilder: (ctx, index) {
-                final row = rows[index];
-                if (row is _DividerRow) {
-                  return const _SectionDivider(
-                    key: ValueKey('divider'),
-                    label: 'Выполнено',
-                  );
-                }
-                final item = (row as _ItemRow).item;
-                return _ItemTile(
-                  key: ValueKey(item.uid),
-                  index: index,
-                  item: item,
-                  onToggle: () => _toggleItem(item),
-                  onDelete: () => _deleteItem(item),
-                );
-              },
             ),
           ),
         ],
       ),
     );
   }
-}
 
-class _FinishTodayButton extends StatelessWidget {
-  final VoidCallback onPressed;
+  String? _durationLabel(ChecklistItem item) => item.durationSeconds == null
+      ? null
+      : context.l10n.duration(item.durationSeconds!);
 
-  const _FinishTodayButton({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: Material(
-        color: AppColors.yellow,
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(14),
-          onTap: onPressed,
-          child: const Padding(
-            padding: EdgeInsets.symmetric(vertical: 14),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.check_circle_rounded, color: Colors.black, size: 20),
-                SizedBox(width: 8),
-                Text(
-                  'Завершить на сегодня',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 15,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ItemTile extends StatelessWidget {
-  final int index;
-  final ChecklistItem item;
-  final VoidCallback onToggle;
-  final VoidCallback onDelete;
-
-  const _ItemTile({
-    super.key,
-    required this.index,
-    required this.item,
-    required this.onToggle,
-    required this.onDelete,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 4),
-      decoration: BoxDecoration(
-        color: item.isCompleted
-            ? theme.colorScheme.outline.withValues(alpha: 0.05)
-            : theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: item.isCompleted
-              ? theme.colorScheme.outline.withValues(alpha: 0.3)
-              : theme.colorScheme.outline,
-        ),
-      ),
-      child: ListTile(
-        dense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
-        leading: GestureDetector(
-          onTap: onToggle,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 200),
-            width: 22,
-            height: 22,
+  /// «Новый пункт…» field, clock button and «+» (Figma 165:152 / 165:175 /
+  /// 165:161).
+  Widget _newItemRow(BuildContext context) {
+    final l10n = context.l10n;
+    return Row(
+      children: [
+        Expanded(
+          child: DecoratedBox(
             decoration: BoxDecoration(
-              color: item.isCompleted ? AppColors.yellow : Colors.transparent,
-              border: Border.all(
-                color: item.isCompleted
-                    ? AppColors.yellow
-                    : theme.colorScheme.outline,
-                width: 1.5,
-              ),
-              borderRadius: BorderRadius.circular(6),
+              color: AppColors.block,
+              borderRadius: BorderRadius.circular(AppRadius.card),
+              boxShadow: AppShadows.block,
             ),
-            child: item.isCompleted
-                ? const Icon(Icons.check, size: 14, color: Colors.black)
-                : null,
+            child: Stack(
+              alignment: Alignment.centerRight,
+              children: [
+                MinderTextField(
+                  controller: _newItem,
+                  focusNode: _newItemFocus,
+                  hint: l10n.listNewItemHint,
+                  radius: AppRadius.card,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _add(),
+                  contentPaddingRight: _pendingDuration == null ? 16 : 90,
+                ),
+                if (_pendingDuration != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 14),
+                    child: TimeLabel(l10n.duration(_pendingDuration!)),
+                  ),
+              ],
+            ),
           ),
         ),
-        title: Text(
-          item.title,
-          style: theme.textTheme.bodyMedium?.copyWith(
-            decoration: item.isCompleted ? TextDecoration.lineThrough : null,
-            color: item.isCompleted
-                ? theme.colorScheme.onSurface.withValues(alpha: 0.4)
-                : null,
-          ),
+        const SizedBox(width: AppSpacing.rowGap),
+        SquareIconButton(
+          icon: AppIcons.clock,
+          primary: false,
+          iconSize: 33,
+          tooltip: l10n.listItemTimeTitle,
+          onPressed: _pickPendingTime,
         ),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              onPressed: onDelete,
-              tooltip: 'Удалить пункт',
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.delete_outline_rounded, size: 18),
-            ),
-            ReorderableGridDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsets.all(4),
-                child: Icon(Icons.drag_handle, size: 18),
-              ),
-            ),
-          ],
+        const SizedBox(width: AppSpacing.rowGap),
+        SquareIconButton(
+          icon: AppIcons.plus,
+          tooltip: l10n.listAddItem,
+          onPressed: _add,
         ),
-      ),
+      ],
     );
   }
 }
 
-class _SectionDivider extends StatelessWidget {
-  final String label;
-  const _SectionDivider({super.key, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: [
-          Expanded(child: Divider(color: theme.colorScheme.outline)),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Text(label, style: theme.textTheme.bodySmall),
-          ),
-          Expanded(child: Divider(color: theme.colorScheme.outline)),
-        ],
-      ),
-    );
+bool _sameOrder(List<String> a, List<String> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    if (a[i] != b[i]) return false;
   }
+  return true;
 }

@@ -397,6 +397,186 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Скоро здесь'**
   String get commonComingSoon;
+
+  /// No description provided for @commonDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Готово'**
+  String get commonDone;
+
+  /// No description provided for @timeNone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Без времени'**
+  String get timeNone;
+
+  /// No description provided for @confirmDeleteTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Удалить?'**
+  String get confirmDeleteTitle;
+
+  /// No description provided for @confirmIrreversible.
+  ///
+  /// In ru, this message translates to:
+  /// **'Это действие нельзя отменить'**
+  String get confirmIrreversible;
+
+  /// No description provided for @listsTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Списки'**
+  String get listsTitle;
+
+  /// No description provided for @listsEmptyTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Нет списков'**
+  String get listsEmptyTitle;
+
+  /// No description provided for @listsEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Создай первый список'**
+  String get listsEmptyHint;
+
+  /// No description provided for @listActionTime.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время'**
+  String get listActionTime;
+
+  /// No description provided for @listRenameTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить список'**
+  String get listRenameTitle;
+
+  /// No description provided for @listDeleteMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Список и все его пункты будут удалены. Это действие нельзя отменить'**
+  String get listDeleteMessage;
+
+  /// No description provided for @listWindowTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время списка'**
+  String get listWindowTitle;
+
+  /// No description provided for @listWindowStart.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало'**
+  String get listWindowStart;
+
+  /// No description provided for @listWindowEnd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Конец'**
+  String get listWindowEnd;
+
+  /// No description provided for @listWindowClear.
+  ///
+  /// In ru, this message translates to:
+  /// **'Убрать время'**
+  String get listWindowClear;
+
+  /// No description provided for @listWindowSame.
+  ///
+  /// In ru, this message translates to:
+  /// **'Начало и конец совпадают'**
+  String get listWindowSame;
+
+  /// No description provided for @listWindowConflict.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пересекается со списком «{name}» ({window})'**
+  String listWindowConflict(String name, String window);
+
+  /// No description provided for @listClearDone.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить\nготовые'**
+  String get listClearDone;
+
+  /// No description provided for @listClearDoneTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить готовые?'**
+  String get listClearDoneTitle;
+
+  /// No description provided for @listClearDoneMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Выполненные пункты будут удалены. Это действие нельзя отменить'**
+  String get listClearDoneMessage;
+
+  /// No description provided for @listClearDoneConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Очистить'**
+  String get listClearDoneConfirm;
+
+  /// No description provided for @listNewItemHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Новый пункт...'**
+  String get listNewItemHint;
+
+  /// No description provided for @listItemTimeTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Время пункта'**
+  String get listItemTimeTitle;
+
+  /// No description provided for @listItemTimeHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'5 минут...'**
+  String get listItemTimeHint;
+
+  /// No description provided for @listItemEditTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пункт'**
+  String get listItemEditTitle;
+
+  /// No description provided for @listItemTitleHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Название пункта...'**
+  String get listItemTitleHint;
+
+  /// No description provided for @listRemaining.
+  ///
+  /// In ru, this message translates to:
+  /// **'Осталось: {time}'**
+  String listRemaining(String time);
+
+  /// No description provided for @listProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total} выполнено'**
+  String listProgress(int done, int total);
+
+  /// No description provided for @listReset.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сбросить список'**
+  String get listReset;
+
+  /// No description provided for @listEmptyItems.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавь первый пункт'**
+  String get listEmptyItems;
+
+  /// No description provided for @listAddItem.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить пункт'**
+  String get listAddItem;
 }
 
 class _AppLocalizationsDelegate

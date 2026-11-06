@@ -1,12 +1,23 @@
 import 'package:flutter/material.dart';
-import 'package:minder/shared/widgets/settings_button.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
-import 'package:minder/core/database/database_service.dart';
+import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/actions.dart';
+import 'package:minder/data/lists_repository.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/features/checklists/list_dialogs.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/action_panel.dart';
+import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/empty_state.dart';
+import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/widgets/screen_header.dart';
 
+/// «Списки» (Figma 37:1227, empty 247:2076).
 class ChecklistsScreen extends ConsumerStatefulWidget {
   const ChecklistsScreen({super.key});
 
@@ -15,241 +26,187 @@ class ChecklistsScreen extends ConsumerStatefulWidget {
 }
 
 class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
-  List<Checklist> _checklists = [];
-  bool _loading = true;
+  /// The list whose «⋮» panel is open.
+  String? _panelFor;
 
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
+  ListsRepository get _repo => ref.read(listsRepositoryProvider);
 
-  Future<void> _load() async {
-    final data = await DatabaseService.instance.getChecklists();
-    if (mounted) {
-      setState(() {
-        _checklists = data;
-        _loading = false;
-      });
-    }
-  }
-
-  Future<void> _createChecklist() async {
-    final controller = TextEditingController();
-    final result = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Theme.of(ctx).colorScheme.surface,
-        title: const Text('Новый список'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(hintText: 'Название списка'),
-          onSubmitted: (v) => Navigator.pop(ctx, v),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Отмена'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, controller.text),
-            child: const Text('Создать',
-                style: TextStyle(color: AppColors.yellow)),
-          ),
-        ],
-      ),
+  Future<void> _editWindow(Checklist list, List<Checklist> all) async {
+    final l10n = context.l10n;
+    final result = await showWindowDialog(
+      context,
+      initial: list.hasWindow
+          ? TimeWindow(list.windowStart!, list.windowEnd!)
+          : null,
+      validate: (window) {
+        final other =
+            findWindowConflict(all, listUid: list.uid, window: window);
+        if (other == null) return null;
+        return l10n.listWindowConflict(
+          other.title,
+          TimeWindow(other.windowStart!, other.windowEnd!).format(),
+        );
+      },
     );
-
-    if (result != null && result.isNotEmpty) {
-      final checklist = Checklist()
-        ..uid = const Uuid().v4()
-        ..title = result
-        ..colorValue = Colors.transparent.toARGB32()
-        ..isTemplate = false
-        ..isPinned = false
-        ..createdAt = DateTime.now()
-        ..updatedAt = DateTime.now()
-        ..syncVersion = 1;
-
-      await DatabaseService.instance.saveChecklist(checklist);
-      await _load();
-    }
+    if (result == null) return;
+    // The repository re-checks overlaps inside the transaction.
+    await _repo.setWindow(list.uid, result.cleared ? null : result.window);
+    setState(() => _panelFor = null);
   }
 
-  Future<void> _deleteChecklist(Checklist checklist) async {
-    await DatabaseService.instance.deleteChecklist(checklist.uid);
-    await _load();
+  Future<void> _rename(Checklist list) async {
+    final l10n = context.l10n;
+    final title = await showTextInputDialog(
+      context,
+      title: l10n.listRenameTitle,
+      hint: l10n.dialogNewListHint,
+      confirmLabel: l10n.commonChange,
+      initialValue: list.title,
+    );
+    if (title == null) return;
+    await _repo.rename(list.uid, title);
+    setState(() => _panelFor = null);
+  }
+
+  Future<void> _delete(Checklist list) async {
+    final l10n = context.l10n;
+    final ok = await showConfirmDialog(
+      context,
+      title: l10n.confirmDeleteTitle,
+      message: l10n.listDeleteMessage,
+      confirmLabel: l10n.commonDelete,
+    );
+    if (!ok) return;
+    await _repo.delete(list.uid);
+    setState(() => _panelFor = null);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Списки'),
-        actions: [
-          const SettingsButton(),
-          SizedBox(width: 16),
-        ],
-      ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _checklists.isEmpty
-              ? _EmptyChecklists(onCreate: _createChecklist)
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: _checklists.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 8),
-                  itemBuilder: (ctx, i) {
-                    final cl = _checklists[i];
-                    return _ChecklistCard(
-                      checklist: cl,
-                      onTap: () async {
-                        await context.push('/checklists/${cl.uid}');
-                        if (mounted) {
-                          await _load();
-                        }
-                      },
-                      onDelete: () => _deleteChecklist(cl),
-                    );
-                  },
-                ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 100),
-        child: FloatingActionButton(
-          onPressed: _createChecklist,
-          child: const Icon(Icons.add),
+    final l10n = context.l10n;
+    final lists = ref.watch(checklistsProvider).valueOrNull;
+
+    final Widget body;
+    if (lists == null) {
+      body = const SizedBox.shrink();
+    } else if (lists.isEmpty) {
+      body = EmptyState(
+        icon: AppIcons.emptyLists,
+        title: l10n.listsEmptyTitle,
+        hint: l10n.listsEmptyHint,
+        addTooltip: l10n.newElementList,
+        onAdd: () => CreateFlows.list(context, ref),
+      );
+    } else {
+      body = ListView.separated(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.screenEdge,
+          AppSpacing.blockGap,
+          AppSpacing.screenEdge,
+          MinderScaffold.navInset(context),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-    );
-  }
-}
-
-class _ChecklistCard extends StatefulWidget {
-  final Checklist checklist;
-  final VoidCallback onTap;
-  final VoidCallback onDelete;
-
-  const _ChecklistCard({
-    required this.checklist,
-    required this.onTap,
-    required this.onDelete,
-  });
-
-  @override
-  State<_ChecklistCard> createState() => _ChecklistCardState();
-}
-
-class _ChecklistCardState extends State<_ChecklistCard> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return MouseRegion(
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      cursor: SystemMouseCursors.click,
-      child: Dismissible(
-        key: Key(widget.checklist.uid),
-        direction: DismissDirection.endToStart,
-        background: Container(
-          alignment: Alignment.centerRight,
-          padding: const EdgeInsets.only(right: 20),
-          decoration: BoxDecoration(
-            color: AppColors.errorDim,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-          child: const Icon(
-            Icons.delete_outline_rounded,
-            color: AppColors.error,
-          ),
-        ),
-        onDismissed: (_) => widget.onDelete(),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 14,
-            ),
-            decoration: BoxDecoration(
-              color: _hovered ? AppColors.darkCardHover : AppColors.darkCard,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
-              boxShadow: _hovered
-                  ? [
-                      BoxShadow(
-                        color: AppColors.yellow.withValues(alpha: 0.12),
-                        blurRadius: 18,
-                        offset: const Offset(0, 4),
-                      ),
-                    ]
-                  : [],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: AppColors.darkBorder,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Icon(
-                    Icons.checklist_rounded,
-                    size: 16,
-                    color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-                  ),
+        itemCount: lists.length,
+        separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.rowGap),
+        itemBuilder: (context, i) {
+          final list = lists[i];
+          if (_panelFor == list.uid) {
+            return ActionPanel(
+              onClose: () => setState(() => _panelFor = null),
+              actions: [
+                PanelAction(
+                  icon: AppIcons.clock,
+                  label: l10n.listActionTime,
+                  onTap: () => _editWindow(list, lists),
                 ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    widget.checklist.title,
-                    style: theme.textTheme.titleMedium,
-                  ),
+                PanelAction(
+                  icon: AppIcons.edit,
+                  label: l10n.commonChange,
+                  onTap: () => _rename(list),
+                ),
+                PanelAction(
+                  icon: AppIcons.trash,
+                  label: l10n.commonDelete,
+                  onTap: () => _delete(list),
                 ),
               ],
-            ),
-          ),
-        ),
-      ),
+            );
+          }
+          return _ListRow(
+            list: list,
+            onTap: () => context.push('/checklists/${list.uid}'),
+            onMore: () => setState(() => _panelFor = list.uid),
+          );
+        },
+      );
+    }
+
+    return MinderScaffold(
+      header: TopLevelHeader(title: l10n.listsTitle),
+      body: body,
     );
   }
 }
 
-class _EmptyChecklists extends StatelessWidget {
-  final VoidCallback onCreate;
-  const _EmptyChecklists({required this.onCreate});
+/// A list on the «Списки» screen: clock icon for a timed list, a square for
+/// a plain one, title, window and «⋮».
+class _ListRow extends StatelessWidget {
+  const _ListRow({
+    required this.list,
+    required this.onTap,
+    required this.onMore,
+  });
+
+  final Checklist list;
+  final VoidCallback onTap;
+  final VoidCallback onMore;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.checklist_outlined,
-              size: 64, color: AppColors.yellow.withValues(alpha: 0.3)),
-          const SizedBox(height: 16),
-          Text('Нет списков',
-              style: theme.textTheme.titleMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.4),
-              )),
-          const SizedBox(height: 8),
-          Text('Создай первый список для задач или рутины',
-              style: theme.textTheme.bodySmall),
-          const SizedBox(height: 24),
-          ElevatedButton.icon(
-            onPressed: onCreate,
-            icon: const Icon(Icons.add),
-            label: const Text('Создать список'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.yellow,
-              foregroundColor: Colors.black,
+    final window =
+        list.hasWindow ? TimeWindow(list.windowStart!, list.windowEnd!) : null;
+    return MinderBlock(
+      radius: AppRadius.card,
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 54),
+        child: Row(
+          children: [
+            const SizedBox(width: 16),
+            AppIcon(
+              window != null ? AppIcons.listTimed : AppIcons.listPlain,
+              size: 22,
+              color: window != null ? AppColors.primary : AppColors.grey,
             ),
-          ),
-        ],
+            const SizedBox(width: 16),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                          text: list.title, style: context.text.titleObject),
+                      if (window != null) ...[
+                        const TextSpan(text: '  '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.middle,
+                          child: Text(
+                            window.format(),
+                            style: context.text.labelAccent.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            KebabButton(onPressed: onMore, tooltip: context.l10n.commonMore),
+            const SizedBox(width: 4),
+          ],
+        ),
       ),
     );
   }

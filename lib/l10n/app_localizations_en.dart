@@ -159,4 +159,102 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonComingSoon => 'Coming soon';
+
+  @override
+  String get commonDone => 'Done';
+
+  @override
+  String get timeNone => 'No time';
+
+  @override
+  String get confirmDeleteTitle => 'Delete?';
+
+  @override
+  String get confirmIrreversible => 'This can\'t be undone';
+
+  @override
+  String get listsTitle => 'Lists';
+
+  @override
+  String get listsEmptyTitle => 'No lists';
+
+  @override
+  String get listsEmptyHint => 'Create your first list';
+
+  @override
+  String get listActionTime => 'Time';
+
+  @override
+  String get listRenameTitle => 'Edit list';
+
+  @override
+  String get listDeleteMessage =>
+      'The list and all its items will be deleted. This can\'t be undone';
+
+  @override
+  String get listWindowTitle => 'List time';
+
+  @override
+  String get listWindowStart => 'Start';
+
+  @override
+  String get listWindowEnd => 'End';
+
+  @override
+  String get listWindowClear => 'Remove time';
+
+  @override
+  String get listWindowSame => 'Start and end are the same';
+
+  @override
+  String listWindowConflict(String name, String window) {
+    return 'Overlaps «$name» ($window)';
+  }
+
+  @override
+  String get listClearDone => 'Clear\ndone';
+
+  @override
+  String get listClearDoneTitle => 'Clear done items?';
+
+  @override
+  String get listClearDoneMessage =>
+      'Done items will be deleted. This can\'t be undone';
+
+  @override
+  String get listClearDoneConfirm => 'Clear';
+
+  @override
+  String get listNewItemHint => 'New item...';
+
+  @override
+  String get listItemTimeTitle => 'Item time';
+
+  @override
+  String get listItemTimeHint => '5 minutes...';
+
+  @override
+  String get listItemEditTitle => 'Item';
+
+  @override
+  String get listItemTitleHint => 'Item name...';
+
+  @override
+  String listRemaining(String time) {
+    return 'Left: $time';
+  }
+
+  @override
+  String listProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get listReset => 'Reset list';
+
+  @override
+  String get listEmptyItems => 'Add the first item';
+
+  @override
+  String get listAddItem => 'Add item';
 }

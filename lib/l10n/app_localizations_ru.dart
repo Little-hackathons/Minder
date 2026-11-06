@@ -159,4 +159,102 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get commonComingSoon => 'Скоро здесь';
+
+  @override
+  String get commonDone => 'Готово';
+
+  @override
+  String get timeNone => 'Без времени';
+
+  @override
+  String get confirmDeleteTitle => 'Удалить?';
+
+  @override
+  String get confirmIrreversible => 'Это действие нельзя отменить';
+
+  @override
+  String get listsTitle => 'Списки';
+
+  @override
+  String get listsEmptyTitle => 'Нет списков';
+
+  @override
+  String get listsEmptyHint => 'Создай первый список';
+
+  @override
+  String get listActionTime => 'Время';
+
+  @override
+  String get listRenameTitle => 'Изменить список';
+
+  @override
+  String get listDeleteMessage =>
+      'Список и все его пункты будут удалены. Это действие нельзя отменить';
+
+  @override
+  String get listWindowTitle => 'Время списка';
+
+  @override
+  String get listWindowStart => 'Начало';
+
+  @override
+  String get listWindowEnd => 'Конец';
+
+  @override
+  String get listWindowClear => 'Убрать время';
+
+  @override
+  String get listWindowSame => 'Начало и конец совпадают';
+
+  @override
+  String listWindowConflict(String name, String window) {
+    return 'Пересекается со списком «$name» ($window)';
+  }
+
+  @override
+  String get listClearDone => 'Очистить\nготовые';
+
+  @override
+  String get listClearDoneTitle => 'Очистить готовые?';
+
+  @override
+  String get listClearDoneMessage =>
+      'Выполненные пункты будут удалены. Это действие нельзя отменить';
+
+  @override
+  String get listClearDoneConfirm => 'Очистить';
+
+  @override
+  String get listNewItemHint => 'Новый пункт...';
+
+  @override
+  String get listItemTimeTitle => 'Время пункта';
+
+  @override
+  String get listItemTimeHint => '5 минут...';
+
+  @override
+  String get listItemEditTitle => 'Пункт';
+
+  @override
+  String get listItemTitleHint => 'Название пункта...';
+
+  @override
+  String listRemaining(String time) {
+    return 'Осталось: $time';
+  }
+
+  @override
+  String listProgress(int done, int total) {
+    return '$done из $total выполнено';
+  }
+
+  @override
+  String get listReset => 'Сбросить список';
+
+  @override
+  String get listEmptyItems => 'Добавь первый пункт';
+
+  @override
+  String get listAddItem => 'Добавить пункт';
 }

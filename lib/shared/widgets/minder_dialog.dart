@@ -95,9 +95,15 @@ class MinderTextField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.radius = AppRadius.block,
+    this.focusNode,
+    this.contentPaddingRight = 20,
   });
 
   final TextEditingController controller;
+  final FocusNode? focusNode;
+
+  /// Right inner padding; larger when something sits over the field's end.
+  final double contentPaddingRight;
   final String? hint;
   final bool autofocus;
   final ValueChanged<String>? onSubmitted;
@@ -117,6 +123,7 @@ class MinderTextField extends StatelessWidget {
         );
     return TextField(
       controller: controller,
+      focusNode: focusNode,
       autofocus: autofocus,
       onSubmitted: onSubmitted,
       onChanged: onChanged,
@@ -128,6 +135,7 @@ class MinderTextField extends StatelessWidget {
       style: context.text.body,
       decoration: InputDecoration(
         hintText: hint,
+        contentPadding: EdgeInsets.fromLTRB(20, 14, contentPaddingRight, 14),
         border: border(),
         enabledBorder: border(),
         focusedBorder: border(),
