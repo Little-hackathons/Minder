@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
+import 'package:minder/core/logic/title_duration.dart';
 import 'package:minder/shared/models/app_models.dart';
 
 // ─── Kanban: columns → three statuses ────────────────────────────────────────
@@ -94,18 +95,22 @@ class MigrationReport {
   String? backupPath;
   final cardsByStatus = <CardStatus, int>{};
   int flattenedItems = 0;
+  final movedDurations = <String>[];
+  final skippedTitles = <String>[];
 
   @override
   String toString() =>
       'Migration v$fromVersion → v$toVersion; backup: ${backupPath ?? '—'}; '
       'cards: ${cardsByStatus.map((k, v) => MapEntry(k.name, v))}; '
-      'flattened items: $flattenedItems';
+      'flattened items: $flattenedItems; '
+      'durations moved: ${movedDurations.length}; '
+      'skipped: $skippedTitles';
 }
 
 abstract final class Migrations {
   /// Current data layout version. Bump it and add a step to [_steps] for
   /// every new migration.
-  static const currentVersion = 1;
+  static const currentVersion = 2;
 
   /// Brings the database up to [currentVersion]. Runs once per version.
   ///
@@ -135,6 +140,7 @@ abstract final class Migrations {
 
     await isar.writeTxn(() async {
       if (from < 1) await _toV1(isar, report);
+      if (from < 2) await _toV2(isar, report);
       settings.schemaVersion = currentVersion;
       await isar.appSettings.put(settings);
     });
@@ -189,6 +195,41 @@ abstract final class Migrations {
     await isar.checklistItems.putAll(items);
     report.flattenedItems = items.length;
     if (items.isNotEmpty) await _renumberItems(isar, items);
+  }
+
+  /// The two lists whose item titles carry their durations in brackets
+  /// («Позавтракать (20 мин.)»). Picked by id so that no other list, even
+  /// one with the same name, is ever touched. Absent on other installs.
+  static const v2TitleDurationLists = {
+    '10fe2596-3bd2-4902-9b43-d6c8402ab02c', // «Утро»
+    'c41f2b22-1def-43b4-8a4e-b7d5f57a78ef', // «Вечер»
+  };
+
+  /// v2: moves «(20 мин.)» from item titles into the duration field, for the
+  /// two lists above and only for items that have no duration yet. Titles
+  /// whose brackets are not a plain duration stay as they are.
+  static Future<void> _toV2(Isar isar, MigrationReport report) async {
+    for (final listUid in v2TitleDurationLists) {
+      final items = await isar.checklistItems
+          .filter()
+          .checklistUidEqualTo(listUid)
+          .durationSecondsIsNull()
+          .findAll();
+      final changed = <ChecklistItem>[];
+      for (final item in items) {
+        final split = splitTitleDuration(item.title);
+        if (split == null) {
+          if (item.title.contains('(')) report.skippedTitles.add(item.title);
+          continue;
+        }
+        report.movedDurations.add('${item.title} → ${split.title}');
+        item
+          ..title = split.title
+          ..durationSeconds = split.seconds;
+        changed.add(item);
+      }
+      await isar.checklistItems.putAll(changed);
+    }
   }
 
   /// Gives every item of the affected lists a clean 0..n position so former
