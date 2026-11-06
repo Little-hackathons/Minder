@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/features/settings/design_gallery_screen.dart';
 import 'package:minder/shared/widgets/bottom_nav.dart';
+import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
 
 Widget _app(Widget home) => MaterialApp(theme: AppTheme.dark(), home: home);
@@ -124,5 +125,57 @@ void main() {
     await tester.tap(find.text('Создать'));
     await tester.pumpAndSettle();
     expect(result, 'Утренний');
+  });
+
+  // Figma 37:1214 / 37:1210 / 118:203: the tab and the badge hug their text
+  // (203 and 178 px wide in a 405 px block), the dialog title stays on one
+  // line (tab 53 px high).
+  testWidgets('tab, badge and dialog title hug their text', (tester) async {
+    await _setWidth(tester, 412);
+    await tester.pumpWidget(
+      _app(
+        const Scaffold(
+          body: Padding(
+            padding: EdgeInsets.all(9),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SectionTab(title: 'Девять дел', chevron: true),
+                CornerBadge(label: '1/9 завершено'),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final tab = tester.getSize(find.byType(SectionTab));
+    expect(tab.height, 36);
+    expect(tab.width, inInclusiveRange(185, 225));
+    final badge = tester.getSize(find.byType(CornerBadge));
+    expect(badge.height, 36);
+    expect(badge.width, inInclusiveRange(160, 200));
+
+    await tester.pumpWidget(
+      _app(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => showTextInputDialog(
+              context,
+              title: 'Новый список',
+              hint: 'Название списка...',
+              confirmLabel: 'Создать',
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    final title = tester.getSize(find.text('Новый список'));
+    expect(title.height, 30, reason: 'title must fit on one line');
+    expect(tester.takeException(), isNull);
   });
 }

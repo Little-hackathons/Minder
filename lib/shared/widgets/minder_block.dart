@@ -120,8 +120,9 @@ class SectionTab extends StatelessWidget {
       child: Container(
         height: height,
         decoration: BoxDecoration(color: color, borderRadius: radius),
+        // No `alignment` here: a Container with alignment expands to the
+        // full available width, and the tab must hug its title.
         padding: const EdgeInsets.only(left: 21, right: 16),
-        alignment: Alignment.centerLeft,
         child: content,
       ),
     );
@@ -158,12 +159,15 @@ class CornerBadge extends StatelessWidget {
           bottomLeft: Radius.circular(AppRadius.block),
         ),
       ),
-      alignment: Alignment.center,
-      child: Text(
-        label,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: (textStyle ?? context.text.body).copyWith(color: textColor),
+      // Center with widthFactor 1 hugs the label instead of stretching.
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: (textStyle ?? context.text.body).copyWith(color: textColor),
+        ),
       ),
     );
   }

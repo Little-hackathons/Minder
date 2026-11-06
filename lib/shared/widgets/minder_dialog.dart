@@ -31,11 +31,13 @@ class MinderDialog extends StatelessWidget {
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
+              // Loose Flexible: the tab hugs the title and only wraps when
+              // the title is wider than the dialog.
               Flexible(
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 53),
-                  padding: const EdgeInsets.fromLTRB(25, 10, 25, 10),
+                  padding: const EdgeInsets.fromLTRB(25, 11, 25, 12),
                   decoration: const BoxDecoration(
                     color: AppColors.darkened,
                     borderRadius: BorderRadius.only(
@@ -43,7 +45,6 @@ class MinderDialog extends StatelessWidget {
                       bottomRight: Radius.circular(AppRadius.block),
                     ),
                   ),
-                  alignment: Alignment.centerLeft,
                   child: Text(
                     title,
                     style: context.text.titleSection.copyWith(
@@ -52,7 +53,6 @@ class MinderDialog extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
               if (titleTrailing != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 4, right: 12),
