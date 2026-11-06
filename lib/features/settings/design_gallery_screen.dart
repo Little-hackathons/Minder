@@ -4,7 +4,6 @@ import 'package:minder/shared/widgets/action_panel.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 import 'package:minder/shared/widgets/bottom_nav.dart';
 import 'package:minder/shared/widgets/empty_state.dart';
-import 'package:minder/shared/widgets/main_shell.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
@@ -296,7 +295,7 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
               ),
               WideButton(
                 label: 'Новый элемент',
-                onPressed: () => showNewElementSheet(context),
+                onPressed: () {},
               ),
             ],
           ),

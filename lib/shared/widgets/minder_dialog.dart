@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
 
 /// Dialog shell from the design: dark card with radius 30 spanning the
@@ -144,7 +145,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'Отмена',
+  String? cancelLabel,
   bool destructive = true,
 }) async {
   final result = await showDialog<bool>(
@@ -154,7 +155,7 @@ Future<bool> showConfirmDialog(
       content: Text(message, style: context.text.body),
       actions: [
         DialogTextButton(
-          label: cancelLabel,
+          label: cancelLabel ?? context.l10n.commonCancel,
           color: destructive ? AppColors.primary : AppColors.grey,
           onPressed: () => Navigator.pop(context, false),
         ),
@@ -177,7 +178,7 @@ Future<String?> showTextInputDialog(
   required String title,
   required String hint,
   required String confirmLabel,
-  String cancelLabel = 'Отмена',
+  String? cancelLabel,
   String initialValue = '',
 }) {
   return showDialog<String>(
@@ -204,7 +205,7 @@ class _TextInputDialog extends StatefulWidget {
   final String title;
   final String hint;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final String initialValue;
 
   @override
@@ -243,7 +244,7 @@ class _TextInputDialogState extends State<_TextInputDialog> {
       ),
       actions: [
         DialogTextButton(
-          label: widget.cancelLabel,
+          label: widget.cancelLabel ?? context.l10n.commonCancel,
           color: AppColors.grey,
           onPressed: () => Navigator.pop(context),
         ),

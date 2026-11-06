@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/shared/widgets/screen_header.dart';
@@ -13,13 +14,13 @@ class SettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MinderScaffold(
-      header: const DetailHeader(title: 'Настройки'),
+      header: DetailHeader(title: context.l10n.settingsTitle),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.screenEdge),
         children: [
           const SizedBox(height: 18),
           Text(
-            'Скоро здесь будет выбор языка',
+            context.l10n.settingsLanguageSoon,
             textAlign: TextAlign.center,
             style: context.text.body.copyWith(color: AppColors.grey),
           ),
@@ -32,7 +33,7 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => context.push('/settings/gallery'),
               padding: const EdgeInsets.all(18),
               child: Text(
-                'Витрина компонентов (debug)',
+                context.l10n.settingsGallery,
                 style: context.text.body.copyWith(color: AppColors.primary),
               ),
             ),

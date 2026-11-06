@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
+import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/features/settings/design_gallery_screen.dart';
 import 'package:minder/features/settings/settings_screen.dart';
 import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
@@ -20,6 +21,12 @@ final router = GoRouter(
         GoRoute(
           path: '/home',
           pageBuilder: (c, s) => _fade(const HomeScreen()),
+          routes: [
+            GoRoute(
+              path: 'nine',
+              pageBuilder: (c, s) => _slide(const NineScreen()),
+            ),
+          ],
         ),
         GoRoute(
           path: '/checklists',
@@ -66,6 +73,13 @@ final router = GoRouter(
         GoRoute(
           path: '/eisenhower',
           pageBuilder: (c, s) => _fade(const EisenhowerScreen()),
+          routes: [
+            // Quadrant screen; temporarily the old matrix until its step.
+            GoRoute(
+              path: 'q/:id',
+              pageBuilder: (c, s) => _slide(const EisenhowerScreen()),
+            ),
+          ],
         ),
       ],
     ),

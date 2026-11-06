@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/features/settings/design_gallery_screen.dart';
@@ -9,34 +6,15 @@ import 'package:minder/shared/widgets/bottom_nav.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
 
-Widget _app(Widget home) => MaterialApp(theme: AppTheme.dark(), home: home);
+import 'helpers.dart';
 
-Future<void> _setWidth(WidgetTester tester, double width) async {
-  tester.view.devicePixelRatio = 1;
-  tester.view.physicalSize = Size(width, 800);
-  addTearDown(tester.view.reset);
-}
+Widget _app(Widget home) => testApp(home);
 
-/// Loads the real Nexa fonts: the default test font draws every glyph as a
-/// full-width box, which would make every overflow check meaningless.
-Future<void> _loadFonts() async {
-  Future<ByteData> bytes(String file) async =>
-      ByteData.sublistView(await File('assets/fonts/$file').readAsBytes());
-
-  await (FontLoader('Nexa')
-        ..addFont(bytes('Nexa-Regular_0.otf'))
-        ..addFont(bytes('Nexa-Bold_0.otf'))
-        ..addFont(bytes('Nexa-Black_0.otf')))
-      .load();
-  await (FontLoader('NexaText')
-        ..addFont(bytes('NexaText-Regular.otf'))
-        ..addFont(bytes('NexaText-Bold_0.otf'))
-        ..addFont(bytes('NexaText-Heavy.otf')))
-      .load();
-}
+Future<void> _setWidth(WidgetTester tester, double width) async =>
+    setViewport(tester, width, height: 800);
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadAppFonts);
 
   test('theme carries the design typography', () {
     final theme = AppTheme.dark();

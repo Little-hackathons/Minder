@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:minder/data/actions.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 import 'package:minder/shared/widgets/bottom_nav.dart';
 import 'package:minder/shared/widgets/minder_sheet.dart';
 
 /// Wraps every route: the current screen plus the floating bottom
 /// navigation on top-level screens.
-class MainShell extends StatelessWidget {
+class MainShell extends ConsumerWidget {
   const MainShell({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final location = GoRouterState.of(context).uri.path;
     final tab = NavTab.fromLocation(location);
     // The bar is shown only on the four top-level screens.
@@ -32,8 +35,8 @@ class MainShell extends StatelessWidget {
             child: MinderBottomNav(
               current: tab,
               onSelect: (tab) => context.go(tab.path),
-              onFab: () => showNewElementSheet(context),
-              fabTooltip: 'Создать',
+              onFab: () => showNewElementSheet(context, ref),
+              fabTooltip: context.l10n.navCreate,
             ),
           ),
       ],
@@ -42,16 +45,16 @@ class MainShell extends StatelessWidget {
 }
 
 /// «Новый элемент»: what the FAB creates.
-Future<void> showNewElementSheet(BuildContext context) {
-  // Creation flows are wired in phase 4; for now each option opens its tab.
-  void open(String path) {
+Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
+  /// Closes the sheet, then runs [flow] with the screen's context.
+  void then(Future<void> Function() flow) {
     Navigator.of(context, rootNavigator: true).pop();
-    context.go(path);
+    flow();
   }
 
   return showMinderSheet<void>(
     context,
-    title: 'Новый элемент',
+    title: context.l10n.newElementTitle,
     children: [
       SheetOption(
         icon: const AppIcon(
@@ -59,8 +62,8 @@ Future<void> showNewElementSheet(BuildContext context) {
           size: 31,
           color: AppColors.primary,
         ),
-        label: 'Список',
-        onTap: () => open(NavTab.lists.path),
+        label: context.l10n.newElementList,
+        onTap: () => then(() => CreateFlows.list(context, ref)),
       ),
       SheetOption(
         icon: const AppIcon(
@@ -68,8 +71,8 @@ Future<void> showNewElementSheet(BuildContext context) {
           size: 31,
           color: AppColors.primary,
         ),
-        label: 'Доска канбан',
-        onTap: () => open(NavTab.kanban.path),
+        label: context.l10n.newElementBoard,
+        onTap: () => then(() => CreateFlows.board(context, ref)),
       ),
       SheetOption(
         icon: const AppIcon(
@@ -77,8 +80,9 @@ Future<void> showNewElementSheet(BuildContext context) {
           size: 31,
           color: AppColors.primary,
         ),
-        label: 'Задача матрицы',
-        onTap: () => open(NavTab.matrix.path),
+        label: context.l10n.newElementMatrixTask,
+        // The quadrant picker arrives with the matrix screens.
+        onTap: () => then(() async => context.go(NavTab.matrix.path)),
       ),
     ],
   );

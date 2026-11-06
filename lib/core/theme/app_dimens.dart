@@ -53,8 +53,8 @@ abstract final class AppSpacing {
   /// Vertical gap between rows of a list.
   static const double rowGap = 9;
 
-  /// Gap between blocks on the dashboard.
-  static const double blockGap = 18;
+  /// Gap between blocks on the dashboard (27 px in the design).
+  static const double blockGap = 27;
 
   /// Space the floating bottom navigation takes over the content.
   static const double bottomNavHeight = 79;

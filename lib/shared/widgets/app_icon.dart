@@ -25,7 +25,9 @@ enum AppIcons {
   checkbox('checkbox'),
   checkboxChecked('checkbox_checked'),
   emptyLists('empty_lists'),
-  emptyKanban('empty_kanban');
+  emptyKanban('empty_kanban'),
+  axisUp('axis_up'),
+  axisLeft('axis_left');
 
   const AppIcons(this.file);
   final String file;

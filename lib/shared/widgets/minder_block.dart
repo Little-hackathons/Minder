@@ -99,12 +99,12 @@ class SectionTab extends StatelessWidget {
     final content = Row(
       mainAxisSize: fullWidth ? MainAxisSize.max : MainAxisSize.min,
       children: [
+        // Narrow tabs shrink the title a little instead of cutting it.
         Flexible(
-          child: Text(
-            title,
-            style: style,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(title, style: style, maxLines: 1),
           ),
         ),
         if (chevron) ...[

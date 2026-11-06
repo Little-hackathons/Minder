@@ -2,21 +2,27 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 
 /// Top-level destinations of the bottom navigation, left to right.
 enum NavTab {
-  home('/home', AppIcons.navHome, 'Главная'),
-  lists('/checklists', AppIcons.navLists, 'Списки'),
-  kanban('/kanban', AppIcons.navKanban, 'Канбан'),
-  matrix('/eisenhower', AppIcons.navMatrix, 'Матрица');
+  home('/home', AppIcons.navHome),
+  lists('/checklists', AppIcons.navLists),
+  kanban('/kanban', AppIcons.navKanban),
+  matrix('/eisenhower', AppIcons.navMatrix);
 
-  const NavTab(this.path, this.icon, this.label);
+  const NavTab(this.path, this.icon);
   final String path;
   final AppIcons icon;
 
   /// Accessibility label (the bar itself has no captions).
-  final String label;
+  String label(AppLocalizations l10n) => switch (this) {
+        NavTab.home => l10n.navHome,
+        NavTab.lists => l10n.navLists,
+        NavTab.kanban => l10n.navKanban,
+        NavTab.matrix => l10n.navMatrix,
+      };
 
   static NavTab? fromLocation(String location) {
     for (final tab in values) {
@@ -100,7 +106,7 @@ class _NavItem extends StatelessWidget {
       child: Semantics(
         selected: active,
         button: true,
-        label: tab.label,
+        label: tab.label(context.l10n),
         child: Material(
           color: active ? AppColors.darkened : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.card),

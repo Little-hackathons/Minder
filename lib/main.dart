@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lottie/lottie.dart';
 import 'package:minder/core/database/database_service.dart';
 import 'package:minder/app/router.dart';
 import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/providers.dart';
+import 'package:minder/l10n/app_localizations.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/splash_animation.dart';
 
 Future<void> main() async {
@@ -23,7 +25,7 @@ Future<void> main() async {
 }
 
 Future<void> _bootstrap() async {
-  await initializeDateFormatting('ru', null);
+  await initializeDateFormatting();
   await DatabaseService.instance.init();
 }
 
@@ -160,18 +162,21 @@ class _MinderAppState extends State<MinderApp> {
       );
     }
 
-    return MaterialApp.router(
-      title: 'Minder',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark(),
-      routerConfig: router,
-      locale: const Locale('ru'),
-      supportedLocales: const [Locale('ru'), Locale('en')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+    // The language comes from the settings stored in the database.
+    return Consumer(
+      builder: (context, ref, _) {
+        final language =
+            ref.watch(settingsProvider).valueOrNull?.languageCode ?? 'ru';
+        return MaterialApp.router(
+          onGenerateTitle: (context) => context.l10n.appTitle,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark(),
+          routerConfig: router,
+          locale: Locale(language),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+        );
+      },
     );
   }
 }

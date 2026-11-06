@@ -1,0 +1,63 @@
+{
+  "@@locale": "ru",
+  "appTitle": "Minder",
+  "navHome": "Главная",
+  "navLists": "Списки",
+  "navKanban": "Канбан",
+  "navMatrix": "Матрица",
+  "navCreate": "Создать",
+  "commonCancel": "Отмена",
+  "commonCreate": "Создать",
+  "commonAdd": "Добавить",
+  "commonChange": "Изменить",
+  "commonDelete": "Удалить",
+  "commonSave": "Сохранить",
+  "commonBack": "Назад",
+  "commonSettings": "Настройки",
+  "commonMore": "Ещё",
+  "unitHour": "ч",
+  "unitMinute": "мин",
+  "unitSecond": "сек",
+  "newElementTitle": "Новый элемент",
+  "newElementList": "Список",
+  "newElementBoard": "Доска канбан",
+  "newElementMatrixTask": "Задача матрицы",
+  "homeNine": "Девять дел",
+  "homeNineBig": "Большое",
+  "homeNineMedium": "Средние",
+  "homeNineSmall": "Маленькие",
+  "homeNineEmpty": "Дела не заполнены",
+  "homeNineCompleted": "{done}/{total} завершено",
+  "@homeNineCompleted": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLists": "Списки",
+  "homeListsFree": "Сейчас без расписания",
+  "homeListsFreeHint": "Время твоё",
+  "homeListsCreateFirst": "Создать первый список",
+  "homeMatrix": "Матрица",
+  "homeMatrixImportant": "Важно",
+  "homeMatrixUrgent": "Срочно",
+  "homeKanban": "Канбан",
+  "homeKanbanAddFirst": "Добавить первую доску",
+  "homeKanbanNothingDue": "Ближайших дедлайнов нет",
+  "quadrantImportantUrgent": "Важно и срочно",
+  "quadrantImportantNotUrgent": "Важно и несрочно",
+  "quadrantNotImportantUrgent": "Неважно и срочно",
+  "quadrantNotImportantNotUrgent": "Неважно и несрочно",
+  "settingsTitle": "Настройки",
+  "settingsLanguageSoon": "Скоро здесь будет выбор языка",
+  "settingsGallery": "Витрина компонентов (debug)",
+  "dialogNewListTitle": "Новый список",
+  "dialogNewListHint": "Название списка...",
+  "dialogNewBoardTitle": "Новая доска",
+  "dialogNewBoardHint": "Название доски...",
+  "commonComingSoon": "Скоро здесь"
+}
