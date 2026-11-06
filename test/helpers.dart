@@ -38,14 +38,14 @@ Widget testApp(Widget home, {Locale locale = const Locale('ru')}) =>
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      // Same scaling as the app, so viewports are real phone sizes in dp.
-      builder: (context, child) => DesignScale(child: child!),
       home: home,
     );
 
-/// Sets a phone-like viewport of [width] logical pixels.
+/// Emulates a phone [width]×[height] dp wide, scaled like the app does
+/// (MinderBinding): the test view's density is set to the design scale, so
+/// layout happens at 423 logical px and touches convert the same way.
 void setViewport(WidgetTester tester, double width, {double height = 900}) {
-  tester.view.devicePixelRatio = 1;
+  tester.view.devicePixelRatio = DesignScale.scaleFor(width);
   tester.view.physicalSize = Size(width, height);
   addTearDown(tester.view.reset);
 }

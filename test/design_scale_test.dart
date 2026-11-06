@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/shared/widgets/design_scale.dart';
@@ -13,10 +14,25 @@ void main() {
     expect(DesignScale.scaleFor(200), DesignScale.minScale);
   });
 
+  test('touches are converted into scaled units', () {
+    const scale = 360 / 423;
+    final event = scalePointerEvent(
+      const PointerMoveEvent(
+        position: Offset(180, 390),
+        delta: Offset(36, 0),
+      ),
+      scale,
+    );
+    expect(event.position.dx, closeTo(180 / scale, 1e-9));
+    expect(event.position.dy, closeTo(390 / scale, 1e-9));
+    expect(event.delta.dx, closeTo(36 / scale, 1e-9));
+  });
+
   testWidgets('a 360 dp phone lays out at the design width', (tester) async {
     setViewport(tester, 360, height: 780);
     late Size logical;
-    var taps = 0;
+    late Offset boxTopLeft;
+    final key = GlobalKey();
     await tester.pumpWidget(
       testApp(
         Builder(
@@ -24,11 +40,7 @@ void main() {
             logical = MediaQuery.sizeOf(context);
             return Align(
               alignment: Alignment.bottomRight,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () => taps++,
-                child: const SizedBox(width: 100, height: 100),
-              ),
+              child: SizedBox(key: key, width: 100, height: 100),
             );
           },
         ),
@@ -37,10 +49,11 @@ void main() {
     expect(logical.width, closeTo(423, 1e-6));
     expect(logical.height, closeTo(780 * 423 / 360, 1e-6));
 
-    // The 100×100 box at the bottom-right covers 85×85 real pixels there.
-    await tester.tapAt(const Offset(360 - 20, 780 - 20));
-    expect(taps, 1);
-    await tester.tapAt(const Offset(360 - 95, 780 - 20));
-    expect(taps, 1, reason: 'outside the scaled box');
+    // No transform anywhere: global and local coordinates agree, which is
+    // what overlays (drag proxies, menus) rely on.
+    boxTopLeft = tester.getTopLeft(find.byKey(key));
+    expect(boxTopLeft.dx, closeTo(423 - 100, 1e-6));
+    final box = key.currentContext!.findRenderObject()! as RenderBox;
+    expect(box.localToGlobal(Offset.zero), boxTopLeft);
   });
 }

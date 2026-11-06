@@ -15,14 +15,21 @@ import 'package:minder/shared/widgets/design_scale.dart';
 import 'package:minder/shared/widgets/splash_animation.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // Scales the whole UI to the Figma frame width (see DesignScale).
+  MinderBinding.ensureInitialized();
   // Both start while the native launch screen is still shown: the database
   // opens in the background, the splash is parsed before the first frame.
   // A startup error is handled by MinderApp; ignore() only stops it from
   // being reported as uncaught if it fails before the app subscribes.
   final startup = _bootstrap()..ignore();
   final splash = await loadSplashComposition();
-  runApp(ProviderScope(child: MinderApp(startup: startup, splash: splash)));
+  runApp(
+    DesignScaleMediaQuery(
+      child: ProviderScope(
+        child: MinderApp(startup: startup, splash: splash),
+      ),
+    ),
+  );
 }
 
 Future<void> _bootstrap() async {
@@ -173,8 +180,6 @@ class _MinderAppState extends State<MinderApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark(),
           routerConfig: router,
-          // Keeps the Figma proportions on every screen width.
-          builder: (context, child) => DesignScale(child: child!),
           locale: Locale(language),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
