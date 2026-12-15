@@ -172,3 +172,52 @@ class CornerBadge extends StatelessWidget {
     );
   }
 }
+
+/// Section title sitting on a 2 px line across the block: a plate with
+/// rounded top corners («Приоритет» on the card screen, «Одно большое» in
+/// «Девять дел»).
+class LineSectionTab extends StatelessWidget {
+  const LineSectionTab({
+    super.key,
+    required this.title,
+    this.indent = 32,
+    this.textInset = 4,
+  });
+
+  final String title;
+
+  /// Distance from the block's left edge to the plate.
+  final double indent;
+
+  /// Space between the plate's left edge and the title.
+  final double textInset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Container(
+            margin: EdgeInsets.only(left: indent),
+            padding: EdgeInsets.fromLTRB(textInset, 3, 18, 3),
+            decoration: const BoxDecoration(
+              color: AppColors.darkened,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.card),
+              ),
+            ),
+            child: Text(
+              title,
+              style: context.text.titleSection.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
+          ),
+        ),
+        Container(height: 2, color: AppColors.darkened),
+      ],
+    );
+  }
+}

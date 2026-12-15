@@ -53,7 +53,6 @@
   "quadrantNotImportantUrgent": "Неважно и срочно",
   "quadrantNotImportantNotUrgent": "Неважно и несрочно",
   "settingsTitle": "Настройки",
-  "settingsLanguageSoon": "Скоро здесь будет выбор языка",
   "settingsGallery": "Витрина компонентов (debug)",
   "dialogNewListTitle": "Новый список",
   "dialogNewListHint": "Название списка...",
@@ -190,5 +189,26 @@
   "cardNoDeadline": "Без дедлайна",
   "cardClearDeadline": "Убрать дедлайн",
   "cardDelete": "Удалить карточку",
-  "cardUntitled": "Без названия"
+  "cardUntitled": "Без названия",
+  "nineSectionBig": "Одно большое",
+  "nineSectionMedium": "Три средних",
+  "nineSectionSmall": "Пять маленьких",
+  "nineProgress": "{done} из {total} завершено",
+  "@nineProgress": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nineEmptyHint": "Можно добавить до девяти дел",
+  "nineFinishDay": "Завершить день",
+  "nineFinishTitle": "Завершить?",
+  "nineFinishMessage": "Будут удалены все выполненные задачи. Это действие нельзя отменить",
+  "nineFinishConfirm": "Завершить",
+  "nineAdd": "Добавить дело",
+  "settingsLanguage": "Язык"
 }

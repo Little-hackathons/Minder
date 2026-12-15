@@ -21,9 +21,11 @@ class MainShell extends ConsumerWidget {
     final location = GoRouterState.of(context).uri.path;
     final tab = NavTab.fromLocation(location);
     // The bar is shown on the four top-level screens and, as in the design,
-    // on a matrix quadrant.
+    // on a matrix quadrant and on «Девять дел».
     final showNav = tab != null &&
-        (location == tab.path || location.startsWith('/eisenhower/q/'));
+        (location == tab.path ||
+            location.startsWith('/eisenhower/q/') ||
+            location == '/home/nine');
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
     return Stack(

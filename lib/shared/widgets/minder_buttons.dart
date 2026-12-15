@@ -174,3 +174,90 @@ class DialogTextButton extends StatelessWidget {
     );
   }
 }
+
+/// One option of a [MinderSegmented].
+class Segment<T> {
+  const Segment({
+    required this.value,
+    required this.label,
+    this.selectedColor = AppColors.primary,
+    this.flex = 1,
+  });
+
+  final T value;
+  final String label;
+
+  /// Fill of the segment when it is chosen.
+  final Color selectedColor;
+
+  /// Relative width.
+  final int flex;
+}
+
+/// Segmented control from the card screen (Figma 177:389): dark segments
+/// separated by 2 px gaps, the chosen one filled with its colour.
+class MinderSegmented<T> extends StatelessWidget {
+  const MinderSegmented({
+    super.key,
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final List<Segment<T>> segments;
+  final T value;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.card),
+      child: SizedBox(
+        height: 42,
+        child: Row(
+          children: [
+            for (var i = 0; i < segments.length; i++) ...[
+              if (i > 0)
+                const SizedBox(
+                  width: 2,
+                  child: ColoredBox(color: AppColors.block),
+                ),
+              Expanded(
+                flex: segments[i].flex,
+                child: _segment(context, segments[i]),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _segment(BuildContext context, Segment<T> s) {
+    final selected = s.value == value;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        color: selected ? s.selectedColor : AppColors.darkened,
+        child: InkWell(
+          onTap: () => onChanged(s.value),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  s.label,
+                  style: context.text.body.copyWith(
+                    color: selected ? AppColors.block : AppColors.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

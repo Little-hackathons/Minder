@@ -140,9 +140,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsTitle => 'Настройки';
 
   @override
-  String get settingsLanguageSoon => 'Скоро здесь будет выбор языка';
-
-  @override
   String get settingsGallery => 'Витрина компонентов (debug)';
 
   @override
@@ -436,4 +433,40 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get cardUntitled => 'Без названия';
+
+  @override
+  String get nineSectionBig => 'Одно большое';
+
+  @override
+  String get nineSectionMedium => 'Три средних';
+
+  @override
+  String get nineSectionSmall => 'Пять маленьких';
+
+  @override
+  String nineProgress(int done, int total) {
+    return '$done из $total завершено';
+  }
+
+  @override
+  String get nineEmptyHint => 'Можно добавить до девяти дел';
+
+  @override
+  String get nineFinishDay => 'Завершить день';
+
+  @override
+  String get nineFinishTitle => 'Завершить?';
+
+  @override
+  String get nineFinishMessage =>
+      'Будут удалены все выполненные задачи. Это действие нельзя отменить';
+
+  @override
+  String get nineFinishConfirm => 'Завершить';
+
+  @override
+  String get nineAdd => 'Добавить дело';
+
+  @override
+  String get settingsLanguage => 'Язык';
 }

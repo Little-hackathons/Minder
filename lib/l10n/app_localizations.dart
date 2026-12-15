@@ -356,12 +356,6 @@ abstract class AppLocalizations {
   /// **'Настройки'**
   String get settingsTitle;
 
-  /// No description provided for @settingsLanguageSoon.
-  ///
-  /// In ru, this message translates to:
-  /// **'Скоро здесь будет выбор языка'**
-  String get settingsLanguageSoon;
-
   /// No description provided for @settingsGallery.
   ///
   /// In ru, this message translates to:
@@ -919,6 +913,72 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Без названия'**
   String get cardUntitled;
+
+  /// No description provided for @nineSectionBig.
+  ///
+  /// In ru, this message translates to:
+  /// **'Одно большое'**
+  String get nineSectionBig;
+
+  /// No description provided for @nineSectionMedium.
+  ///
+  /// In ru, this message translates to:
+  /// **'Три средних'**
+  String get nineSectionMedium;
+
+  /// No description provided for @nineSectionSmall.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пять маленьких'**
+  String get nineSectionSmall;
+
+  /// No description provided for @nineProgress.
+  ///
+  /// In ru, this message translates to:
+  /// **'{done} из {total} завершено'**
+  String nineProgress(int done, int total);
+
+  /// No description provided for @nineEmptyHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Можно добавить до девяти дел'**
+  String get nineEmptyHint;
+
+  /// No description provided for @nineFinishDay.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить день'**
+  String get nineFinishDay;
+
+  /// No description provided for @nineFinishTitle.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить?'**
+  String get nineFinishTitle;
+
+  /// No description provided for @nineFinishMessage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Будут удалены все выполненные задачи. Это действие нельзя отменить'**
+  String get nineFinishMessage;
+
+  /// No description provided for @nineFinishConfirm.
+  ///
+  /// In ru, this message translates to:
+  /// **'Завершить'**
+  String get nineFinishConfirm;
+
+  /// No description provided for @nineAdd.
+  ///
+  /// In ru, this message translates to:
+  /// **'Добавить дело'**
+  String get nineAdd;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In ru, this message translates to:
+  /// **'Язык'**
+  String get settingsLanguage;
 }
 
 class _AppLocalizationsDelegate

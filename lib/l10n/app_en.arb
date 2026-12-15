@@ -43,7 +43,6 @@
   "quadrantNotImportantUrgent": "Urgent, not important",
   "quadrantNotImportantNotUrgent": "Neither important nor urgent",
   "settingsTitle": "Settings",
-  "settingsLanguageSoon": "Language selection is coming here",
   "settingsGallery": "Component gallery (debug)",
   "dialogNewListTitle": "New list",
   "dialogNewListHint": "List name...",
@@ -136,5 +135,16 @@
   "cardNoDeadline": "No deadline",
   "cardClearDeadline": "Remove deadline",
   "cardDelete": "Delete card",
-  "cardUntitled": "Untitled"
+  "cardUntitled": "Untitled",
+  "nineSectionBig": "One big",
+  "nineSectionMedium": "Three medium",
+  "nineSectionSmall": "Five small",
+  "nineProgress": "{done} of {total} done",
+  "nineEmptyHint": "You can plan up to nine things",
+  "nineFinishDay": "Finish the day",
+  "nineFinishTitle": "Finish?",
+  "nineFinishMessage": "All done items will be deleted. This can't be undone",
+  "nineFinishConfirm": "Finish",
+  "nineAdd": "Add a thing",
+  "settingsLanguage": "Language"
 }

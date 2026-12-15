@@ -12,6 +12,8 @@ import 'package:minder/features/kanban/kanban_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/widgets/minder_buttons.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
 import 'package:minder/shared/widgets/minder_scaffold.dart';
 
@@ -224,18 +226,34 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
           color: AppColors.grey,
         ),
         const SizedBox(height: 26),
-        _SectionTab(title: l10n.cardPriority),
+        LineSectionTab(title: l10n.cardPriority),
         const SizedBox(height: 21),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 17),
-          child: _PrioritySelector(
+          // «Нет / Низкий / Средний / Высокий»; segment widths from the
+          // design: 74 / 100 / 98 / 100.
+          child: MinderSegmented<CardPriority>(
             value: CardPriority.of(card.priority),
             onChanged: (p) =>
                 _repo.updateCard(widget.cardUid, priority: p.value),
+            segments: [
+              for (final (p, flex) in [
+                (CardPriority.none, 74),
+                (CardPriority.low, 100),
+                (CardPriority.medium, 98),
+                (CardPriority.high, 100),
+              ])
+                Segment(
+                  value: p,
+                  label: p.label(l10n),
+                  selectedColor: p.color,
+                  flex: flex,
+                ),
+            ],
           ),
         ),
         const SizedBox(height: 27),
-        _SectionTab(title: l10n.cardDeadline),
+        LineSectionTab(title: l10n.cardDeadline),
         const SizedBox(height: 16),
         Center(
           child: SizedBox(
@@ -289,7 +307,7 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
           ),
         ),
         const SizedBox(height: 27),
-        _SectionTab(title: l10n.cardDescription),
+        LineSectionTab(title: l10n.cardDescription),
         Padding(
           padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
           child: TextField(
@@ -311,109 +329,6 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Section title of the card screen: a plate with rounded top corners on a
-/// 2 px line across the block («Приоритет», «Дедлайн», «Описание»).
-class _SectionTab extends StatelessWidget {
-  const _SectionTab({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: Container(
-            margin: const EdgeInsets.only(left: 32),
-            padding: const EdgeInsets.fromLTRB(4, 3, 18, 3),
-            decoration: const BoxDecoration(
-              color: AppColors.darkened,
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppRadius.card),
-              ),
-            ),
-            child: Text(
-              title,
-              style: context.text.titleSection.copyWith(
-                color: AppColors.primary,
-              ),
-            ),
-          ),
-        ),
-        Container(height: 2, color: AppColors.darkened),
-      ],
-    );
-  }
-}
-
-/// «Нет / Низкий / Средний / Высокий»: the chosen segment is filled with
-/// its urgency colour (Figma 177:389–177:400).
-class _PrioritySelector extends StatelessWidget {
-  const _PrioritySelector({required this.value, required this.onChanged});
-
-  final CardPriority value;
-  final ValueChanged<CardPriority> onChanged;
-
-  // Segment widths in the design: 74 / 100 / 98 / 100.
-  static const _flex = {
-    CardPriority.none: 74,
-    CardPriority.low: 100,
-    CardPriority.medium: 98,
-    CardPriority.high: 100,
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.card),
-      child: SizedBox(
-        height: 42,
-        child: Row(
-          children: [
-            for (final p in CardPriority.values) ...[
-              if (p != CardPriority.values.first)
-                const SizedBox(
-                    width: 2, child: ColoredBox(color: AppColors.block)),
-              Expanded(
-                flex: _flex[p]!,
-                child: Semantics(
-                  selected: p == value,
-                  button: true,
-                  child: Material(
-                    color: p == value ? p.color : AppColors.darkened,
-                    child: InkWell(
-                      onTap: () => onChanged(p),
-                      child: Center(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 4),
-                            child: Text(
-                              p.label(l10n),
-                              style: context.text.body.copyWith(
-                                color: p == value
-                                    ? AppColors.block
-                                    : AppColors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
     );
   }
 }

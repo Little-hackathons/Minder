@@ -152,7 +152,8 @@ class _MinderAppState extends State<MinderApp> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Не удалось запустить приложение',
+                    // Shown before settings load, so in both languages.
+                    'Не удалось запустить приложение\nThe app failed to start',
                     textAlign: TextAlign.center,
                     style: TextStyle(fontWeight: FontWeight.w700),
                   ),

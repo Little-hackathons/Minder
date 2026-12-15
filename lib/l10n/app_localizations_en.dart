@@ -140,9 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsLanguageSoon => 'Language selection is coming here';
-
-  @override
   String get settingsGallery => 'Component gallery (debug)';
 
   @override
@@ -435,4 +432,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cardUntitled => 'Untitled';
+
+  @override
+  String get nineSectionBig => 'One big';
+
+  @override
+  String get nineSectionMedium => 'Three medium';
+
+  @override
+  String get nineSectionSmall => 'Five small';
+
+  @override
+  String nineProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get nineEmptyHint => 'You can plan up to nine things';
+
+  @override
+  String get nineFinishDay => 'Finish the day';
+
+  @override
+  String get nineFinishTitle => 'Finish?';
+
+  @override
+  String get nineFinishMessage =>
+      'All done items will be deleted. This can\'t be undone';
+
+  @override
+  String get nineFinishConfirm => 'Finish';
+
+  @override
+  String get nineAdd => 'Add a thing';
+
+  @override
+  String get settingsLanguage => 'Language';
 }
