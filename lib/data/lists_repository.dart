@@ -101,8 +101,7 @@ class ListsRepository {
           ..position = (last?.position ?? -1) + 1
           ..durationSeconds = durationSeconds
           ..createdAt = now
-          ..updatedAt = now
-          ..syncVersion = 1,
+          ..updatedAt = now,
       );
     });
   }

@@ -2,22 +2,10 @@ import 'package:isar/isar.dart';
 
 part 'app_models.g.dart';
 
-// Fields marked «legacy» are no longer used by the app. They stay in the
-// schema until the migration has been checked on real data; removing them
-// is a separate step.
-
-// ─── ТЕГИ (legacy) ──────────────────────────────────────────────────────────
-
-@collection
-class Tag {
-  Id id = Isar.autoIncrement;
-
-  @Index(unique: true)
-  late String uid;
-  late String name;
-  late int colorValue;
-  late DateTime createdAt;
-}
+// Isar adapts the stored data to this schema when the database opens:
+// added fields read as their defaults, removed fields and collections are
+// dropped. Bump DatabaseService.layout whenever this file changes so the
+// raw database file is backed up before that happens.
 
 // ─── КАНБАН ──────────────────────────────────────────────────────────────────
 
@@ -40,27 +28,9 @@ class KanbanBoard {
   @Index(unique: true)
   late String uid;
   late String title;
-  late int colorValue; // legacy
   late int position;
   late DateTime createdAt;
   late DateTime updatedAt;
-  late int syncVersion; // legacy
-}
-
-/// Legacy: boards now have three fixed statuses instead of columns.
-@collection
-class KanbanColumn {
-  Id id = Isar.autoIncrement;
-
-  @Index(unique: true)
-  late String uid;
-  late String boardUid;
-  late String title;
-  late int position;
-  late int colorValue;
-  late DateTime createdAt;
-  late DateTime updatedAt;
-  late int syncVersion;
 }
 
 @collection
@@ -69,7 +39,6 @@ class KanbanCard {
 
   @Index(unique: true)
   late String uid;
-  late String columnUid; // legacy
   @Index()
   late String boardUid;
   late String title;
@@ -78,22 +47,15 @@ class KanbanCard {
   /// Position inside its status.
   late int position;
   late int priority; // 0=none 1=low 2=medium 3=high
-  late int colorValue; // legacy
   DateTime? dueDate;
-
-  /// Mirrors `status == CardStatus.done`.
-  late bool isCompleted;
   late DateTime createdAt;
   late DateTime updatedAt;
-  late int syncVersion; // legacy
 
   @Enumerated(EnumType.value, 'value')
   CardStatus status = CardStatus.notStarted;
 
-  List<String> tags = []; // legacy
-  List<String> checklistItemUids = []; // legacy
-  List<String> linkedEntityUids = []; // legacy
-  String? notificationId; // legacy
+  @ignore
+  bool get isDone => status == CardStatus.done;
 }
 
 // ─── ЧЕКЛИСТЫ ────────────────────────────────────────────────────────────────
@@ -105,13 +67,8 @@ class Checklist {
   @Index(unique: true)
   late String uid;
   late String title;
-  late int colorValue; // legacy
-  late bool isTemplate; // legacy
-  late bool isPinned; // legacy
-  DateTime? dueDate; // legacy
   late DateTime createdAt;
   late DateTime updatedAt;
-  late int syncVersion; // legacy
 
   /// Daily time window in minutes from midnight; both null for a plain list.
   /// The end may be 1440 (midnight at the end of the day) and may be smaller
@@ -121,9 +78,6 @@ class Checklist {
 
   /// Position on the lists screen.
   int position = 0;
-
-  List<String> tags = []; // legacy
-  String? linkedEntityUid; // legacy
 
   @ignore
   bool get hasWindow => windowStart != null && windowEnd != null;
@@ -137,15 +91,11 @@ class ChecklistItem {
   late String uid;
   @Index()
   late String checklistUid;
-  String? parentItemUid; // legacy: sub-items are flattened by the migration
   late String title;
   late bool isCompleted;
   late int position;
-  DateTime? dueDate; // legacy
-  DateTime? reminderAt; // legacy
   late DateTime createdAt;
   late DateTime updatedAt;
-  late int syncVersion; // legacy
 
   /// Optional duration, used for «Осталось: …».
   int? durationSeconds;
@@ -160,19 +110,12 @@ class EisenhowerTask {
   @Index(unique: true)
   late String uid;
   late String title;
-  late String description; // legacy
   late int quadrant; // 1=важно+срочно 2=важно+несрочно
   // 3=неважно+срочно 4=неважно+несрочно
   late bool isCompleted;
-  DateTime? dueDate; // legacy
-  DateTime? reminderAt; // legacy
   late int position; // position inside the quadrant
   late DateTime createdAt;
   late DateTime updatedAt;
-  late int syncVersion; // legacy
-
-  List<String> tags = []; // legacy
-  String? linkedEntityUid; // legacy
 
   // «В работе» is not stored here: a task is in work while a NineThing
   // points at it (NineThing.eisenhowerTaskUid). One link, no drift.

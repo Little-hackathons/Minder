@@ -1,10 +1,13 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:isar/isar.dart';
 import 'package:minder/core/database/migrations.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:path_provider/path_provider.dart';
 
+/// Opens the app database. Reads and writes go through the providers and
+/// repositories in lib/data.
 class DatabaseService {
   static DatabaseService? _instance;
   static Isar? _isar;
@@ -23,9 +26,7 @@ class DatabaseService {
 
   /// Every collection of the app database.
   static const schemas = [
-    TagSchema,
     KanbanBoardSchema,
-    KanbanColumnSchema,
     KanbanCardSchema,
     ChecklistSchema,
     ChecklistItemSchema,
@@ -37,6 +38,13 @@ class DatabaseService {
   // DO NOT RENAME: the name is the database file on the device.
   // A new name opens an empty database next to the existing data.
   static const name = 'vasion_db';
+
+  /// Tag of the schema in app_models.dart. Change it with every change of
+  /// that file: when it differs from the one stored next to the database,
+  /// the raw file is copied to backups/ before Isar opens (and adapts) it.
+  static const layout = 'v3-no-legacy';
+
+  static const _layoutFile = 'layout.txt';
 
   /// Opens the database in [directory] (also used by tests on a copy).
   static Future<Isar> open(String directory) {
@@ -52,141 +60,49 @@ class DatabaseService {
     );
   }
 
+  /// Backs up the database file, unchanged, when the schema is about to
+  /// change. Returns the backup path, or null when nothing was copied (same
+  /// layout or no database yet).
+  static Future<String?> backupBeforeLayoutChange(
+    String directory, {
+    DateTime? now,
+  }) async {
+    final sep = Platform.pathSeparator;
+    final dbFile = File('$directory$sep$name.isar');
+    final tagFile = File('$directory$sep$_layoutFile');
+    final stored = await tagFile.exists() ? await tagFile.readAsString() : null;
+    if (stored?.trim() == layout || !await dbFile.exists()) return null;
+
+    final backups = Directory('$directory${sep}backups');
+    await backups.create(recursive: true);
+    final stamp = (now ?? DateTime.now())
+        .toIso8601String()
+        .replaceAll(':', '-')
+        .split('.')
+        .first;
+    final path = '${backups.path}$sep${name}_before_${layout}_$stamp.isar';
+    await dbFile.copy(path);
+    debugPrint('Database backed up before layout change: $path');
+    return path;
+  }
+
+  /// Remembers that the database now has [layout].
+  static Future<void> markLayout(String directory) => File(
+        '$directory${Platform.pathSeparator}$_layoutFile',
+      ).writeAsString(layout);
+
   Future<void> init() async {
     if (_isar != null) return;
 
-    final dir = await getApplicationDocumentsDirectory();
-    final isar = await open(dir.path);
-    // Runs once per schema version; backs the database up first.
+    final dir = (await getApplicationDocumentsDirectory()).path;
+    await backupBeforeLayoutChange(dir);
+    final isar = await open(dir);
+    // Data migrations run once per schema version.
     await Migrations.run(
       isar,
-      backupDir: '${dir.path}${Platform.pathSeparator}backups',
+      backupDir: '$dir${Platform.pathSeparator}backups',
     );
+    await markLayout(dir);
     _isar = isar;
-  }
-
-  // ─── КАНБАН ────────────────────────────────────────────────────────────────
-
-  Future<List<KanbanBoard>> getBoards() async {
-    return db.kanbanBoards.where().sortByPosition().findAll();
-  }
-
-  Future<List<KanbanColumn>> getColumns(String boardUid) async {
-    return db.kanbanColumns
-        .filter()
-        .boardUidEqualTo(boardUid)
-        .sortByPosition()
-        .findAll();
-  }
-
-  Future<List<KanbanCard>> getCards(String columnUid) async {
-    return db.kanbanCards
-        .filter()
-        .columnUidEqualTo(columnUid)
-        .sortByPosition()
-        .findAll();
-  }
-
-  Future<KanbanBoard> saveBoard(KanbanBoard board) async {
-    await db.writeTxn(() async {
-      await db.kanbanBoards.put(board);
-    });
-    return board;
-  }
-
-  Future<KanbanColumn> saveColumn(KanbanColumn column) async {
-    await db.writeTxn(() async {
-      await db.kanbanColumns.put(column);
-    });
-    return column;
-  }
-
-  Future<KanbanCard> saveCard(KanbanCard card) async {
-    await db.writeTxn(() async {
-      await db.kanbanCards.put(card);
-    });
-    return card;
-  }
-
-  Future<void> deleteBoard(String uid) async {
-    await db.writeTxn(() async {
-      await db.kanbanCards.filter().boardUidEqualTo(uid).deleteAll();
-      await db.kanbanColumns.filter().boardUidEqualTo(uid).deleteAll();
-      await db.kanbanBoards.filter().uidEqualTo(uid).deleteAll();
-    });
-  }
-
-  Future<void> deleteCard(String uid) async {
-    await db.writeTxn(() async {
-      await db.kanbanCards.filter().uidEqualTo(uid).deleteAll();
-    });
-  }
-
-  // ─── ЧЕКЛИСТЫ ──────────────────────────────────────────────────────────────
-
-  Future<List<Checklist>> getChecklists() async {
-    return db.checklists.where().sortByUpdatedAtDesc().findAll();
-  }
-
-  Future<List<ChecklistItem>> getChecklistItems(String checklistUid) async {
-    return db.checklistItems
-        .filter()
-        .checklistUidEqualTo(checklistUid)
-        .sortByPosition()
-        .findAll();
-  }
-
-  Future<Checklist> saveChecklist(Checklist checklist) async {
-    await db.writeTxn(() async {
-      await db.checklists.put(checklist);
-    });
-    return checklist;
-  }
-
-  Future<ChecklistItem> saveChecklistItem(ChecklistItem item) async {
-    await db.writeTxn(() async {
-      await db.checklistItems.put(item);
-    });
-    return item;
-  }
-
-  Future<void> deleteChecklistItem(String uid) async {
-    await db.writeTxn(() async {
-      await db.checklistItems.filter().uidEqualTo(uid).deleteAll();
-    });
-  }
-
-  Future<void> deleteChecklist(String uid) async {
-    await db.writeTxn(() async {
-      await db.checklists.filter().uidEqualTo(uid).deleteAll();
-      await db.checklistItems.filter().checklistUidEqualTo(uid).deleteAll();
-    });
-  }
-
-  // ─── МАТРИЦА ЭЙЗЕНХАУЭРА ───────────────────────────────────────────────────
-
-  Future<List<EisenhowerTask>> getTasksByQuadrant(int quadrant) async {
-    return db.eisenhowerTasks
-        .filter()
-        .quadrantEqualTo(quadrant)
-        .sortByPosition()
-        .findAll();
-  }
-
-  Future<List<EisenhowerTask>> getAllTasks() async {
-    return db.eisenhowerTasks.where().sortByQuadrant().findAll();
-  }
-
-  Future<EisenhowerTask> saveTask(EisenhowerTask task) async {
-    await db.writeTxn(() async {
-      await db.eisenhowerTasks.put(task);
-    });
-    return task;
-  }
-
-  Future<void> deleteTask(String uid) async {
-    await db.writeTxn(() async {
-      await db.eisenhowerTasks.filter().uidEqualTo(uid).deleteAll();
-    });
   }
 }

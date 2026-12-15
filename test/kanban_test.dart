@@ -17,18 +17,14 @@ KanbanCard _card({
     KanbanCard()
       ..uid = 'c${DateTime.now().microsecondsSinceEpoch}'
       ..boardUid = 'b'
-      ..columnUid = ''
       ..title = 't'
       ..description = ''
       ..position = 0
       ..priority = priority
-      ..colorValue = 0
       ..dueDate = due
       ..status = status
-      ..isCompleted = status == CardStatus.done
       ..createdAt = _now
-      ..updatedAt = _now
-      ..syncVersion = 1;
+      ..updatedAt = _now;
 
 void main() {
   group('boardLabel', () {
@@ -134,11 +130,11 @@ void main() {
       expect(await titles(CardStatus.done), ['b']);
       var card =
           await isar.kanbanCards.filter().uidEqualTo(uids[1]).findFirst();
-      expect(card!.isCompleted, isTrue);
+      expect(card!.isDone, isTrue);
 
       await repo.moveCard(uids[1], CardStatus.inProgress, 0);
       card = await isar.kanbanCards.filter().uidEqualTo(uids[1]).findFirst();
-      expect(card!.isCompleted, isFalse);
+      expect(card!.isDone, isFalse);
       expect(await titles(CardStatus.inProgress), ['b']);
     });
   });

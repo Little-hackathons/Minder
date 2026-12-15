@@ -27,12 +27,8 @@ abstract final class CreateFlows {
     final list = Checklist()
       ..uid = _uuid.v4()
       ..title = title
-      ..colorValue = 0
-      ..isTemplate = false
-      ..isPinned = false
       ..createdAt = now
-      ..updatedAt = now
-      ..syncVersion = 1;
+      ..updatedAt = now;
     await isar.writeTxn(() async {
       list.position = await isar.checklists.count();
       await isar.checklists.put(list);
@@ -55,10 +51,8 @@ abstract final class CreateFlows {
     final board = KanbanBoard()
       ..uid = _uuid.v4()
       ..title = title
-      ..colorValue = 0
       ..createdAt = now
-      ..updatedAt = now
-      ..syncVersion = 1;
+      ..updatedAt = now;
     await isar.writeTxn(() async {
       board.position = await isar.kanbanBoards.count();
       await isar.kanbanBoards.put(board);

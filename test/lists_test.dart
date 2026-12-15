@@ -24,15 +24,11 @@ Future<void> _addList(
       Checklist()
         ..uid = uid
         ..title = title
-        ..colorValue = 0
-        ..isTemplate = false
-        ..isPinned = false
         ..windowStart = window?.start
         ..windowEnd = window?.end
         ..position = position
         ..createdAt = t
-        ..updatedAt = t
-        ..syncVersion = 1,
+        ..updatedAt = t,
     ),
   );
 }

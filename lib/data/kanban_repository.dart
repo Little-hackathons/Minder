@@ -28,7 +28,6 @@ class KanbanRepository {
   Future<void> deleteBoard(String uid) async {
     await _isar.writeTxn(() async {
       await _isar.kanbanCards.filter().boardUidEqualTo(uid).deleteAll();
-      await _isar.kanbanColumns.filter().boardUidEqualTo(uid).deleteAll();
       await _isar.kanbanBoards.filter().uidEqualTo(uid).deleteAll();
     });
   }
@@ -43,17 +42,13 @@ class KanbanRepository {
         KanbanCard()
           ..uid = uid
           ..boardUid = boardUid
-          ..columnUid = ''
           ..title = ''
           ..description = ''
           ..position = column.isEmpty ? 0 : column.last.position + 1
           ..priority = 0
-          ..colorValue = 0
           ..status = CardStatus.notStarted
-          ..isCompleted = false
           ..createdAt = now
-          ..updatedAt = now
-          ..syncVersion = 1,
+          ..updatedAt = now,
       );
     });
     return uid;
@@ -87,7 +82,7 @@ class KanbanRepository {
   }
 
   /// Moves a card to [status] at [index] (0 = top), renumbering both
-  /// columns. Moving into «Выполнено» marks it completed, out of it not.
+  /// columns. «Выполнено» is the done state.
   Future<void> moveCard(String uid, CardStatus status, int index) async {
     await _isar.writeTxn(() async {
       final card = await _card(uid);
@@ -100,7 +95,6 @@ class KanbanRepository {
       target.insert(at, card);
       card
         ..status = status
-        ..isCompleted = status == CardStatus.done
         ..updatedAt = DateTime.now();
       for (var i = 0; i < target.length; i++) {
         target[i].position = i;

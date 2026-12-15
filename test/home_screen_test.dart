@@ -33,24 +33,16 @@ Future<void> _seed(Isar isar) async {
       Checklist()
         ..uid = 'morning'
         ..title = 'Утренний'
-        ..colorValue = 0
-        ..isTemplate = false
-        ..isPinned = false
         ..windowStart = 7 * 60
         ..windowEnd = 11 * 60
         ..createdAt = t
-        ..updatedAt = t
-        ..syncVersion = 1,
+        ..updatedAt = t,
       Checklist()
         ..uid = 'shopping'
         ..title = 'Список покупок'
-        ..colorValue = 0
-        ..isTemplate = false
-        ..isPinned = false
         ..position = 1
         ..createdAt = t
-        ..updatedAt = t
-        ..syncVersion = 1,
+        ..updatedAt = t,
     ]);
     await isar.nineThings.putAll([
       NineThing()
@@ -73,13 +65,11 @@ Future<void> _seed(Isar isar) async {
     EisenhowerTask task(int q, {bool done = false}) => EisenhowerTask()
       ..uid = 'task-${n++}'
       ..title = 'task'
-      ..description = ''
       ..quadrant = q
       ..isCompleted = done
       ..position = 0
       ..createdAt = t
-      ..updatedAt = t
-      ..syncVersion = 1;
+      ..updatedAt = t;
     await isar.eisenhowerTasks.putAll([
       for (var i = 0; i < 7; i++) task(1),
       task(1, done: true),
@@ -89,26 +79,20 @@ Future<void> _seed(Isar isar) async {
       KanbanBoard()
         ..uid = 'b'
         ..title = 'Книги'
-        ..colorValue = 0
         ..position = 0
         ..createdAt = t
-        ..updatedAt = t
-        ..syncVersion = 1,
+        ..updatedAt = t,
     );
     KanbanCard card(String title, DateTime due, int priority) => KanbanCard()
       ..uid = title
       ..title = title
       ..boardUid = 'b'
-      ..columnUid = ''
       ..description = ''
       ..position = 0
       ..priority = priority
-      ..colorValue = 0
       ..dueDate = due
-      ..isCompleted = false
       ..createdAt = t
-      ..updatedAt = t
-      ..syncVersion = 1;
+      ..updatedAt = t;
     await isar.kanbanCards.putAll([
       card('Прочитать «Что делать?»', DateTime(2026, 11, 6), 3),
       card('Посмотреть видео с актёрскими упражнениями', DateTime(2026, 11, 7),

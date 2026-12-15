@@ -19,11 +19,9 @@ Future<void> _board(Isar isar, String uid, String title, int position) =>
         KanbanBoard()
           ..uid = uid
           ..title = title
-          ..colorValue = 0
           ..position = position
           ..createdAt = _now
-          ..updatedAt = _now
-          ..syncVersion = 1,
+          ..updatedAt = _now,
       ),
     );
 

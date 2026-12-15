@@ -60,13 +60,11 @@ class MatrixRepository {
         EisenhowerTask()
           ..uid = _uuid.v4()
           ..title = title
-          ..description = ''
           ..quadrant = quadrant.id
           ..isCompleted = false
           ..position = (last?.position ?? -1) + 1
           ..createdAt = now
-          ..updatedAt = now
-          ..syncVersion = 1,
+          ..updatedAt = now,
       );
     });
   }

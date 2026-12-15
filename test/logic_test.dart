@@ -16,17 +16,13 @@ KanbanCard _card(
       ..uid = title
       ..title = title
       ..boardUid = 'b'
-      ..columnUid = ''
       ..description = ''
       ..position = 0
       ..priority = priority
-      ..colorValue = 0
       ..dueDate = due
-      ..isCompleted = status == CardStatus.done
       ..status = status
       ..createdAt = DateTime(2026)
-      ..updatedAt = DateTime(2026)
-      ..syncVersion = 1;
+      ..updatedAt = DateTime(2026);
 
 void main() {
   group('formatDuration', () {
