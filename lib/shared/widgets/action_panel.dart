@@ -96,19 +96,21 @@ class KebabButton extends StatelessWidget {
     this.color = AppColors.white,
     this.tooltip,
     this.minHeight = 48,
+    this.minWidth = 40,
   });
 
   final VoidCallback onPressed;
   final Color color;
   final String? tooltip;
   final double minHeight;
+  final double minWidth;
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
-      constraints: BoxConstraints(minWidth: 40, minHeight: minHeight),
+      constraints: BoxConstraints(minWidth: minWidth, minHeight: minHeight),
       padding: EdgeInsets.zero,
       icon: AppIcon(AppIcons.kebab, height: 26, color: color),
     );

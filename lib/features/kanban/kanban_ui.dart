@@ -59,15 +59,17 @@ class KanbanCardTile extends StatelessWidget {
     final accent = done ? AppColors.grey : priority.color;
     final due = card.dueDate;
 
-    final tags = <({String text, Color color})>[
+    // Widths from Figma 177:265: priority 92 px, date 77 px (minimums).
+    final tags = <({String text, Color color, double width})>[
       if (priority != CardPriority.none)
-        (text: priority.label(l10n), color: accent),
+        (text: priority.label(l10n), color: accent, width: 92),
       if (due != null)
         (
           text: DateFormat('d MMM', context.localeName).format(due),
           color: done
               ? AppColors.grey
               : deadlineUrgency(due, now)?.color ?? AppColors.white,
+          width: 77,
         ),
     ];
 
@@ -124,7 +126,7 @@ class KanbanCardTile extends StatelessWidget {
 class _TagStrip extends StatelessWidget {
   const _TagStrip({required this.tags});
 
-  final List<({String text, Color color})> tags;
+  final List<({String text, Color color, double width})> tags;
 
   @override
   Widget build(BuildContext context) {
@@ -137,7 +139,8 @@ class _TagStrip extends StatelessWidget {
             if (i > 0) const SizedBox(width: 2),
             Container(
               height: 22,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              constraints: BoxConstraints(minWidth: tags[i].width),
+              padding: const EdgeInsets.symmetric(horizontal: 8),
               decoration: BoxDecoration(
                 color: tags[i].color,
                 borderRadius: BorderRadius.only(

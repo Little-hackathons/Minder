@@ -160,13 +160,14 @@ class TaskRow extends StatelessWidget {
                     TextSpan(
                       children: [
                         TextSpan(text: title, style: titleStyle),
-                        if (duration != null) ...[
-                          const TextSpan(text: '  '),
+                        if (duration != null)
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: TimeLabel(duration!, done: done),
+                            child: Padding(
+                              padding: const EdgeInsets.only(left: 24),
+                              child: TimeLabel(duration!, done: done),
+                            ),
                           ),
-                        ],
                       ],
                     ),
                   ),

@@ -12,6 +12,7 @@ import 'package:minder/features/kanban/kanban_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/widgets/linked_text.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
@@ -31,6 +32,25 @@ class KanbanCardScreen extends ConsumerStatefulWidget {
 class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
   final _title = TextEditingController();
   final _description = TextEditingController();
+  final _descriptionFocus = FocusNode();
+  bool _editingDescription = false;
+
+  void _startEditingDescription() {
+    setState(() => _editingDescription = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _descriptionFocus.requestFocus();
+      _description.selection =
+          TextSelection.collapsed(offset: _description.text.length);
+    });
+  }
+
+  void _onDescriptionFocus() {
+    if (!_descriptionFocus.hasFocus && _editingDescription && mounted) {
+      setState(() => _editingDescription = false);
+    }
+  }
+
   bool _loaded = false;
   bool _deleted = false;
   Timer? _debounce;
@@ -43,6 +63,7 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
   void initState() {
     super.initState();
     _repo = ref.read(kanbanRepositoryProvider);
+    _descriptionFocus.addListener(_onDescriptionFocus);
   }
 
   @override
@@ -51,6 +72,7 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
     if (!_deleted) _flushOnLeave();
     _title.dispose();
     _description.dispose();
+    _descriptionFocus.dispose();
     super.dispose();
   }
 
@@ -310,23 +332,41 @@ class _KanbanCardScreenState extends ConsumerState<KanbanCardScreen> {
         LineSectionTab(title: l10n.cardDescription),
         Padding(
           padding: const EdgeInsets.fromLTRB(32, 8, 32, 24),
-          child: TextField(
-            controller: _description,
-            onChanged: (_) => _scheduleSave(),
-            minLines: 3,
-            maxLines: null,
-            textCapitalization: TextCapitalization.sentences,
-            keyboardType: TextInputType.multiline,
-            style: context.text.body,
-            decoration: InputDecoration(
-              hintText: l10n.cardDescriptionHint,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: EdgeInsets.zero,
-              isDense: true,
-            ),
-          ),
+          // Reading: links are underlined and open on tap; a tap anywhere
+          // else turns the description into a text field.
+          child: !_editingDescription && _description.text.trim().isNotEmpty
+              ? GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _startEditingDescription,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 78),
+                    child: Align(
+                      alignment: Alignment.topLeft,
+                      child: LinkedText(
+                        _description.text,
+                        style: context.text.body,
+                      ),
+                    ),
+                  ),
+                )
+              : TextField(
+                  controller: _description,
+                  focusNode: _descriptionFocus,
+                  onChanged: (_) => _scheduleSave(),
+                  minLines: 3,
+                  maxLines: null,
+                  textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.multiline,
+                  style: context.text.body,
+                  decoration: InputDecoration(
+                    hintText: l10n.cardDescriptionHint,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                    isDense: true,
+                  ),
+                ),
         ),
       ],
     );

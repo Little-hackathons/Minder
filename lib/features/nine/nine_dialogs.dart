@@ -238,6 +238,7 @@ Future<void> showSlotsFullDialog(BuildContext context) {
     context: context,
     builder: (context) => MinderDialog(
       title: l10n.nineSlotsFullTitle,
+      layout: DialogLayout.confirm,
       content: Text(l10n.nineSlotsFullMessage, style: context.text.body),
       actions: [
         DialogTextButton(

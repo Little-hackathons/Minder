@@ -38,6 +38,7 @@ class _ItemTimeDialogState extends State<_ItemTimeDialog> {
     final l10n = context.l10n;
     return MinderDialog(
       title: l10n.listItemTimeTitle,
+      layout: DialogLayout.itemTime,
       content: Center(
         child: SizedBox(
           width: 237,

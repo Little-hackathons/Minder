@@ -8,6 +8,7 @@ import 'package:minder/features/kanban/presentation/screens/kanban_board_screen.
 import 'package:minder/features/kanban/presentation/screens/kanban_card_screen.dart';
 import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
+import 'package:minder/shared/widgets/linked_text.dart';
 
 import 'helpers.dart';
 
@@ -168,6 +169,32 @@ void main() {
     expect(card.title, 'Новое название');
 
     // Leave the screen and let its save-on-leave finish before tear-down.
+    await tester.pumpWidget(const SizedBox());
+    await settleIsar(tester);
+  });
+
+  testWidgets('description: links underlined, a tap elsewhere edits',
+      (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    late String uid;
+    await tester.runAsync(() async {
+      await _board(isar, 'b', 'Доска', 0);
+      uid = await _card(isar, 'b', 'Книга');
+    });
+    setViewport(tester, 360, height: 780);
+    await tester.pumpWidget(_app(isar, KanbanCardScreen(cardUid: uid)));
+    await settleIsar(tester);
+
+    // Read mode: one text field (the title), the description is text.
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byType(LinkedText), findsOneWidget);
+
+    await tester.tapAt(
+      tester.getBottomRight(find.byType(LinkedText)) - const Offset(4, 4),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNWidgets(2));
+
     await tester.pumpWidget(const SizedBox());
     await settleIsar(tester);
   });

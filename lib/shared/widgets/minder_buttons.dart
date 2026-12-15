@@ -165,6 +165,8 @@ class DialogTextButton extends StatelessWidget {
         foregroundColor: color,
         disabledForegroundColor: AppColors.grey.withValues(alpha: 0.5),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        // The design's label boxes are 81 px wide, centred text.
+        minimumSize: const Size(81 + 32, 46),
         textStyle: context.text.body,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),

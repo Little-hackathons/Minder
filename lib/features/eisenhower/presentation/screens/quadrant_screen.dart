@@ -136,7 +136,7 @@ class _QuadrantScreenState extends ConsumerState<QuadrantScreen> {
                         ),
                       )
                     : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(9, 4, 6, 16),
+                        padding: const EdgeInsets.fromLTRB(0, 4, 0, 16),
                         itemCount: tasks.length,
                         separatorBuilder: (_, __) => const SizedBox.shrink(),
                         itemBuilder: (context, i) {
@@ -226,7 +226,7 @@ class _TaskLine extends StatelessWidget {
               hitSize: 36,
               onChanged: onToggle,
             ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 16),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -245,6 +245,7 @@ class _TaskLine extends StatelessWidget {
             tooltip: context.l10n.commonMore,
             color: AppColors.white,
             minHeight: 36,
+            minWidth: 24,
           ),
         ],
       ),

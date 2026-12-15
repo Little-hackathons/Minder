@@ -3,6 +3,52 @@ import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
 
+/// Spacing of a [MinderDialog], measured on its Figma frame. Action buttons
+/// carry 16 px of side padding, so the gaps here are the design's gaps
+/// between the labels minus 32, and the right padding minus 16.
+class DialogLayout {
+  const DialogLayout({
+    required this.contentPadding,
+    required this.actionsPadding,
+    required this.actionsSpacing,
+  });
+
+  /// From the dialog's edges and the title tab.
+  final EdgeInsets contentPadding;
+  final EdgeInsets actionsPadding;
+  final double actionsSpacing;
+
+  /// «Новый список» / «Новая доска» (118:200, 122:384): a narrow field and
+  /// more air.
+  static const textInput = DialogLayout(
+    contentPadding: EdgeInsets.fromLTRB(67, 45, 66, 0),
+    actionsPadding: EdgeInsets.fromLTRB(30, 27, 55, 25),
+    actionsSpacing: 17,
+  );
+
+  /// «Удалить?» / «Завершить?» (234:242, 234:252).
+  static const confirm = DialogLayout(
+    contentPadding: EdgeInsets.fromLTRB(30, 14, 30, 0),
+    actionsPadding: EdgeInsets.fromLTRB(30, 26, 84, 13),
+    actionsSpacing: 28,
+  );
+
+  /// «Девять дел» add / edit (239:509, 239:528), and the dialogs built on
+  /// the same pattern.
+  static const form = DialogLayout(
+    contentPadding: EdgeInsets.fromLTRB(42, 17, 42, 0),
+    actionsPadding: EdgeInsets.fromLTRB(30, 28, 52, 12),
+    actionsSpacing: 21,
+  );
+
+  /// «Время пункта» (248:2372): the 237 px field sits right of centre.
+  static const itemTime = DialogLayout(
+    contentPadding: EdgeInsets.fromLTRB(108, 17, 78, 0),
+    actionsPadding: EdgeInsets.fromLTRB(30, 20, 52, 21),
+    actionsSpacing: 21,
+  );
+}
+
 /// Dialog shell from the design: dark card with radius 30 spanning the
 /// screen width, a tab-like title in the top-left corner, content and a row
 /// of text actions at the bottom right.
@@ -13,11 +59,13 @@ class MinderDialog extends StatelessWidget {
     required this.content,
     required this.actions,
     this.titleTrailing,
+    this.layout = DialogLayout.form,
   });
 
   final String title;
   final Widget content;
   final List<Widget> actions;
+  final DialogLayout layout;
 
   /// Shown in the top-right corner (the trash icon of edit dialogs).
   final Widget? titleTrailing;
@@ -63,15 +111,15 @@ class MinderDialog extends StatelessWidget {
           ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(30, 24, 30, 0),
+              padding: layout.contentPadding,
               child: content,
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(30, 16, 40, 18),
+            padding: layout.actionsPadding,
             child: Wrap(
               alignment: WrapAlignment.end,
-              spacing: 24,
+              spacing: layout.actionsSpacing,
               children: actions,
             ),
           ),
@@ -160,6 +208,7 @@ Future<bool> showConfirmDialog(
     context: context,
     builder: (context) => MinderDialog(
       title: title,
+      layout: DialogLayout.confirm,
       content: Text(message, style: context.text.body),
       actions: [
         DialogTextButton(
@@ -238,17 +287,15 @@ class _TextInputDialogState extends State<_TextInputDialog> {
   Widget build(BuildContext context) {
     return MinderDialog(
       title: widget.title,
-      content: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 7),
-        child: MinderTextField(
-          controller: _controller,
-          hint: widget.hint,
-          autofocus: true,
-          maxLines: null,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _submit(),
-          onChanged: (_) => setState(() {}),
-        ),
+      layout: DialogLayout.textInput,
+      content: MinderTextField(
+        controller: _controller,
+        hint: widget.hint,
+        autofocus: true,
+        maxLines: null,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _submit(),
+        onChanged: (_) => setState(() {}),
       ),
       actions: [
         DialogTextButton(

@@ -57,7 +57,7 @@ class NineScreen extends ConsumerWidget {
           const SizedBox(height: AppSpacing.blockGap),
           MinderBlock(
             child: Padding(
-              padding: const EdgeInsets.only(top: 11, bottom: 6),
+              padding: const EdgeInsets.only(top: 11, bottom: 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -167,12 +167,14 @@ class _Section extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final free = size.slots - things.length;
+    final last = size == NineSize.values.last;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      // 6 px to the next section, as in Figma 248:2394.
+      padding: EdgeInsets.only(bottom: last ? 0 : 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          LineSectionTab(title: _title(l10n), indent: 18, textInset: 9),
+          LineSectionTab(title: _title(l10n), indent: 18, textInset: 8),
           const SizedBox(height: 4),
           for (final t in things)
             _NineRow(
@@ -185,7 +187,7 @@ class _Section extends ConsumerWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Padding(
-                padding: const EdgeInsets.only(left: 11),
+                padding: const EdgeInsets.only(left: 14),
                 child: _SlotAddButton(
                   tooltip: l10n.nineAdd,
                   onPressed: () => _add(context, ref),
@@ -216,13 +218,13 @@ class _NineRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 33),
+        constraints: const BoxConstraints(minHeight: 34),
         child: Row(
           children: [
             const SizedBox(width: 11),
             MinderCheckbox(
               value: done,
-              hitSize: 33,
+              hitSize: 34,
               semanticLabel: thing.title,
               onChanged: onToggle,
             ),
@@ -275,12 +277,13 @@ class _SlotAddButton extends StatelessWidget {
       child: InkResponse(
         onTap: onPressed,
         radius: 20,
+        // 30 px square with a 22 px «+», one per 34 px row.
         child: SizedBox.square(
-          dimension: 33,
+          dimension: 34,
           child: Center(
             child: Container(
-              width: 24,
-              height: 24,
+              width: 30,
+              height: 30,
               decoration: BoxDecoration(
                 color: AppColors.primary,
                 borderRadius: BorderRadius.circular(6),
@@ -288,7 +291,7 @@ class _SlotAddButton extends StatelessWidget {
               alignment: Alignment.center,
               child: const AppIcon(
                 AppIcons.plus,
-                size: 15,
+                size: 22,
                 color: AppColors.darkened,
               ),
             ),
