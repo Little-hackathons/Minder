@@ -47,7 +47,18 @@ app.*.map.json
 # Secrets: keys come from environment variables, never from tracked files
 .env
 *.env
-.claude/settings.local.json
+
+# AI assistant and editor-agent configs: personal, never committed
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json
+.github/agents/
+
+# Release signing: the keystore and its passwords stay on this machine
+android/key.properties
+*.jks
+*.keystore
 
 # Isar core downloaded by test/tool/inspect_backup_test.dart on desktop
 isar.dll
