@@ -17,14 +17,6 @@ abstract final class AppRadius {
 
   /// Top corners of bottom sheets.
   static const double sheet = 46;
-
-  // Legacy names used by the pre-redesign screens (removed in phase 4).
-  static const double xs = 8;
-  static const double sm = card;
-  static const double md = card;
-  static const double lg = block;
-  static const double xl = dialog;
-  static const double full = 100;
 }
 
 /// Shadows from the Figma effects.

@@ -43,7 +43,6 @@
   "quadrantNotImportantUrgent": "Urgent, not important",
   "quadrantNotImportantNotUrgent": "Neither important nor urgent",
   "settingsTitle": "Settings",
-  "settingsGallery": "Component gallery (debug)",
   "dialogNewListTitle": "New list",
   "dialogNewListHint": "List name...",
   "dialogNewBoardTitle": "New board",

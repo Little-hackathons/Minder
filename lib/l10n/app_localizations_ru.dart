@@ -140,9 +140,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get settingsTitle => 'Настройки';
 
   @override
-  String get settingsGallery => 'Витрина компонентов (debug)';
-
-  @override
   String get dialogNewListTitle => 'Новый список';
 
   @override

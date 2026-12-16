@@ -356,12 +356,6 @@ abstract class AppLocalizations {
   /// **'Настройки'**
   String get settingsTitle;
 
-  /// No description provided for @settingsGallery.
-  ///
-  /// In ru, this message translates to:
-  /// **'Витрина компонентов (debug)'**
-  String get settingsGallery;
-
   /// No description provided for @dialogNewListTitle.
   ///
   /// In ru, this message translates to:

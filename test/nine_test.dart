@@ -28,7 +28,7 @@ Future<void> _seed(Isar isar) async {
     durationSeconds: 30 * 60,
   );
   await nine.add(
-    title: 'Сказать Claude спасибо',
+    title: 'Сказать спасибо',
     size: NineSize.small,
     durationSeconds: 2,
   );

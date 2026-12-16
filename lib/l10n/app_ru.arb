@@ -53,7 +53,6 @@
   "quadrantNotImportantUrgent": "Неважно и срочно",
   "quadrantNotImportantNotUrgent": "Неважно и несрочно",
   "settingsTitle": "Настройки",
-  "settingsGallery": "Витрина компонентов (debug)",
   "dialogNewListTitle": "Новый список",
   "dialogNewListHint": "Название списка...",
   "dialogNewBoardTitle": "Новая доска",

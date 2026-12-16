@@ -140,9 +140,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Settings';
 
   @override
-  String get settingsGallery => 'Component gallery (debug)';
-
-  @override
   String get dialogNewListTitle => 'New list';
 
   @override

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/features/settings/design_gallery_screen.dart';
 import 'package:minder/shared/widgets/bottom_nav.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_dialog.dart';
@@ -29,22 +28,6 @@ void main() {
   });
 
   for (final width in [360.0, 412.0]) {
-    testWidgets('gallery lays out without overflow at $width dp',
-        (tester) async {
-      await _setWidth(tester, width);
-      await tester.pumpWidget(_app(const DesignGalleryScreen()));
-      await tester.pumpAndSettle();
-
-      // Scroll through the whole page so every section gets laid out.
-      final list = find.byType(Scrollable).first;
-      for (var i = 0; i < 30; i++) {
-        await tester.drag(list, const Offset(0, -400));
-        await tester.pump();
-      }
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('bottom nav fits at $width dp', (tester) async {
       await _setWidth(tester, width);
       NavTab? selected;

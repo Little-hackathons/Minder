@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/data/settings_repository.dart';
@@ -64,20 +62,6 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ),
-          // Developer-only page with every base widget, to compare them
-          // with Figma on the phone. Not shown in release builds.
-          if (kDebugMode) ...[
-            const SizedBox(height: AppSpacing.blockGap),
-            MinderBlock(
-              radius: AppRadius.card,
-              onTap: () => context.push('/settings/gallery'),
-              padding: const EdgeInsets.all(18),
-              child: Text(
-                l10n.settingsGallery,
-                style: context.text.body.copyWith(color: AppColors.primary),
-              ),
-            ),
-          ],
         ],
       ),
     );

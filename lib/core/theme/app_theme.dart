@@ -17,8 +17,7 @@ abstract final class AppTheme {
       useMaterial3: true,
       brightness: Brightness.dark,
       fontFamily: 'NexaText',
-      // New screens paint the gradient themselves (MinderScaffold); this
-      // flat colour is what the old screens show until phase 4.
+      // Behind MinderScaffold's gradient (route transitions, dialogs).
       scaffoldBackgroundColor: AppColors.backgroundBottom,
       canvasColor: AppColors.block,
       colorScheme: const ColorScheme.dark(
