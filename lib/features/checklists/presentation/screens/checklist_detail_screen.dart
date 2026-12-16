@@ -143,6 +143,7 @@ class _ChecklistDetailScreenState extends ConsumerState<ChecklistDetailScreen> {
     );
 
     return MinderScaffold(
+      resizeForKeyboard: true,
       header: DetailHeader(
         title: list?.title ?? '',
         trailing: done.isEmpty

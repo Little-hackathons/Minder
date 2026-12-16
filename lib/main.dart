@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:lottie/lottie.dart';
@@ -12,11 +14,17 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/app_localizations.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/design_scale.dart';
+import 'package:minder/shared/widgets/scroll_behavior.dart';
 import 'package:minder/shared/widgets/splash_animation.dart';
 
 Future<void> main() async {
   // Scales the whole UI to the Figma frame width (see DesignScale).
   MinderBinding.ensureInitialized();
+  // Onest is under the SIL OFL, which must travel with the font.
+  LicenseRegistry.addLicense(() async* {
+    final text = await rootBundle.loadString('assets/fonts/OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Onest'], text);
+  });
   // Both start while the native launch screen is still shown: the database
   // opens in the background, the splash is parsed before the first frame.
   // A startup error is handled by MinderApp; ignore() only stops it from
@@ -50,7 +58,7 @@ class MinderApp extends StatefulWidget {
 }
 
 class _MinderAppState extends State<MinderApp> {
-  static const _splashFadeDuration = Duration(milliseconds: 450);
+  static const _splashFadeDuration = Duration(milliseconds: 300);
 
   bool _ready = false;
   String? _startupError;
@@ -181,6 +189,7 @@ class _MinderAppState extends State<MinderApp> {
           debugShowCheckedModeBanner: false,
           theme: AppTheme.dark(),
           routerConfig: router,
+          scrollBehavior: const MinderScrollBehavior(),
           locale: Locale(language),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,

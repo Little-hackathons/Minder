@@ -64,6 +64,8 @@ class KanbanScreen extends ConsumerWidget {
     }
 
     return MinderScaffold(
+      // A tab screen: the shell paints the background.
+      background: false,
       header: TopLevelHeader(title: l10n.kanbanTitle),
       body: body,
     );

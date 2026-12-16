@@ -18,10 +18,10 @@ void main() {
   test('theme carries the design typography', () {
     final theme = AppTheme.dark();
     final typography = theme.extension<AppTypography>()!;
-    expect(typography.body.fontFamily, 'NexaText');
+    expect(typography.body.fontFamily, 'Onest');
     expect(typography.body.fontSize, 20);
     expect(typography.body.height, 26 / 20);
-    expect(typography.labelAccent.fontFamily, 'Nexa');
+    expect(typography.labelAccent.fontFamily, 'Onest');
     expect(typography.labelAccent.fontWeight, FontWeight.w900);
     expect(typography.display.fontWeight, FontWeight.w800);
     expect(theme.brightness, Brightness.dark);

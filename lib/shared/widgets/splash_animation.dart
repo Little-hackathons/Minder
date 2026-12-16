@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:lottie/lottie.dart';
@@ -24,8 +26,13 @@ Future<LottieComposition?> loadSplashComposition() async {
   }
 }
 
-/// Plays the startup Lottie once and holds its last frame.
-/// [onFinished] fires when the last frame is reached.
+/// Plays the startup Lottie once, [speed] times faster than authored, and
+/// holds its last frame. [onFinished] fires when the last frame is reached.
+///
+/// The held frame is swapped for a snapshot image before [onFinished], so
+/// the fade-out that follows fades one image: the opacity goes straight
+/// onto the image draw. Fading the live Lottie needed an offscreen layer
+/// over its own layers and dropped the fade to ~40 fps on the S22.
 ///
 /// Playback is frame-driven: a stalled frame (cold start, shader setup)
 /// advances the animation by at most [maxFrameStep] instead of skipping
@@ -38,6 +45,9 @@ class SplashAnimation extends StatefulWidget {
   });
 
   static const Duration maxFrameStep = Duration(microseconds: 1000000 ~/ 30);
+
+  /// Playback speed: the 2 s animation runs in ~1.33 s.
+  static const double speed = 1.5;
 
   final LottieComposition composition;
   final VoidCallback onFinished;
@@ -54,6 +64,11 @@ class _SplashAnimationState extends State<SplashAnimation>
   Duration _lastTick = Duration.zero;
   Duration _played = Duration.zero;
 
+  final _boundary = GlobalKey();
+
+  /// Snapshot of the last frame, shown instead of the Lottie once played.
+  ui.Image? _snapshot;
+
   @override
   void initState() {
     super.initState();
@@ -66,7 +81,7 @@ class _SplashAnimationState extends State<SplashAnimation>
     if (step > SplashAnimation.maxFrameStep) {
       step = SplashAnimation.maxFrameStep;
     }
-    _played += step;
+    _played += step * SplashAnimation.speed;
 
     final total = widget.composition.duration.inMicroseconds;
     final t = total == 0 ? 1.0 : _played.inMicroseconds / total;
@@ -74,6 +89,28 @@ class _SplashAnimationState extends State<SplashAnimation>
 
     if (t >= 1) {
       _ticker.stop();
+      // The last frame was just laid out but not painted yet: snapshot it
+      // after this frame.
+      SchedulerBinding.instance.addPostFrameCallback((_) => _finish());
+    }
+  }
+
+  void _finish() {
+    if (!mounted) return;
+    // Post-frame: the last frame has been painted into the boundary.
+    final boundary =
+        _boundary.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+    try {
+      if (boundary != null) {
+        final image = boundary.toImageSync(
+          pixelRatio: MediaQuery.devicePixelRatioOf(context),
+        );
+        setState(() => _snapshot = image);
+      }
+    } catch (e) {
+      // Without a snapshot the live Lottie simply stays: same look.
+      debugPrint('Splash snapshot failed: $e');
+    } finally {
       widget.onFinished();
     }
   }
@@ -82,19 +119,27 @@ class _SplashAnimationState extends State<SplashAnimation>
   void dispose() {
     _ticker.dispose();
     _progress.dispose();
+    _snapshot?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: kSplashBackground,
-      child: Lottie(
-        composition: widget.composition,
-        controller: _progress,
-        fit: BoxFit.contain,
-        alignment: Alignment.center,
-        frameRate: FrameRate.max,
+    final snapshot = _snapshot;
+    if (snapshot != null) {
+      return RawImage(image: snapshot, fit: BoxFit.fill);
+    }
+    return RepaintBoundary(
+      key: _boundary,
+      child: ColoredBox(
+        color: kSplashBackground,
+        child: Lottie(
+          composition: widget.composition,
+          controller: _progress,
+          fit: BoxFit.contain,
+          alignment: Alignment.center,
+          frameRate: FrameRate.max,
+        ),
       ),
     );
   }

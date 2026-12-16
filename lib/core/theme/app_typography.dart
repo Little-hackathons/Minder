@@ -21,38 +21,40 @@ class AppTypography extends ThemeExtension<AppTypography> {
     required this.caption,
   });
 
-  /// Display/Совет: NexaText Heavy 36/40.
+  /// Display/Совет: Onest ExtraBold 36/40.
   final TextStyle display;
 
-  /// Title/Экран: NexaText Regular 24/30.
+  /// Title/Экран: Onest Regular 24/30.
   final TextStyle titleScreen;
 
-  /// Title/Секция: NexaText Bold 24/30.
+  /// Title/Секция: Onest Bold 24/30.
   final TextStyle titleSection;
 
-  /// Title/Объект: NexaText Regular 22/28.
+  /// Title/Объект: Onest Regular 22/28.
   final TextStyle titleObject;
 
-  /// Body/Основной: NexaText Regular 20/26. Tasks, buttons, menu items.
+  /// Body/Основной: Onest Regular 20/26. Tasks, buttons, menu items.
   final TextStyle body;
 
-  /// Body/Карточка: NexaText Regular 16/20. Compact kanban cards.
+  /// Body/Карточка: Onest Regular 16/20. Compact kanban cards.
   final TextStyle bodyCard;
 
-  /// Label/Акцент: Nexa Black 16/20. Time, subtitles.
+  /// Label/Акцент: Onest Black 16/20. Time, subtitles.
   final TextStyle labelAccent;
 
-  /// Label/Тег: NexaText Bold 16/20. Tags.
+  /// Label/Тег: Onest Bold 16/20. Tags.
   final TextStyle labelTag;
 
-  /// Number: Nexa Black 24/28. Counters.
+  /// Number: Onest Black 24/28. Counters.
   final TextStyle number;
 
-  /// Caption: NexaText Regular 14/18. Descriptions, dates.
+  /// Caption: Onest Regular 14/18. Descriptions, dates.
   final TextStyle caption;
 
-  static const _text = 'NexaText';
-  static const _accent = 'Nexa';
+  /// The one design font family (see pubspec.yaml).
+  static const fontFamily = 'Onest';
+  static const _text = fontFamily;
+  static const _accent = fontFamily;
 
   static TextStyle _style(
     String family,

@@ -62,6 +62,13 @@ android {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
         }
+        // The Flutter plugin adds «profile» later and signs it with the
+        // Android debug key, which can't be installed over the app.
+        configureEach {
+            if (name == "profile") {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
     }
 }
 

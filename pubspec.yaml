@@ -1,7 +1,7 @@
 name: minder
 description: Minder — personal planner by Vasin
 publish_to: 'none'
-version: 1.0.0+2
+version: 1.1.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -42,20 +42,17 @@ flutter:
     - assets/images/
     - assets/animations/
     - assets/icons/
+    - assets/fonts/OFL.txt
   fonts:
-    - family: Nexa
+    # Onest (SIL OFL 1.1, assets/fonts/OFL.txt): static instances cut from
+    # the variable font, since Flutter doesn't map fontWeight to its axis.
+    - family: Onest
       fonts:
-        - asset: assets/fonts/Nexa-Regular_0.otf
+        - asset: assets/fonts/Onest-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Nexa-Bold_0.otf
+        - asset: assets/fonts/Onest-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Nexa-Black_0.otf
-          weight: 900
-    - family: NexaText
-      fonts:
-        - asset: assets/fonts/NexaText-Regular.otf
-          weight: 400
-        - asset: assets/fonts/NexaText-Bold_0.otf
-          weight: 700
-        - asset: assets/fonts/NexaText-Heavy.otf
+        - asset: assets/fonts/Onest-ExtraBold.ttf
           weight: 800
+        - asset: assets/fonts/Onest-Black.ttf
+          weight: 900

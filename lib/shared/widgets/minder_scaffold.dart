@@ -31,10 +31,21 @@ class MinderScaffold extends StatelessWidget {
     super.key,
     required this.header,
     required this.body,
+    this.resizeForKeyboard = false,
+    this.background = true,
   });
 
   final Widget header;
   final Widget body;
+
+  /// Shrinks the body above the keyboard. Only for screens with a text
+  /// field in the body: otherwise a dialog's keyboard would relayout the
+  /// whole screen under it on every frame of the keyboard animation.
+  final bool resizeForKeyboard;
+
+  /// Paints the gradient. Tab screens pass false: the shell paints one
+  /// fixed background behind them, so it doesn't move when tabs slide.
+  final bool background;
 
   /// Space to leave under scrollable content so the floating navigation
   /// does not cover the last item.
@@ -45,17 +56,17 @@ class MinderScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        header,
+        Expanded(child: body),
+      ],
+    );
     return Scaffold(
-      resizeToAvoidBottomInset: true,
-      body: MinderBackground(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            header,
-            Expanded(child: body),
-          ],
-        ),
-      ),
+      resizeToAvoidBottomInset: resizeForKeyboard,
+      backgroundColor: background ? null : Colors.transparent,
+      body: background ? MinderBackground(child: content) : content,
     );
   }
 }

@@ -27,18 +27,21 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
     final date = DateFormat('EEEE, d MMMM', context.localeName).format(now);
-    final media = MediaQuery.of(context);
+    // Only the aspects used here: MediaQuery.of would also rebuild the
+    // dashboard on every frame of the keyboard animation (viewInsets).
+    final width = MediaQuery.sizeOf(context).width;
+    final viewBottom = MediaQuery.viewPaddingOf(context).bottom;
     // 27 px in the 423 px frame (DesignScale makes the layout width 423 on
     // phones; wider tablets get proportionally larger gaps).
-    final gap =
-        AppSpacing.blockGap * media.size.width / DesignScale.designWidth;
+    final gap = AppSpacing.blockGap * width / DesignScale.designWidth;
     // The floating navigation sits 16 px above the system inset.
-    final bottom =
-        media.viewPadding.bottom + 16 + AppSpacing.bottomNavHeight + gap;
+    final bottom = viewBottom + 16 + AppSpacing.bottomNavHeight + gap;
 
     // The dashboard never scrolls: «Девять дел» keeps its natural height and
     // the two rows below share the rest equally (216 / 216 in the design).
     return MinderScaffold(
+      // A tab screen: the shell paints the background.
+      background: false,
       header: TopLevelHeader(title: context.l10n.appTitle, subtitle: date),
       body: Padding(
         padding: EdgeInsets.fromLTRB(

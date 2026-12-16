@@ -7,6 +7,7 @@ import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 import 'package:minder/shared/widgets/bottom_nav.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/shared/widgets/minder_sheet.dart';
 
 /// Wraps every route: the current screen plus the floating bottom
@@ -30,7 +31,13 @@ class MainShell extends ConsumerWidget {
 
     return Stack(
       children: [
-        Positioned.fill(child: child),
+        // One fixed background for the transparent tab screens, which
+        // slide over it (other screens paint their own).
+        const Positioned.fill(child: MinderBackground()),
+        // Own layer for the screen: a ripple or a state change in the bar
+        // doesn't repaint the screen, and the screen's own repaints don't
+        // repaint the bar's widgets.
+        Positioned.fill(child: RepaintBoundary(child: child)),
         if (showNav)
           Positioned(
             // Same side margin as every other block on the screen.

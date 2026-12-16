@@ -16,7 +16,7 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
-      fontFamily: 'NexaText',
+      fontFamily: AppTypography.fontFamily,
       // Behind MinderScaffold's gradient (route transitions, dialogs).
       scaffoldBackgroundColor: AppColors.backgroundBottom,
       canvasColor: AppColors.block,

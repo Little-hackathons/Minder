@@ -37,21 +37,26 @@ void main() {
     var finished = 0;
     await pumpSplash(tester, () => finished++);
 
-    // ~1.9s of 120 Hz frames.
-    for (var i = 0; i < 228; i++) {
+    // The 2 s animation plays 1.5× faster: ~1.33 s. First ~1.25 s of
+    // 120 Hz frames.
+    for (var i = 0; i < 150; i++) {
       await tester.pump(const Duration(microseconds: 8333));
     }
     expect(finished, 0);
+    expect(progress(tester), lessThan(1.0));
 
-    for (var i = 0; i < 24; i++) {
+    for (var i = 0; i < 12; i++) {
       await tester.pump(const Duration(microseconds: 8333));
     }
     expect(finished, 1);
-    expect(progress(tester), 1.0);
+
+    // The last frame is held as a snapshot image (cheap to fade out).
+    await tester.pump();
+    expect(find.byType(Lottie), findsNothing);
+    expect(find.byType(RawImage), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 5));
     expect(finished, 1);
-    expect(progress(tester), 1.0);
   });
 
   testWidgets('a stalled frame does not skip the animation', (tester) async {
@@ -64,9 +69,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 1500));
 
     final step = progress(tester) - before;
-    final maxStep = SplashAnimation.maxFrameStep.inMicroseconds /
+    final maxStep = SplashAnimation.maxFrameStep.inMicroseconds *
+        SplashAnimation.speed /
         composition.duration.inMicroseconds;
-    expect(step, closeTo(maxStep, 1e-9));
+    // Duration * speed rounds to whole microseconds.
+    expect(step, closeTo(maxStep, 1e-6));
     expect(finished, 0);
   });
 }

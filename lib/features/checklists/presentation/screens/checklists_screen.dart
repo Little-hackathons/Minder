@@ -143,6 +143,8 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
     }
 
     return MinderScaffold(
+      // A tab screen: the shell paints the background.
+      background: false,
       header: TopLevelHeader(title: l10n.listsTitle),
       body: body,
     );

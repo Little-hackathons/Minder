@@ -12,21 +12,17 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/design_scale.dart';
 
-/// Loads the real Nexa fonts: the default test font draws every glyph as a
+/// Loads the real Onest fonts: the default test font draws every glyph as a
 /// full-width box, which would make every overflow check meaningless.
 Future<void> loadAppFonts() async {
   Future<ByteData> bytes(String file) async =>
       ByteData.sublistView(await File('assets/fonts/$file').readAsBytes());
 
-  await (FontLoader('Nexa')
-        ..addFont(bytes('Nexa-Regular_0.otf'))
-        ..addFont(bytes('Nexa-Bold_0.otf'))
-        ..addFont(bytes('Nexa-Black_0.otf')))
-      .load();
-  await (FontLoader('NexaText')
-        ..addFont(bytes('NexaText-Regular.otf'))
-        ..addFont(bytes('NexaText-Bold_0.otf'))
-        ..addFont(bytes('NexaText-Heavy.otf')))
+  await (FontLoader('Onest')
+        ..addFont(bytes('Onest-Regular.ttf'))
+        ..addFont(bytes('Onest-Bold.ttf'))
+        ..addFont(bytes('Onest-ExtraBold.ttf'))
+        ..addFont(bytes('Onest-Black.ttf')))
       .load();
   await initializeDateFormatting();
 }

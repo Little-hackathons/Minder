@@ -36,6 +36,8 @@ class EisenhowerScreen extends ConsumerWidget {
     }
 
     return MinderScaffold(
+      // A tab screen: the shell paints the background.
+      background: false,
       header: TopLevelHeader(title: context.l10n.matrixTitle),
       body: Padding(
         padding: EdgeInsets.fromLTRB(
