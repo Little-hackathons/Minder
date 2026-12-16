@@ -74,117 +74,128 @@ class _QuadrantScreenState extends ConsumerState<QuadrantScreen> {
             borderRadius: BorderRadius.circular(AppRadius.block),
             border: Border.all(color: color, width: 2),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 22, 18, 12),
-                child: Row(
-                  children: [
-                    SizedBox.square(
-                      dimension: 48,
-                      child: IconButton(
-                        tooltip: l10n.commonBack,
-                        padding: EdgeInsets.zero,
-                        onPressed: () => context.canPop()
-                            ? context.pop()
-                            : context.go('/eisenhower'),
-                        icon: const AppIcon(
-                          AppIcons.back,
-                          size: 20,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(_q.title(l10n),
-                              style: context.text.titleSection),
-                          Text(
-                            _q.advice(l10n),
-                            style: context.text.labelAccent.copyWith(
-                              color: color,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    _ColoredAddButton(
-                      color: color,
-                      tooltip: l10n.matrixAddTask,
-                      onPressed: () => MatrixFlows.addTask(context, ref, _q),
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: tasks.isEmpty
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Text(
-                            l10n.matrixQuadrantEmpty,
-                            textAlign: TextAlign.center,
-                            style: context.text.body.copyWith(
-                              color: AppColors.grey,
+          // Content stays inside the 2 px outline and is clipped to its
+          // rounded corners, so scrolled rows never cover the frame.
+          child: Padding(
+            padding: const EdgeInsets.all(2),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(AppRadius.block - 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 22, 18, 12),
+                    child: Row(
+                      children: [
+                        SizedBox.square(
+                          dimension: 48,
+                          child: IconButton(
+                            tooltip: l10n.commonBack,
+                            padding: EdgeInsets.zero,
+                            onPressed: () => context.canPop()
+                                ? context.pop()
+                                : context.go('/eisenhower'),
+                            icon: const AppIcon(
+                              AppIcons.back,
+                              size: 20,
+                              color: AppColors.primary,
                             ),
                           ),
                         ),
-                      )
-                    : ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(0, 4, 0, 16),
-                        itemCount: tasks.length,
-                        separatorBuilder: (_, __) => const SizedBox.shrink(),
-                        itemBuilder: (context, i) {
-                          final task = tasks[i];
-                          final working = inWork.contains(task.uid);
-                          return PanelSwitcher(
-                            key: ValueKey(task.uid),
-                            open: _panelFor == task.uid,
-                            panel: ActionPanel(
-                              color: color,
-                              bordered: true,
-                              onClose: () => setState(() => _panelFor = null),
-                              actions: [
-                                PanelAction(
-                                  icon: AppIcons.move,
-                                  label: l10n.matrixMove,
-                                  onTap: () => _move(task, working),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_q.title(l10n),
+                                  style: context.text.titleSection),
+                              Text(
+                                _q.advice(l10n),
+                                style: context.text.labelAccent.copyWith(
+                                  color: color,
                                 ),
-                                PanelAction(
-                                  icon: AppIcons.trash,
-                                  label: l10n.commonDelete,
-                                  onTap: () async {
-                                    setState(() => _panelFor = null);
-                                    await MatrixFlows.delete(
-                                      context,
-                                      ref,
-                                      task,
-                                      inWork: working,
-                                    );
-                                  },
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        _ColoredAddButton(
+                          color: color,
+                          tooltip: l10n.matrixAddTask,
+                          onPressed: () =>
+                              MatrixFlows.addTask(context, ref, _q),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: tasks.isEmpty
+                        ? Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Text(
+                                l10n.matrixQuadrantEmpty,
+                                textAlign: TextAlign.center,
+                                style: context.text.body.copyWith(
+                                  color: AppColors.grey,
                                 ),
-                              ],
+                              ),
                             ),
-                            row: _TaskLine(
-                              task: task,
-                              color: color,
-                              inWork: working,
-                              onToggle: (v) => ref
-                                  .read(matrixRepositoryProvider)
-                                  .setDone(task.uid, v),
-                              onMore: () =>
-                                  setState(() => _panelFor = task.uid),
-                            ),
-                          );
-                        },
-                      ),
+                          )
+                        : ListView.separated(
+                            padding: const EdgeInsets.fromLTRB(7, 4, 4, 16),
+                            itemCount: tasks.length,
+                            separatorBuilder: (_, __) =>
+                                const SizedBox.shrink(),
+                            itemBuilder: (context, i) {
+                              final task = tasks[i];
+                              final working = inWork.contains(task.uid);
+                              return PanelSwitcher(
+                                key: ValueKey(task.uid),
+                                open: _panelFor == task.uid,
+                                panel: ActionPanel(
+                                  color: color,
+                                  bordered: true,
+                                  onClose: () =>
+                                      setState(() => _panelFor = null),
+                                  actions: [
+                                    PanelAction(
+                                      icon: AppIcons.move,
+                                      label: l10n.matrixMove,
+                                      onTap: () => _move(task, working),
+                                    ),
+                                    PanelAction(
+                                      icon: AppIcons.trash,
+                                      label: l10n.commonDelete,
+                                      onTap: () async {
+                                        setState(() => _panelFor = null);
+                                        await MatrixFlows.delete(
+                                          context,
+                                          ref,
+                                          task,
+                                          inWork: working,
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
+                                row: _TaskLine(
+                                  task: task,
+                                  color: color,
+                                  inWork: working,
+                                  onToggle: (v) => ref
+                                      .read(matrixRepositoryProvider)
+                                      .setDone(task.uid, v),
+                                  onMore: () =>
+                                      setState(() => _panelFor = task.uid),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
@@ -226,7 +237,7 @@ class _TaskLine extends StatelessWidget {
               hitSize: 36,
               onChanged: onToggle,
             ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 9),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 5),
@@ -245,7 +256,6 @@ class _TaskLine extends StatelessWidget {
             tooltip: context.l10n.commonMore,
             color: AppColors.white,
             minHeight: 36,
-            minWidth: 24,
           ),
         ],
       ),

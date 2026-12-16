@@ -134,32 +134,49 @@ class PanelSwitcher extends StatelessWidget {
   static const _panelKey = ValueKey('panel');
   static const _rowKey = ValueKey('row');
 
+  static const _duration = Duration(milliseconds: 280);
+  static const _reverseDuration = Duration(milliseconds: 220);
+
   @override
   Widget build(BuildContext context) {
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 280),
-      reverseDuration: const Duration(milliseconds: 220),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      layoutBuilder: (current, previous) => Stack(
-        alignment: Alignment.centerLeft,
-        children: [...previous, if (current != null) current],
+    // The incoming child alone sets the height; AnimatedSize turns the
+    // height change into a smooth grow / shrink in step with the slide.
+    return AnimatedSize(
+      duration: _duration,
+      reverseDuration: _reverseDuration,
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: AnimatedSwitcher(
+        duration: _duration,
+        reverseDuration: _reverseDuration,
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        layoutBuilder: (current, previous) => Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topLeft,
+          children: [
+            // Leaving children don't take part in sizing.
+            for (final child in previous)
+              Positioned(top: 0, left: 0, right: 0, child: child),
+            if (current != null) current,
+          ],
+        ),
+        transitionBuilder: (child, animation) {
+          if (child.key == _panelKey) {
+            return SlideTransition(
+              position: Tween(
+                begin: const Offset(1.05, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: child,
+            );
+          }
+          return FadeTransition(opacity: animation, child: child);
+        },
+        child: open
+            ? KeyedSubtree(key: _panelKey, child: panel)
+            : KeyedSubtree(key: _rowKey, child: row),
       ),
-      transitionBuilder: (child, animation) {
-        if (child.key == _panelKey) {
-          return SlideTransition(
-            position: Tween(
-              begin: const Offset(1.05, 0),
-              end: Offset.zero,
-            ).animate(animation),
-            child: child,
-          );
-        }
-        return FadeTransition(opacity: animation, child: child);
-      },
-      child: open
-          ? KeyedSubtree(key: _panelKey, child: panel)
-          : KeyedSubtree(key: _rowKey, child: row),
     );
   }
 }

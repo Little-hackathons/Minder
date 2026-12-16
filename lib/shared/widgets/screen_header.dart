@@ -21,7 +21,8 @@ class _HeaderPlate extends StatelessWidget {
           bottom: Radius.circular(AppRadius.block),
         ),
       ),
-      padding: EdgeInsets.only(top: top),
+      // 8 px of air under the status bar before the header's content.
+      padding: EdgeInsets.only(top: top + 8),
       child: SizedBox(height: 63, child: child),
     );
   }

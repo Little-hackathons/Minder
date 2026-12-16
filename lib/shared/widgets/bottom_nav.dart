@@ -114,12 +114,14 @@ class _NavItem extends StatelessWidget {
           child: InkWell(
             onTap: () => onSelect(tab),
             child: SizedBox(
-              width: 54,
-              height: 42,
+              // ~20 % larger than the Figma item, in step with the
+              // rest of the scaled UI.
+              width: 64,
+              height: 50,
               child: Center(
                 child: AppIcon(
                   tab.icon,
-                  size: 22,
+                  size: 27,
                   color: active ? AppColors.primary : AppColors.grey,
                 ),
               ),
@@ -156,7 +158,7 @@ class _Fab extends StatelessWidget {
             onTap: onPressed,
             child: const Center(
               child:
-                  AppIcon(AppIcons.plus, size: 26, color: AppColors.darkened),
+                  AppIcon(AppIcons.plus, size: 30, color: AppColors.darkened),
             ),
           ),
         ),
