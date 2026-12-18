@@ -1,616 +1,421 @@
-import 'package:minder/features/home/desktop_day.dart';
+import 'package:minder/core/logic/matrix_logic.dart';
+import 'package:minder/features/eisenhower/matrix_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:minder/core/logic/kanban_logic.dart';
-import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/actions.dart';
+import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/data/providers.dart';
+import 'package:minder/features/home/day_landscape.dart';
+import 'package:minder/features/inbox.dart';
+import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/design_scale.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
 import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
-import 'package:minder/shared/widgets/sky_icon.dart';
 
-/// Home dashboard (Figma 37:1130, empty 247:1931): nine things, the list
-/// whose time window is now, the mini matrix and upcoming kanban deadlines.
+const _secondary = TextStyle(color: AppColors.grey, fontSize: 14);
+
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(clockProvider).valueOrNull ?? DateTime.now();
-    final date = DateFormat('EEEE, d MMMM', context.localeName).format(now);
-    // Only the aspects used here: MediaQuery.of would also rebuild the
-    // dashboard on every frame of the keyboard animation (viewInsets).
-    final width = MediaQuery.sizeOf(context).width;
-    if (wideLayout(context)) {
-      return DesktopDay(now: now, date: date);
-    }
-    final viewBottom = MediaQuery.viewPaddingOf(context).bottom;
-    // 27 px in the 423 px frame (DesignScale makes the layout width 423 on
-    // phones; wider tablets get proportionally larger gaps).
-    final gap = AppSpacing.blockGap * width / DesignScale.designWidth;
-    // The floating navigation sits 16 px above the system inset.
-    final bottom = viewBottom + 16 + AppSpacing.bottomNavHeight + gap;
-
-    // The dashboard never scrolls: «Девять дел» keeps its natural height and
-    // the two rows below share the rest equally (216 / 216 in the design).
-    return MinderScaffold(
-      // A tab screen: the shell paints the background.
-      background: false,
-      header: TopLevelHeader(title: context.l10n.appTitle, subtitle: date),
-      body: Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.screenEdge,
-          gap,
-          AppSpacing.screenEdge,
-          bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const _NineWidget(),
-            SizedBox(height: gap),
-            Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: _ListsWidget(now: now)),
-                  SizedBox(width: gap),
-                  const Expanded(child: _MatrixWidget()),
-                ],
-              ),
-            ),
-            SizedBox(height: gap),
-            Expanded(child: _KanbanWidget(now: now)),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Shrinks [child] uniformly when the block is too low for it, keeping its
-/// width, so nothing is cut on short screens.
-class _FitInBlock extends StatelessWidget {
-  const _FitInBlock({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, box) => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: SizedBox(width: box.maxWidth, child: child),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Девять дел ──────────────────────────────────────────────────────────────
-
-class _NineWidget extends ConsumerWidget {
-  const _NineWidget();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final things = ref.watch(nineThingsProvider).valueOrNull ?? const [];
-    final done = things.where((t) => t.isCompleted).length;
-
-    List<NineThing> ofSize(NineSize size) =>
-        things.where((t) => t.size == size).toList()
-          ..sort((a, b) => a.position.compareTo(b.position));
-
-    return MinderBlock(
-      onTap: () => context.push('/home/nine'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SectionTab(title: l10n.homeNine, chevron: true),
-          const SizedBox(height: 18),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 27),
-            child: Row(
-              children: [
-                // Group widths follow the design: 90 / 117 / 117.
-                Expanded(
-                  flex: 90,
-                  child: _NineGroup(
-                    label: l10n.homeNineBig,
-                    size: NineSize.big,
-                    things: ofSize(NineSize.big),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  flex: 117,
-                  child: _NineGroup(
-                    label: l10n.homeNineMedium,
-                    size: NineSize.medium,
-                    things: ofSize(NineSize.medium),
-                  ),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  flex: 117,
-                  child: _NineGroup(
-                    label: l10n.homeNineSmall,
-                    size: NineSize.small,
-                    things: ofSize(NineSize.small),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          CornerBadge(
-            label: things.isEmpty
-                ? l10n.homeNineEmpty
-                : l10n.homeNineCompleted(done, NineSize.totalSlots),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _NineGroup extends StatelessWidget {
-  const _NineGroup({
-    required this.label,
-    required this.size,
-    required this.things,
-  });
-
-  final String label;
-  final NineSize size;
-  final List<NineThing> things;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        SizedBox(
-          height: 36,
-          child: Row(
-            children: [
-              for (var i = 0; i < size.slots; i++) ...[
-                if (i > 0) const SizedBox(width: 3),
-                Expanded(
-                  child: _NineCell(thing: i < things.length ? things[i] : null),
-                ),
-              ],
-            ],
-          ),
-        ),
-        // As in the design, the label keeps its size and may be wider
-        // than its group of cells (centred under it).
-        SizedBox(
-          height: 26,
-          child: OverflowBox(
-            maxWidth: double.infinity,
-            child: Text(
-              label,
-              maxLines: 1,
-              softWrap: false,
-              style: context.text.body,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Empty slot: grey outline. Planned: lime outline. Done: lime fill.
-class _NineCell extends StatelessWidget {
-  const _NineCell({required this.thing});
-
-  final NineThing? thing;
-
-  @override
-  Widget build(BuildContext context) {
-    final done = thing?.isCompleted ?? false;
-    final color = thing == null ? AppColors.grey : AppColors.primary;
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 200),
-      decoration: BoxDecoration(
-        color: done ? AppColors.primary : Colors.transparent,
-        borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: color, width: 2),
-      ),
-    );
-  }
-}
-
-// ─── Списки ──────────────────────────────────────────────────────────────────
-
-class _ListsWidget extends ConsumerWidget {
-  const _ListsWidget({required this.now});
-
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
+    final phone = !wideLayout(context);
+    final date =
+        DateFormat(phone ? 'd MMMM' : 'EEEE, d MMMM', context.localeName)
+            .format(now);
+    final weekday = DateFormat.EEEE(context.localeName).format(now);
+    final l = context.l10n;
+    final tasks =
+        ref.watch(nineThingsProvider).valueOrNull ?? const <NineThing>[];
+    final done = tasks.where((t) => t.isCompleted).length;
+    final notes =
+        ref.watch(entriesProvider).valueOrNull ?? const <InboxEntry>[];
+    final entries = notes.where(pending).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final lists = ref.watch(checklistsProvider).valueOrNull;
-    final minute = minuteOfDay(now);
-    final active = lists?.where((l) {
-      if (!l.hasWindow) return false;
-      return TimeWindow(l.windowStart!, l.windowEnd!).contains(minute);
-    }).firstOrNull;
-
-    final Widget content;
-    if (lists == null) {
-      content = const SizedBox.shrink();
-    } else if (lists.isEmpty) {
-      content = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.homeListsCreateFirst,
-            textAlign: TextAlign.center,
-            style: context.text.body,
-          ),
-          const SizedBox(height: 18),
-          AddButton(
-            primary: false,
-            width: 137,
-            tooltip: l10n.newElementList,
-            onPressed: () => CreateFlows.list(context, ref),
-          ),
-        ],
-      );
-    } else if (active != null) {
-      final window = TimeWindow(active.windowStart!, active.windowEnd!);
-      content = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SkyIcon(daytime: window.isDaytime, size: 80),
-          const SizedBox(height: 6),
-          Text(
-            active.title,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: context.text.body,
-          ),
-          Text(
-            window.format(),
-            style: context.text.labelAccent.copyWith(color: AppColors.grey),
-          ),
-        ],
-      );
-    } else {
-      content = Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            l10n.homeListsFree,
-            textAlign: TextAlign.center,
-            style: context.text.body,
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.homeListsFreeHint,
-            textAlign: TextAlign.center,
-            style: context.text.labelAccent.copyWith(color: AppColors.grey),
-          ),
-        ],
-      );
-    }
-
-    return MinderBlock(
-      // The active list opens directly; otherwise the lists screen.
-      onTap: () => active != null
-          ? context.push('/checklists/${active.uid}')
-          : context.go('/checklists'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionTab(title: l10n.homeLists, chevron: true, fullWidth: true),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
-              child: _FitInBlock(child: content),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Матрица ─────────────────────────────────────────────────────────────────
-
-class _MatrixWidget extends ConsumerWidget {
-  const _MatrixWidget();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final tasks = ref.watch(matrixTasksProvider).valueOrNull ?? const [];
-    int active(Quadrant q) =>
-        tasks.where((t) => t.quadrant == q.id && !t.isCompleted).length;
-
-    Widget square(Quadrant q) => _QuadrantSquare(
-          count: active(q),
-          color: q.urgency.color,
-          onTap: () => context.push('/eisenhower/q/${q.id}'),
-        );
-
-    // The design draws this at 189 px; narrower columns scale it down.
-    final diagram = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 41),
-          child: Text(l10n.homeMatrixImportant, style: context.text.body),
-        ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 36,
-              height: 130,
-              child: Align(
-                alignment: const Alignment(0, -0.85),
-                child: RotatedBox(
-                  quarterTurns: 3,
-                  child: Text(l10n.homeMatrixUrgent, style: context.text.body),
-                ),
-              ),
-            ),
-            const SizedBox(width: 5),
-            SizedBox.square(
-              dimension: 130,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Positioned(
-                    left: 65 - 7.5,
-                    top: -1,
-                    child: AppIcon(AppIcons.axisUp, size: 15),
-                  ),
-                  const Positioned(
-                    left: -1,
-                    top: 65 - 7.5,
-                    child: AppIcon(AppIcons.axisLeft, size: 132),
-                  ),
-                  Positioned(
-                    left: 5,
-                    top: 5,
-                    child: square(Quadrant.importantUrgent),
-                  ),
-                  Positioned(
-                    left: 75,
-                    top: 5,
-                    child: square(Quadrant.importantNotUrgent),
-                  ),
-                  Positioned(
-                    left: 5,
-                    top: 75,
-                    child: square(Quadrant.notImportantUrgent),
-                  ),
-                  Positioned(
-                    left: 75,
-                    top: 75,
-                    child: square(Quadrant.notImportantNotUrgent),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-
-    return MinderBlock(
-      onTap: () => context.go('/eisenhower'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionTab(title: l10n.homeMatrix, chevron: true, fullWidth: true),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(6, 2, 12, 12),
-              child: FittedBox(fit: BoxFit.scaleDown, child: diagram),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _QuadrantSquare extends StatelessWidget {
-  const _QuadrantSquare({
-    required this.count,
-    required this.color,
-    required this.onTap,
-  });
-
-  final int count;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.block,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: BorderSide(color: color),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: SizedBox.square(
-          dimension: 50,
-          child: Center(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text('$count', style: context.text.number),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Канбан ──────────────────────────────────────────────────────────────────
-
-class _KanbanWidget extends ConsumerWidget {
-  const _KanbanWidget({required this.now});
-
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
+    final active = lists
+        ?.where((list) =>
+            list.hasWindow &&
+            TimeWindow(list.windowStart!, list.windowEnd!)
+                .contains(minuteOfDay(now)))
+        .firstOrNull;
+    final due = dashboardCards(
+        ref.watch(allCardsProvider).valueOrNull ?? const [], now);
     final boards = ref.watch(boardsProvider).valueOrNull;
-    final cards = ref.watch(allCardsProvider).valueOrNull ?? const [];
-    final due = dashboardCards(cards, now);
-
-    final Widget content;
-    if (boards == null) {
-      content = const SizedBox.shrink();
-    } else if (boards.isEmpty) {
-      content = _FitInBlock(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              l10n.homeKanbanAddFirst,
-              textAlign: TextAlign.center,
-              style: context.text.body,
-            ),
-            const SizedBox(height: 18),
-            AddButton(
-              primary: false,
-              tooltip: l10n.newElementBoard,
-              onPressed: () => CreateFlows.board(context, ref),
-            ),
-          ],
-        ),
-      );
-    } else if (due.isEmpty) {
-      content = _FitInBlock(
-        child: Text(
-          l10n.homeKanbanNothingDue,
-          textAlign: TextAlign.center,
-          style: context.text.body.copyWith(color: AppColors.grey),
-        ),
-      );
-    } else {
-      content = _DueCardList(cards: due);
-    }
-
-    return MinderBlock(
-      onTap: () => context.go('/kanban'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SectionTab(title: l10n.homeKanban, chevron: true),
-          Expanded(child: content),
+    final matrix = ref
+            .watch(matrixTasksProvider)
+            .valueOrNull
+            ?.where((task) => !task.isCompleted)
+            .toList() ??
+        const [];
+    final today =
+        notes.where((e) => Folder.today.matches(e, now) && !e.completed);
+    final groups = {
+      NineSize.big: l.homeNineBig,
+      NineSize.medium: l.homeNineMedium,
+      NineSize.small: l.homeNineSmall
+    };
+    final compact = MediaQuery.sizeOf(context).width < 1040;
+    final plan = _Panel(title: l.homeNine, path: '/home/nine', children: [
+      if (tasks.isEmpty) _Link(label: l.nineEmptyHint),
+      for (final group in groups.entries)
+        if (tasks.any((t) => t.size == group.key)) ...[
+          Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
+              child:
+                  Text(group.value, style: _secondary.copyWith(fontSize: 13))),
+          for (final t
+              in tasks.where((t) => t.size == group.key).toList()
+                ..sort((a, b) => a.position.compareTo(b.position)))
+            CheckboxListTile(
+                key: ValueKey(t.uid),
+                dense: true,
+                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                controlAffinity: ListTileControlAffinity.leading,
+                checkboxShape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(6)),
+                value: t.isCompleted,
+                onChanged: (v) =>
+                    ref.read(nineRepositoryProvider).setDone(t.uid, v!),
+                title: AnimatedDefaultTextStyle(
+                    duration: motionTime(context, 170),
+                    style: context.text.body.copyWith(
+                        fontSize: 16,
+                        color: t.isCompleted ? AppColors.grey : AppColors.white,
+                        decoration: t.isCompleted
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none),
+                    child: Text(t.title)),
+                secondary:
+                    Text(l.duration(t.durationSeconds), style: _secondary)),
         ],
-      ),
-    );
+      if (tasks.length < NineSize.totalSlots)
+        _Link(
+            icon: Icons.add_rounded,
+            label: l.nineAdd,
+            accent: true,
+            onTap: () => addNineThing(
+                context,
+                ref,
+                tasks,
+                groups.keys.firstWhere((size) =>
+                    tasks.where((t) => t.size == size).length < size.slots))),
+    ]);
+    final inbox = _Panel(title: l.inbox, path: '/inbox', children: [
+      for (final entry in entries.take(3))
+        _Link(
+            icon: Icons.notes_rounded,
+            label: entry.text,
+            onTap: () => quickCapture(context, ref, edit: entry)),
+      _Link(
+          icon: Icons.edit_outlined,
+          label: l.noteHint,
+          accent: true,
+          onTap: () => quickCapture(context, ref),
+          suffix: phone ? null : 'Ctrl+N'),
+    ]);
+    final schedule = Column(children: [
+      if (today.isNotEmpty) ...[
+        _Panel(title: l.noteToday, path: '/today', children: [
+          for (final e in today.take(3))
+            _Link(
+                icon: Icons.today_outlined,
+                label: e.text,
+                onTap: () => context.go('/today')),
+        ]),
+        const SizedBox(height: 16),
+      ],
+    ]);
+    final tools = Column(children: [
+      if (active != null ||
+          lists?.isEmpty == true ||
+          (phone && lists != null)) ...[
+        _Panel(title: l.homeLists, path: '/checklists', children: [
+          if (active != null)
+            _Link(
+                icon: Icons.checklist_rounded,
+                label: active.title,
+                suffix: phone
+                    ? TimeWindow(active.windowStart!, active.windowEnd!)
+                        .format()
+                    : null,
+                onTap: () => context.push('/checklists/${active.uid}'))
+          else if (lists?.isNotEmpty == true)
+            _Link(
+                label: l.homeListsFree,
+                icon: Icons.schedule_outlined,
+                onTap: () => context.go('/checklists'))
+          else
+            _Link(
+                icon: Icons.add_rounded,
+                label: l.homeListsCreateFirst,
+                onTap: () => CreateFlows.list(context, ref)),
+        ]),
+        const SizedBox(height: 16),
+      ],
+      if (due.isNotEmpty || boards?.isEmpty == true) ...[
+        _Panel(title: l.homeKanban, path: '/kanban', children: [
+          for (final c in due.take(3))
+            _Link(
+                icon: Icons.event_outlined,
+                label: c.title,
+                suffix: DateFormat.MMMd(context.localeName).format(c.dueDate!),
+                onTap: () =>
+                    context.push('/kanban/${c.boardUid}/card/${c.uid}')),
+          if (boards?.isEmpty == true)
+            _Link(
+                icon: Icons.add_rounded,
+                label: l.homeKanbanAddFirst,
+                onTap: () => CreateFlows.board(context, ref)),
+        ]),
+        const SizedBox(height: 16),
+      ],
+      if (phone && matrix.isNotEmpty)
+        _Panel(title: l.homeMatrix, path: '/eisenhower', children: [
+          Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(children: [
+                for (final q in Quadrant.values)
+                  Expanded(
+                      child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                              minimumSize: const Size(44, 52),
+                              padding: EdgeInsets.zero),
+                          onPressed: () =>
+                              context.push('/eisenhower/q/${q.id}'),
+                          icon: MiniMatrixIcon(highlight: q, size: 18),
+                          label: Text(
+                              '${matrix.where((t) => t.quadrant == q.id).length}',
+                              semanticsLabel:
+                                  '${q.title(l)} ${matrix.where((t) => t.quadrant == q.id).length}',
+                              style: const TextStyle(
+                                  color: AppColors.white, fontSize: 16))))
+              ]))
+        ])
+      else if (matrix.isNotEmpty)
+        _Panel(title: l.homeMatrix, path: '/eisenhower', children: [
+          for (final t in (matrix.toList()
+                ..sort((a, b) => a.quadrant.compareTo(b.quadrant)))
+              .take(3))
+            _Link(
+                icon: Icons.grid_view_rounded,
+                label: t.title,
+                onTap: () => context.push('/eisenhower/q/${t.quadrant}')),
+        ]),
+    ]);
+    return MinderScaffold(
+        background: false,
+        header: !phone
+            ? const SizedBox.shrink()
+            : SafeArea(
+                bottom: false,
+                child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 8, 10, 8),
+                    child: Row(children: [
+                      ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.asset('assets/images/minder_logo.png',
+                              width: 30)),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          child: Text(l.appTitle,
+                              style: context.text.titleScreen.copyWith(
+                                  fontSize: 22, fontWeight: FontWeight.w600))),
+                      IconButton(
+                          tooltip: l.inbox,
+                          onPressed: () => context.push('/inbox'),
+                          icon: Badge.count(
+                              count: entries.length,
+                              isLabelVisible: entries.isNotEmpty,
+                              backgroundColor: AppColors.primary,
+                              textColor: AppColors.backgroundTop,
+                              child: const Icon(Icons.inbox_outlined))),
+                      IconButton(
+                          tooltip: l.settingsTitle,
+                          onPressed: () => context.push('/settings'),
+                          icon: const Icon(Icons.settings_outlined)),
+                    ]))),
+        body: Padding(
+            padding: EdgeInsets.only(
+                bottom: phone ? MinderScaffold.navInset(context) - 16 : 0),
+            child: ListView(
+                padding: phone
+                    ? const EdgeInsets.fromLTRB(16, 6, 16, 14)
+                    : EdgeInsets.all(compact ? 20 : 32),
+                children: [
+                  DayLandscape(
+                      child: Padding(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: compact ? 24 : 34,
+                              vertical: phone ? 22 : 36),
+                          child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                    phone
+                                        ? weekday[0].toUpperCase() +
+                                            weekday.substring(1)
+                                        : l.noteToday,
+                                    style: const TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w500,
+                                        color: Color(0xffd1dbb1))),
+                                const SizedBox(height: 6),
+                                Text(date[0].toUpperCase() + date.substring(1),
+                                    style: context.text.titleScreen.copyWith(
+                                        fontSize: phone
+                                            ? 28
+                                            : compact
+                                                ? 24
+                                                : 31,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white)),
+                                const SizedBox(height: 18),
+                                if (tasks.isNotEmpty)
+                                  Row(children: [
+                                    SizedBox(
+                                        width: phone
+                                            ? 80
+                                            : compact
+                                                ? 110
+                                                : 156,
+                                        child: TweenAnimationBuilder<double>(
+                                            duration: motionTime(context, 320),
+                                            curve: Curves.easeOutCubic,
+                                            tween:
+                                                Tween(end: done / tasks.length),
+                                            builder: (_, value, child) =>
+                                                LinearProgressIndicator(
+                                                    value: value,
+                                                    minHeight: 5,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            4),
+                                                    backgroundColor:
+                                                        Colors.white24))),
+                                    const SizedBox(width: 14),
+                                    Flexible(
+                                        child: Text(
+                                            l.homeNineCompleted(
+                                                done, tasks.length),
+                                            style: const TextStyle(
+                                                color: AppColors.white,
+                                                fontSize: 14))),
+                                  ])
+                                else
+                                  Text(l.homeListsFreeHint,
+                                      style: const TextStyle(
+                                          color: AppColors.white,
+                                          fontSize: 14)),
+                              ]))),
+                  const SizedBox(height: 22),
+                  if (compact) ...[
+                    plan,
+                    const SizedBox(height: 16),
+                    inbox,
+                    const SizedBox(height: 16),
+                    schedule,
+                    tools
+                  ] else
+                    Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              flex: 6,
+                              child: Column(children: [
+                                plan,
+                                const SizedBox(height: 16),
+                                schedule
+                              ])),
+                          const SizedBox(width: 20),
+                          Expanded(
+                              flex: 5,
+                              child: Column(children: [
+                                inbox,
+                                const SizedBox(height: 16),
+                                tools
+                              ])),
+                        ]),
+                ])));
   }
 }
 
-class _DueCardList extends StatefulWidget {
-  const _DueCardList({required this.cards});
-
-  final List<KanbanCard> cards;
-
+class _Panel extends StatelessWidget {
+  const _Panel(
+      {required this.title, required this.path, required this.children});
+  final String title, path;
+  final List<Widget> children;
   @override
-  State<_DueCardList> createState() => _DueCardListState();
-}
-
-class _DueCardListState extends State<_DueCardList> {
-  final _controller = ScrollController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    // «Индикатор скролла»: a thin grey bar at the right.
-    return RawScrollbar(
-      controller: _controller,
-      thumbVisibility: true,
-      thickness: 2,
-      thumbColor: AppColors.grey,
-      padding: const EdgeInsets.only(right: 31, top: 12, bottom: 12),
-      child: ListView.separated(
-        controller: _controller,
-        padding: const EdgeInsets.fromLTRB(49, 12, 48, 12),
-        itemCount: widget.cards.length,
-        separatorBuilder: (_, __) => const SizedBox(height: 3),
-        itemBuilder: (context, i) => _MiniCard(card: widget.cards[i]),
-      ),
-    );
-  }
-}
-
-/// Compact kanban card: priority outline and a 3 px priority strip on top.
-class _MiniCard extends StatelessWidget {
-  const _MiniCard({required this.card});
-
-  final KanbanCard card;
-
-  @override
-  Widget build(BuildContext context) {
-    final color =
-        CardPriority.of(card.priority).urgency?.color ?? AppColors.grey;
-    return Material(
+  Widget build(BuildContext context) => Material(
       color: AppColors.block,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        side: BorderSide(color: color),
-      ),
+      borderRadius: BorderRadius.circular(16),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: () => context.push('/kanban/${card.boardUid}/card/${card.uid}'),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(height: 3, color: color),
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 7, 16, 10),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    card.title,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        InkWell(
+            onTap: () {
+              if (!wideLayout(context) && path == '/inbox') {
+                context.push(path);
+              } else {
+                context.go(path);
+              }
+            },
+            child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 17, 16, 10),
+                child: Row(children: [
+                  Expanded(
+                      child: Text(title,
+                          style: context.text.titleScreen.copyWith(
+                              fontSize: 18, fontWeight: FontWeight.w600))),
+                  const Icon(Icons.chevron_right_rounded,
+                      color: AppColors.grey, size: 20)
+                ]))),
+        ...children,
+        const SizedBox(height: 10),
+      ]));
+}
+
+class _Link extends StatelessWidget {
+  const _Link(
+      {required this.label,
+      this.icon,
+      this.onTap,
+      this.accent = false,
+      this.suffix});
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onTap;
+  final bool accent;
+  final String? suffix;
+  @override
+  Widget build(BuildContext context) => InkWell(
+      onTap: onTap,
+      child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          child: Row(children: [
+            if (icon != null) ...[
+              Icon(icon,
+                  size: 18, color: accent ? AppColors.primary : AppColors.grey),
+              const SizedBox(width: 12)
+            ],
+            Expanded(
+                child: Text(label,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.text.bodyCard,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+                    style: TextStyle(
+                        fontSize: 16,
+                        color: accent
+                            ? AppColors.primary
+                            : onTap == null
+                                ? AppColors.grey
+                                : AppColors.white))),
+            if (suffix != null) ...[
+              const SizedBox(width: 8),
+              Text(suffix!, style: _secondary.copyWith(fontSize: 12))
+            ],
+          ])));
 }

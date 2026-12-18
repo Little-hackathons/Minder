@@ -68,7 +68,7 @@ class MinderScaffold extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header,
-        Expanded(child: body),
+        Expanded(child: SafeArea(top: false, bottom: false, child: body)),
       ],
     );
     return Scaffold(
