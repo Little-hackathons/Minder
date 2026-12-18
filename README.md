@@ -1,6 +1,6 @@
 # Minder
 
-Личный планировщик для Android: всё, что помогает держать день в руках, в одном месте.
+Личный планировщик для Android и Windows: всё, что помогает держать день в руках, в одном месте.
 
 - **Главная** — сводка дня: «Девять дел», активный список, мини-матрица и ближайшие дедлайны канбана.
 - **Списки** — чек-листы с длительностью пунктов и временными окнами (например, утро и вечер).
@@ -13,7 +13,22 @@
 
 Flutter 3.41, Dart 3.11, Riverpod, go_router, Isar (локальная база), gen-l10n.
 
-## Сборка
+## Windows
+
+- Исходный Minder — [VasinAlexander](https://github.com/VasinAlexander).
+- Версия для Windows — [DatskiDa](https://github.com/DatskiDa).
+
+Для сборки нужен Flutter 3.41 и Visual Studio с компонентом «Разработка классических приложений на C++».
+
+~~~powershell
+flutter pub get
+flutter run -d windows
+flutter build windows --release
+~~~
+
+Готовая x64-сборка находится в `build/windows/x64/runner/Release`. Для запуска нужна вся папка сборки вместе с `minder.exe`, DLL и каталогом `data`.
+
+## Сборка Android
 
 ```bash
 flutter pub get
