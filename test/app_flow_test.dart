@@ -84,6 +84,23 @@ void main() {
       ),
     );
 
+    router.go('/home');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('/checklists')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 70));
+    final fading = find.byWidgetPredicate((widget) =>
+        widget is FadeTransition &&
+        widget.opacity.value > 0 &&
+        widget.opacity.value < 1);
+    expect(
+        find.ancestor(
+            of: find.byKey(const ValueKey('/checklists')), matching: fading),
+        findsNothing);
+    expect(find.descendant(of: fading, matching: find.text('Списки')),
+        findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(fading, findsNothing);
     for (final width in [1280.0, 860.0, 1600.0]) {
       setViewport(tester, width, height: 800);
       for (final path in [

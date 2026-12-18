@@ -95,7 +95,7 @@ final router = GoRouter(
   ],
 );
 
-/// Switches between the four tab screens like pages of one strip: the
+/// On phones, switches between the tabs like pages of one strip: the
 /// new screen slides in from the side its tab is on, the old one slides
 /// out the other way. The background stays put: tab screens are
 /// transparent and the shell paints it (see MainShell).
@@ -105,6 +105,7 @@ final router = GoRouter(
 CustomTransitionPage _tab(NavTab tab, Widget child) {
   _TabDirection.visit(tab);
   return CustomTransitionPage(
+    key: ValueKey(tab),
     child: child,
     transitionDuration: _tabDuration,
     reverseTransitionDuration: _tabDuration,
