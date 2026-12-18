@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
 
-/// «Фон»: the screen gradient #212121 → #121212 (CSS angle ≈ 200°).
+bool wideLayout(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= 860;
+
 class MinderBackground extends StatelessWidget {
   const MinderBackground({super.key, this.child});
 
@@ -49,10 +51,11 @@ class MinderScaffold extends StatelessWidget {
 
   /// Space to leave under scrollable content so the floating navigation
   /// does not cover the last item.
-  static double navInset(BuildContext context) =>
-      MediaQuery.viewPaddingOf(context).bottom +
-      AppSpacing.bottomNavHeight +
-      32;
+  static double navInset(BuildContext context) => wideLayout(context)
+      ? 24
+      : MediaQuery.viewPaddingOf(context).bottom +
+          AppSpacing.bottomNavHeight +
+          32;
 
   @override
   Widget build(BuildContext context) {

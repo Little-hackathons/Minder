@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -29,30 +30,55 @@ class MainShell extends ConsumerWidget {
             location == '/home/nine');
     final bottom = MediaQuery.viewPaddingOf(context).bottom;
 
-    return Stack(
-      children: [
-        // One fixed background for the transparent tab screens, which
-        // slide over it (other screens paint their own).
-        const Positioned.fill(child: MinderBackground()),
-        // Own layer for the screen: a ripple or a state change in the bar
-        // doesn't repaint the screen, and the screen's own repaints don't
-        // repaint the bar's widgets.
-        Positioned.fill(child: RepaintBoundary(child: child)),
-        if (showNav)
-          Positioned(
-            // Same side margin as every other block on the screen.
-            left: AppSpacing.screenEdge,
-            right: AppSpacing.screenEdge,
-            bottom: bottom + 16,
-            child: MinderBottomNav(
-              current: tab,
-              onSelect: (tab) => context.go(tab.path),
-              onFab: () => showNewElementSheet(context, ref),
-              fabTooltip: context.l10n.navCreate,
+    final wide = wideLayout(context);
+    return CallbackShortcuts(
+        bindings: {
+          if (wide && showNav)
+            const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
+                showNewElementSheet(context, ref),
+        },
+        child: Stack(
+          children: [
+            // One fixed background for the transparent tab screens, which
+            // slide over it (other screens paint their own).
+            const Positioned.fill(child: MinderBackground()),
+            // Own layer for the screen: a ripple or a state change in the bar
+            // doesn't repaint the screen, and the screen's own repaints don't
+            // repaint the bar's widgets.
+            Positioned.fill(
+              left: wide ? 216 : 0,
+              child: Center(
+                  child: ConstrainedBox(
+                constraints:
+                    BoxConstraints(maxWidth: wide ? 1220 : double.infinity),
+                child: RepaintBoundary(child: child),
+              )),
             ),
-          ),
-      ],
-    );
+            if (wide)
+              Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 216,
+                  child: _Sidebar(
+                      location: location,
+                      onCreate: () => showNewElementSheet(context, ref))),
+
+            if (showNav && !wide)
+              Positioned(
+                // Same side margin as every other block on the screen.
+                left: AppSpacing.screenEdge,
+                right: AppSpacing.screenEdge,
+                bottom: bottom + 16,
+                child: MinderBottomNav(
+                  current: tab,
+                  onSelect: (tab) => context.go(tab.path),
+                  onFab: () => showNewElementSheet(context, ref),
+                  fabTooltip: context.l10n.navCreate,
+                ),
+              ),
+          ],
+        ));
   }
 }
 
@@ -97,4 +123,80 @@ Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
       ),
     ],
   );
+}
+
+class _Sidebar extends StatelessWidget {
+  const _Sidebar({required this.location, required this.onCreate});
+  final String location;
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = context.l10n;
+    Widget destination(String path, String title, Widget icon) {
+      final selected = location == path ||
+          (path != '/home' && location.startsWith('$path/'));
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 5),
+        child: ListTile(
+          selected: selected,
+          selectedColor: AppColors.primary,
+          selectedTileColor: AppColors.darkened,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          leading: icon,
+          title: Text(title, style: const TextStyle(fontSize: 15)),
+          onTap: () {
+            if (path == '/settings') {
+              if (!selected) context.push(path);
+            } else {
+              context.go(path);
+            }
+          },
+        ),
+      );
+    }
+
+    return Material(
+      color: AppColors.block,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
+        children: [
+          Row(children: [
+            ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset('assets/images/minder_logo.png', width: 36)),
+            const SizedBox(width: 12),
+            Text(labels.appTitle, style: context.text.titleScreen),
+          ]),
+          const SizedBox(height: 32),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+                minimumSize: const Size(0, 46),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12))),
+            onPressed: onCreate,
+            icon: const Icon(Icons.add),
+            label: Text(labels.navCreate),
+          ),
+          const SizedBox(height: 22),
+          for (final tab in NavTab.values)
+            destination(
+                tab.path,
+                tab.label(labels),
+                AppIcon(tab.icon,
+                    size: 22,
+                    color: NavTab.fromLocation(location) == tab &&
+                            location != '/home/nine'
+                        ? AppColors.primary
+                        : AppColors.grey)),
+          destination('/home/nine', labels.homeNine,
+              const Icon(Icons.grid_view_rounded, size: 21)),
+          const Divider(height: 36),
+          destination('/settings', labels.settingsTitle,
+              const Icon(Icons.settings_outlined, size: 21)),
+        ],
+      ),
+    );
+  }
 }

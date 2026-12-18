@@ -1,3 +1,4 @@
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/shared/widgets/minder_block.dart';
@@ -20,6 +21,29 @@ Future<T?> showMinderSheet<T>(
   Color tabColor = AppColors.darkened,
   Color tabTextColor = AppColors.primary,
 }) {
+  if (wideLayout(context)) {
+    return showDialog<T>(
+      context: context,
+      builder: (context) => Dialog(
+        child: SizedBox(
+            width: 420,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                Row(children: [
+                  Expanded(
+                      child: Text(title, style: context.text.titleSection)),
+                  IconButton(
+                      onPressed: () => popSheet<T>(context),
+                      icon: const Icon(Icons.close)),
+                ]),
+                const Divider(),
+                ...children,
+              ]),
+            )),
+      ),
+    );
+  }
   return showModalBottomSheet<T>(
     context: context,
     useRootNavigator: true,

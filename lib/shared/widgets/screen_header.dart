@@ -1,3 +1,5 @@
+import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/theme/app_theme.dart';
@@ -38,6 +40,19 @@ class TopLevelHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (wideLayout(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 16),
+        child: Row(children: [
+          Expanded(
+              child: Text(subtitle == null ? title : context.l10n.navHome,
+                  style: context.text.titleScreen)),
+          if (subtitle != null)
+            Text(subtitle!,
+                style: context.text.body.copyWith(color: AppColors.grey)),
+        ]),
+      );
+    }
     return _HeaderPlate(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(30, 0, 27, 14),
