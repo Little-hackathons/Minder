@@ -16,6 +16,43 @@ import 'helpers.dart';
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('Desktop dashboard and navigation adapt to window size',
+      (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    setViewport(tester, 1280, height: 800);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: testOverrides(isar, DateTime(2026, 11, 6, 9)),
+        child: MaterialApp.router(
+          theme: AppTheme.dark(),
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+
+    for (final width in [1280.0, 860.0, 1600.0]) {
+      setViewport(tester, width, height: 800);
+      for (final path in [
+        '/home',
+        '/checklists',
+        '/kanban',
+        '/eisenhower',
+        '/home/nine'
+      ]) {
+        router.go(path);
+        await settleIsar(tester);
+        await tester.pumpAndSettle();
+        expect(find.byType(FilledButton), findsWidgets);
+        expect(tester.takeException(), isNull);
+      }
+    }
+    router.go('/home');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('«Переместить → Девять дел» opens the transfer dialog',
       (tester) async {
     final isar = (await tester.runAsync(openTestIsar))!;

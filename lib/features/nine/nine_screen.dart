@@ -103,6 +103,25 @@ Map<NineSize, int> _freeSlots(List<NineThing> all, {NineThing? except}) => {
         s: freeSlots(all.where((t) => t.uid != except?.uid), s),
     };
 
+Future<void> addNineThing(BuildContext context, WidgetRef ref,
+    List<NineThing> all, NineSize size) async {
+  final result = await showNineThingDialog(
+    context,
+    size: size,
+    freeSlots: _freeSlots(all),
+  );
+  if (result is! NineSaved) return;
+  try {
+    await ref.read(nineRepositoryProvider).add(
+          title: result.title,
+          size: result.size,
+          durationSeconds: result.durationSeconds,
+        );
+  } on NoFreeSlotException {
+    if (context.mounted) await showSlotsFullDialog(context);
+  }
+}
+
 class _Section extends ConsumerWidget {
   const _Section({required this.size, required this.things, required this.all});
 
@@ -115,24 +134,6 @@ class _Section extends ConsumerWidget {
         NineSize.medium => l10n.nineSectionMedium,
         NineSize.small => l10n.nineSectionSmall,
       };
-
-  Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final result = await showNineThingDialog(
-      context,
-      size: size,
-      freeSlots: _freeSlots(all),
-    );
-    if (result is! NineSaved) return;
-    try {
-      await ref.read(nineRepositoryProvider).add(
-            title: result.title,
-            size: result.size,
-            durationSeconds: result.durationSeconds,
-          );
-    } on NoFreeSlotException {
-      if (context.mounted) await showSlotsFullDialog(context);
-    }
-  }
 
   Future<void> _edit(BuildContext context, WidgetRef ref, NineThing t) async {
     final repo = ref.read(nineRepositoryProvider);
@@ -190,7 +191,7 @@ class _Section extends ConsumerWidget {
                 padding: const EdgeInsets.only(left: 14),
                 child: _SlotAddButton(
                   tooltip: l10n.nineAdd,
-                  onPressed: () => _add(context, ref),
+                  onPressed: () => addNineThing(context, ref, all, size),
                 ),
               ),
             ),
