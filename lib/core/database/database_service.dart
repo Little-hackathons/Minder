@@ -33,6 +33,7 @@ class DatabaseService {
     EisenhowerTaskSchema,
     NineThingSchema,
     AppSettingsSchema,
+    InboxEntrySchema,
   ];
 
   // DO NOT RENAME: the name is the database file on the device.
@@ -42,7 +43,7 @@ class DatabaseService {
   /// Tag of the schema in app_models.dart. Change it with every change of
   /// that file: when it differs from the one stored next to the database,
   /// the raw file is copied to backups/ before Isar opens (and adapts) it.
-  static const layout = 'v3-no-legacy';
+  static const layout = 'v4-inbox';
 
   static const _layoutFile = 'layout.txt';
 

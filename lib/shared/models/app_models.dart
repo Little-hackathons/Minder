@@ -179,3 +179,14 @@ class AppSettings {
   /// 'ru' or 'en'.
   String languageCode = 'ru';
 }
+
+@collection
+class InboxEntry {
+  Id id = Isar.autoIncrement;
+  late String text;
+  late DateTime createdAt;
+  DateTime? scheduledFor;
+  bool completed = false;
+  bool archived = false;
+  bool trashed = false;
+}

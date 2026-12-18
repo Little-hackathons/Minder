@@ -8808,3 +8808,810 @@ extension AppSettingsQueryProperty
     });
   }
 }
+
+// coverage:ignore-file
+// ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
+
+extension GetInboxEntryCollection on Isar {
+  IsarCollection<InboxEntry> get inboxEntrys => this.collection();
+}
+
+const InboxEntrySchema = CollectionSchema(
+  name: r'InboxEntry',
+  id: 6812852800618538567,
+  properties: {
+    r'archived': PropertySchema(
+      id: 0,
+      name: r'archived',
+      type: IsarType.bool,
+    ),
+    r'completed': PropertySchema(
+      id: 1,
+      name: r'completed',
+      type: IsarType.bool,
+    ),
+    r'createdAt': PropertySchema(
+      id: 2,
+      name: r'createdAt',
+      type: IsarType.dateTime,
+    ),
+    r'scheduledFor': PropertySchema(
+      id: 3,
+      name: r'scheduledFor',
+      type: IsarType.dateTime,
+    ),
+    r'text': PropertySchema(
+      id: 4,
+      name: r'text',
+      type: IsarType.string,
+    ),
+    r'trashed': PropertySchema(
+      id: 5,
+      name: r'trashed',
+      type: IsarType.bool,
+    )
+  },
+  estimateSize: _inboxEntryEstimateSize,
+  serialize: _inboxEntrySerialize,
+  deserialize: _inboxEntryDeserialize,
+  deserializeProp: _inboxEntryDeserializeProp,
+  idName: r'id',
+  indexes: {},
+  links: {},
+  embeddedSchemas: {},
+  getId: _inboxEntryGetId,
+  getLinks: _inboxEntryGetLinks,
+  attach: _inboxEntryAttach,
+  version: '3.1.0+1',
+);
+
+int _inboxEntryEstimateSize(
+  InboxEntry object,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  var bytesCount = offsets.last;
+  bytesCount += 3 + object.text.length * 3;
+  return bytesCount;
+}
+
+void _inboxEntrySerialize(
+  InboxEntry object,
+  IsarWriter writer,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  writer.writeBool(offsets[0], object.archived);
+  writer.writeBool(offsets[1], object.completed);
+  writer.writeDateTime(offsets[2], object.createdAt);
+  writer.writeDateTime(offsets[3], object.scheduledFor);
+  writer.writeString(offsets[4], object.text);
+  writer.writeBool(offsets[5], object.trashed);
+}
+
+InboxEntry _inboxEntryDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  final object = InboxEntry();
+  object.archived = reader.readBool(offsets[0]);
+  object.completed = reader.readBool(offsets[1]);
+  object.createdAt = reader.readDateTime(offsets[2]);
+  object.id = id;
+  object.scheduledFor = reader.readDateTimeOrNull(offsets[3]);
+  object.text = reader.readString(offsets[4]);
+  object.trashed = reader.readBool(offsets[5]);
+  return object;
+}
+
+P _inboxEntryDeserializeProp<P>(
+  IsarReader reader,
+  int propertyId,
+  int offset,
+  Map<Type, List<int>> allOffsets,
+) {
+  switch (propertyId) {
+    case 0:
+      return (reader.readBool(offset)) as P;
+    case 1:
+      return (reader.readBool(offset)) as P;
+    case 2:
+      return (reader.readDateTime(offset)) as P;
+    case 3:
+      return (reader.readDateTimeOrNull(offset)) as P;
+    case 4:
+      return (reader.readString(offset)) as P;
+    case 5:
+      return (reader.readBool(offset)) as P;
+    default:
+      throw IsarError('Unknown property with id $propertyId');
+  }
+}
+
+Id _inboxEntryGetId(InboxEntry object) {
+  return object.id;
+}
+
+List<IsarLinkBase<dynamic>> _inboxEntryGetLinks(InboxEntry object) {
+  return [];
+}
+
+void _inboxEntryAttach(IsarCollection<dynamic> col, Id id, InboxEntry object) {
+  object.id = id;
+}
+
+extension InboxEntryQueryWhereSort
+    on QueryBuilder<InboxEntry, InboxEntry, QWhere> {
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhere> anyId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(const IdWhereClause.any());
+    });
+  }
+}
+
+extension InboxEntryQueryWhere
+    on QueryBuilder<InboxEntry, InboxEntry, QWhereClause> {
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhereClause> idEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: id,
+        upper: id,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhereClause> idNotEqualTo(Id id) {
+    return QueryBuilder.apply(this, (query) {
+      if (query.whereSort == Sort.asc) {
+        return query
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            )
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            );
+      } else {
+        return query
+            .addWhereClause(
+              IdWhereClause.greaterThan(lower: id, includeLower: false),
+            )
+            .addWhereClause(
+              IdWhereClause.lessThan(upper: id, includeUpper: false),
+            );
+      }
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhereClause> idGreaterThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.greaterThan(lower: id, includeLower: include),
+      );
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhereClause> idLessThan(Id id,
+      {bool include = false}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(
+        IdWhereClause.lessThan(upper: id, includeUpper: include),
+      );
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterWhereClause> idBetween(
+    Id lowerId,
+    Id upperId, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addWhereClause(IdWhereClause.between(
+        lower: lowerId,
+        includeLower: includeLower,
+        upper: upperId,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+}
+
+extension InboxEntryQueryFilter
+    on QueryBuilder<InboxEntry, InboxEntry, QFilterCondition> {
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> archivedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'archived',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> completedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'completed',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> createdAtEqualTo(
+      DateTime value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      createdAtGreaterThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> createdAtLessThan(
+    DateTime value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'createdAt',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> createdAtBetween(
+    DateTime lower,
+    DateTime upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'createdAt',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> idEqualTo(
+      Id value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> idGreaterThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> idLessThan(
+    Id value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'id',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> idBetween(
+    Id lower,
+    Id upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'id',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'scheduledFor',
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'scheduledFor',
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForEqualTo(DateTime? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'scheduledFor',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForGreaterThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'scheduledFor',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForLessThan(
+    DateTime? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'scheduledFor',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition>
+      scheduledForBetween(
+    DateTime? lower,
+    DateTime? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'scheduledFor',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'text',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textContains(
+      String value,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'text',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'text',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'text',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> textIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'text',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterFilterCondition> trashedEqualTo(
+      bool value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'trashed',
+        value: value,
+      ));
+    });
+  }
+}
+
+extension InboxEntryQueryObject
+    on QueryBuilder<InboxEntry, InboxEntry, QFilterCondition> {}
+
+extension InboxEntryQueryLinks
+    on QueryBuilder<InboxEntry, InboxEntry, QFilterCondition> {}
+
+extension InboxEntryQuerySortBy
+    on QueryBuilder<InboxEntry, InboxEntry, QSortBy> {
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'archived', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByArchivedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'archived', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completed', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completed', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByScheduledFor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'scheduledFor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByScheduledForDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'scheduledFor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByText() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'text', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByTextDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'text', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByTrashed() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'trashed', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> sortByTrashedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'trashed', Sort.desc);
+    });
+  }
+}
+
+extension InboxEntryQuerySortThenBy
+    on QueryBuilder<InboxEntry, InboxEntry, QSortThenBy> {
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'archived', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByArchivedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'archived', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completed', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByCompletedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'completed', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByCreatedAtDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'createdAt', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenById() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'id', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByScheduledFor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'scheduledFor', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByScheduledForDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'scheduledFor', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByText() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'text', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByTextDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'text', Sort.desc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByTrashed() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'trashed', Sort.asc);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QAfterSortBy> thenByTrashedDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'trashed', Sort.desc);
+    });
+  }
+}
+
+extension InboxEntryQueryWhereDistinct
+    on QueryBuilder<InboxEntry, InboxEntry, QDistinct> {
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByArchived() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'archived');
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByCompleted() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'completed');
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByCreatedAt() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'createdAt');
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByScheduledFor() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'scheduledFor');
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByText(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'text', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<InboxEntry, InboxEntry, QDistinct> distinctByTrashed() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'trashed');
+    });
+  }
+}
+
+extension InboxEntryQueryProperty
+    on QueryBuilder<InboxEntry, InboxEntry, QQueryProperty> {
+  QueryBuilder<InboxEntry, int, QQueryOperations> idProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'id');
+    });
+  }
+
+  QueryBuilder<InboxEntry, bool, QQueryOperations> archivedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'archived');
+    });
+  }
+
+  QueryBuilder<InboxEntry, bool, QQueryOperations> completedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'completed');
+    });
+  }
+
+  QueryBuilder<InboxEntry, DateTime, QQueryOperations> createdAtProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'createdAt');
+    });
+  }
+
+  QueryBuilder<InboxEntry, DateTime?, QQueryOperations> scheduledForProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'scheduledFor');
+    });
+  }
+
+  QueryBuilder<InboxEntry, String, QQueryOperations> textProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'text');
+    });
+  }
+
+  QueryBuilder<InboxEntry, bool, QQueryOperations> trashedProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'trashed');
+    });
+  }
+}
