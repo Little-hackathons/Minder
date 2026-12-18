@@ -112,8 +112,9 @@ keyPassword=...
 
 ---
 
-## Шрифты и авторы
+## Лицензия и авторы
 
+- Код проекта распространяется под лицензией [MIT](LICENSE).
 - Исходный проект Minder — [VasinAlexander](https://github.com/VasinAlexander).
 - Версия для Windows, раздел «Входящие» и обновление 1.2.0 — [DatskiDa](https://github.com/DatskiDa).
 - В оформлении используется свободный шрифт **Onest** (лицензия SIL OFL 1.1, см. [assets/fonts/OFL.txt](assets/fonts/OFL.txt)).
