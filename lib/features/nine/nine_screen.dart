@@ -32,6 +32,50 @@ class NineScreen extends ConsumerWidget {
       duration: (t) => t.durationSeconds,
     );
 
+    if (wideLayout(context)) {
+      return MinderScaffold(
+          header: DetailHeader(title: l10n.nineTitle),
+          body: ListView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 28),
+              children: [
+                Row(children: [
+                  Expanded(
+                      child: Text(
+                          things.isEmpty
+                              ? l10n.nineEmptyHint
+                              : l10n.listRemaining(l10n.duration(remaining)),
+                          style: const TextStyle(fontSize: 16))),
+                  if (things.isNotEmpty)
+                    Text(l10n.homeNineCompleted(done, things.length),
+                        style: const TextStyle(
+                            fontSize: 14, color: AppColors.grey)),
+                  const SizedBox(width: 16),
+                  FilledButton.tonal(
+                      onPressed:
+                          done == 0 ? null : () => _finishDay(context, ref),
+                      child: Text(l10n.nineFinishDay)),
+                ]),
+                const SizedBox(height: 12),
+                TweenAnimationBuilder<double>(
+                    duration: motionTime(context, 320),
+                    curve: Curves.easeOutCubic,
+                    tween:
+                        Tween(end: things.isEmpty ? 0.0 : done / things.length),
+                    builder: (_, value, child) => LinearProgressIndicator(
+                        value: value,
+                        minHeight: 4,
+                        borderRadius: BorderRadius.circular(4),
+                        backgroundColor: Colors.white10)),
+                for (final size in NineSize.values) ...[
+                  const SizedBox(height: 18),
+                  _Section(
+                      size: size,
+                      all: things,
+                      things: things.where((t) => t.size == size).toList()
+                        ..sort((a, b) => a.position.compareTo(b.position))),
+                ],
+              ]));
+    }
     return MinderScaffold(
       header: DetailHeader(title: l10n.nineTitle),
       body: ListView(
@@ -168,6 +212,65 @@ class _Section extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final free = size.slots - things.length;
+    if (wideLayout(context)) {
+      return Material(
+          color: AppColors.block,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Column(children: [
+                Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Row(children: [
+                      Text(_title(l10n),
+                          style: const TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.w600)),
+                      const SizedBox(width: 12),
+                      Text('${things.length}/${size.slots}',
+                          style: const TextStyle(
+                              fontSize: 14, color: AppColors.grey)),
+                      const Spacer(),
+                      if (free > 0)
+                        TextButton.icon(
+                            onPressed: () =>
+                                addNineThing(context, ref, all, size),
+                            icon: const Icon(Icons.add_rounded, size: 18),
+                            label: Text(l10n.nineAdd,
+                                style: const TextStyle(fontSize: 14)))
+                      else
+                        const SizedBox(height: 46),
+                    ])),
+                for (final t in things)
+                  ListTile(
+                      key: ValueKey(t.uid),
+                      dense: true,
+                      onTap: () => _edit(context, ref, t),
+                      contentPadding:
+                          const EdgeInsets.only(left: 10, right: 24),
+                      leading: Checkbox(
+                          value: t.isCompleted,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(6)),
+                          onChanged: (value) => ref
+                              .read(nineRepositoryProvider)
+                              .setDone(t.uid, value!)),
+                      title: AnimatedDefaultTextStyle(
+                          duration: motionTime(context, 160),
+                          style: context.text.body.copyWith(
+                              fontSize: 16,
+                              color: t.isCompleted
+                                  ? AppColors.grey
+                                  : AppColors.white,
+                              decoration: t.isCompleted
+                                  ? TextDecoration.lineThrough
+                                  : TextDecoration.none),
+                          child: Text(t.title)),
+                      trailing: Text(l10n.duration(t.durationSeconds),
+                          style: const TextStyle(
+                              fontSize: 14, color: AppColors.grey))),
+              ])));
+    }
     final last = size == NineSize.values.last;
     return Padding(
       // 6 px to the next section, as in Figma 248:2394.
