@@ -145,5 +145,20 @@
   "nineFinishMessage": "All done items will be deleted. This can't be undone",
   "nineFinishConfirm": "Finish",
   "nineAdd": "Add a thing",
-  "settingsLanguage": "Language"
+  "settingsLanguage": "Language",
+  "inbox": "Inbox",
+  "quickNote": "Quick capture",
+  "noteHint": "Capture a thought or task",
+  "review": "Review inbox",
+  "skipNote": "Skip",
+  "planDate": "Schedule",
+  "plannedNotes": "Scheduled",
+  "ideasArchive": "Ideas archive",
+  "noteTrash": "Trash",
+  "restoreNote": "Return to inbox",
+  "emptyNotes": "Nothing here yet",
+  "noteError": "Could not save. Please try again.",
+  "noteSaved": "Saved to inbox",
+  "noteToday": "Today",
+  "noteEdit": "Edit note"
 }

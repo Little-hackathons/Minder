@@ -1,4 +1,6 @@
 import 'package:flutter/services.dart';
+import 'package:minder/features/inbox.dart';
+import 'package:minder/data/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -13,13 +15,29 @@ import 'package:minder/shared/widgets/minder_sheet.dart';
 
 /// Wraps every route: the current screen plus the floating bottom
 /// navigation on top-level screens.
-class MainShell extends ConsumerWidget {
+class MainShell extends ConsumerStatefulWidget {
   const MainShell({super.key, required this.child});
 
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MainShell> createState() => _MainShellState();
+}
+
+class _MainShellState extends ConsumerState<MainShell> {
+  bool capturing = false;
+  Future<void> capture() async {
+    if (capturing) return;
+    capturing = true;
+    try {
+      await quickCapture(context, ref);
+    } finally {
+      capturing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final location = GoRouterState.of(context).uri.path;
     final tab = NavTab.fromLocation(location);
     // The bar is shown on the four top-level screens and, as in the design,
@@ -33,9 +51,9 @@ class MainShell extends ConsumerWidget {
     final wide = wideLayout(context);
     return CallbackShortcuts(
         bindings: {
-          if (wide && showNav)
+          if (wide)
             const SingleActivator(LogicalKeyboardKey.keyN, control: true): () =>
-                showNewElementSheet(context, ref),
+                capture(),
         },
         child: Stack(
           children: [
@@ -51,7 +69,7 @@ class MainShell extends ConsumerWidget {
                   child: ConstrainedBox(
                 constraints:
                     BoxConstraints(maxWidth: wide ? 1220 : double.infinity),
-                child: RepaintBoundary(child: child),
+                child: RepaintBoundary(child: widget.child),
               )),
             ),
             if (wide)
@@ -62,7 +80,14 @@ class MainShell extends ConsumerWidget {
                   width: 216,
                   child: _Sidebar(
                       location: location,
-                      onCreate: () => showNewElementSheet(context, ref))),
+                      onCreate: capture,
+                      onTools: () => showNewElementSheet(context, ref),
+                      count: ref
+                              .watch(entriesProvider)
+                              .valueOrNull
+                              ?.where(pending)
+                              .length ??
+                          0)),
 
             if (showNav && !wide)
               Positioned(
@@ -95,6 +120,17 @@ Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
     title: context.l10n.newElementTitle,
     children: [
       SheetOption(
+          icon: const Icon(Icons.edit_note),
+          label: context.l10n.quickNote,
+          onTap: () => then(() => quickCapture(context, ref))),
+      SheetOption(
+          icon: const Icon(Icons.inbox_outlined),
+          label: context.l10n.inbox,
+          onTap: () {
+            popSheet<void>(context);
+            context.push('/inbox');
+          }),
+      SheetOption(
         icon: const AppIcon(
           AppIcons.sheetList,
           size: 31,
@@ -126,7 +162,13 @@ Future<void> showNewElementSheet(BuildContext context, WidgetRef ref) {
 }
 
 class _Sidebar extends StatelessWidget {
-  const _Sidebar({required this.location, required this.onCreate});
+  const _Sidebar(
+      {required this.location,
+      required this.onCreate,
+      required this.onTools,
+      required this.count});
+  final VoidCallback onTools;
+  final int count;
   final String location;
   final VoidCallback onCreate;
 
@@ -180,6 +222,12 @@ class _Sidebar extends StatelessWidget {
             label: Text(labels.navCreate),
           ),
           const SizedBox(height: 22),
+          destination('/inbox', '${labels.inbox}  $count',
+              const Icon(Icons.inbox_outlined, size: 21)),
+          destination('/today', labels.noteToday,
+              const Icon(Icons.today_outlined, size: 21)),
+          destination('/scheduled', labels.plannedNotes,
+              const Icon(Icons.event_outlined, size: 21)),
           for (final tab in NavTab.values)
             destination(
                 tab.path,
@@ -193,6 +241,14 @@ class _Sidebar extends StatelessWidget {
           destination('/home/nine', labels.homeNine,
               const Icon(Icons.grid_view_rounded, size: 21)),
           const Divider(height: 36),
+          destination('/archive', labels.ideasArchive,
+              const Icon(Icons.inventory_2_outlined, size: 21)),
+          destination('/trash', labels.noteTrash,
+              const Icon(Icons.delete_outline, size: 21)),
+          ListTile(
+              onTap: onTools,
+              leading: const Icon(Icons.add_box_outlined),
+              title: Text(labels.newElementTitle)),
           destination('/settings', labels.settingsTitle,
               const Icon(Icons.settings_outlined, size: 21)),
         ],

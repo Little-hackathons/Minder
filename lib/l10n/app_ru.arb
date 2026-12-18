@@ -209,5 +209,20 @@
   "nineFinishMessage": "Будут удалены все выполненные задачи. Это действие нельзя отменить",
   "nineFinishConfirm": "Завершить",
   "nineAdd": "Добавить дело",
-  "settingsLanguage": "Язык"
+  "settingsLanguage": "Язык",
+  "inbox": "Входящие",
+  "quickNote": "Быстрая запись",
+  "noteHint": "Запишите мысль или задачу",
+  "review": "Разобрать входящие",
+  "skipNote": "Пропустить",
+  "planDate": "Запланировать",
+  "plannedNotes": "Запланировано",
+  "ideasArchive": "Архив идей",
+  "noteTrash": "Корзина",
+  "restoreNote": "Во входящие",
+  "emptyNotes": "Здесь пока пусто",
+  "noteError": "Не удалось сохранить. Попробуйте ещё раз.",
+  "noteSaved": "Запись во входящих",
+  "noteToday": "Сегодня",
+  "noteEdit": "Изменить запись"
 }

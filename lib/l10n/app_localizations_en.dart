@@ -465,4 +465,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Language';
+
+  @override
+  String get inbox => 'Inbox';
+
+  @override
+  String get quickNote => 'Quick capture';
+
+  @override
+  String get noteHint => 'Capture a thought or task';
+
+  @override
+  String get review => 'Review inbox';
+
+  @override
+  String get skipNote => 'Skip';
+
+  @override
+  String get planDate => 'Schedule';
+
+  @override
+  String get plannedNotes => 'Scheduled';
+
+  @override
+  String get ideasArchive => 'Ideas archive';
+
+  @override
+  String get noteTrash => 'Trash';
+
+  @override
+  String get restoreNote => 'Return to inbox';
+
+  @override
+  String get emptyNotes => 'Nothing here yet';
+
+  @override
+  String get noteError => 'Could not save. Please try again.';
+
+  @override
+  String get noteSaved => 'Saved to inbox';
+
+  @override
+  String get noteToday => 'Today';
+
+  @override
+  String get noteEdit => 'Edit note';
 }

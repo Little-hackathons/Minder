@@ -466,4 +466,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get settingsLanguage => 'Язык';
+
+  @override
+  String get inbox => 'Входящие';
+
+  @override
+  String get quickNote => 'Быстрая запись';
+
+  @override
+  String get noteHint => 'Запишите мысль или задачу';
+
+  @override
+  String get review => 'Разобрать входящие';
+
+  @override
+  String get skipNote => 'Пропустить';
+
+  @override
+  String get planDate => 'Запланировать';
+
+  @override
+  String get plannedNotes => 'Запланировано';
+
+  @override
+  String get ideasArchive => 'Архив идей';
+
+  @override
+  String get noteTrash => 'Корзина';
+
+  @override
+  String get restoreNote => 'Во входящие';
+
+  @override
+  String get emptyNotes => 'Здесь пока пусто';
+
+  @override
+  String get noteError => 'Не удалось сохранить. Попробуйте ещё раз.';
+
+  @override
+  String get noteSaved => 'Запись во входящих';
+
+  @override
+  String get noteToday => 'Сегодня';
+
+  @override
+  String get noteEdit => 'Изменить запись';
 }

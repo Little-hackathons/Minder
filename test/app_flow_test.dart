@@ -16,6 +16,57 @@ import 'helpers.dart';
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('Quick capture, review and restore on desktop', (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    setViewport(tester, 1280, height: 800);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: testOverrides(isar, DateTime(2026, 11, 6, 9)),
+        child: MaterialApp.router(
+          theme: AppTheme.dark(),
+          locale: const Locale('ru'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          routerConfig: router,
+        ),
+      ),
+    );
+
+    router.go('/home');
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Создать'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Тестовая запись');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Входящие  ').first);
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Тестовая запись'), findsOneWidget);
+    await tester.tap(find.text('Разобрать входящие'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Удалить'));
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Тестовая запись'), findsNothing);
+    router.go('/trash');
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Тестовая запись'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Во входящие'));
+    await settleIsar(tester);
+    router.go('/inbox');
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Тестовая запись'), findsOneWidget);
+    router.go('/home');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('Desktop dashboard and navigation adapt to window size',
       (tester) async {
     final isar = (await tester.runAsync(openTestIsar))!;

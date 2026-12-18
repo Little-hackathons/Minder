@@ -973,6 +973,96 @@ abstract class AppLocalizations {
   /// In ru, this message translates to:
   /// **'Язык'**
   String get settingsLanguage;
+
+  /// No description provided for @inbox.
+  ///
+  /// In ru, this message translates to:
+  /// **'Входящие'**
+  String get inbox;
+
+  /// No description provided for @quickNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Быстрая запись'**
+  String get quickNote;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запишите мысль или задачу'**
+  String get noteHint;
+
+  /// No description provided for @review.
+  ///
+  /// In ru, this message translates to:
+  /// **'Разобрать входящие'**
+  String get review;
+
+  /// No description provided for @skipNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Пропустить'**
+  String get skipNote;
+
+  /// No description provided for @planDate.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запланировать'**
+  String get planDate;
+
+  /// No description provided for @plannedNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запланировано'**
+  String get plannedNotes;
+
+  /// No description provided for @ideasArchive.
+  ///
+  /// In ru, this message translates to:
+  /// **'Архив идей'**
+  String get ideasArchive;
+
+  /// No description provided for @noteTrash.
+  ///
+  /// In ru, this message translates to:
+  /// **'Корзина'**
+  String get noteTrash;
+
+  /// No description provided for @restoreNote.
+  ///
+  /// In ru, this message translates to:
+  /// **'Во входящие'**
+  String get restoreNote;
+
+  /// No description provided for @emptyNotes.
+  ///
+  /// In ru, this message translates to:
+  /// **'Здесь пока пусто'**
+  String get emptyNotes;
+
+  /// No description provided for @noteError.
+  ///
+  /// In ru, this message translates to:
+  /// **'Не удалось сохранить. Попробуйте ещё раз.'**
+  String get noteError;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In ru, this message translates to:
+  /// **'Запись во входящих'**
+  String get noteSaved;
+
+  /// No description provided for @noteToday.
+  ///
+  /// In ru, this message translates to:
+  /// **'Сегодня'**
+  String get noteToday;
+
+  /// No description provided for @noteEdit.
+  ///
+  /// In ru, this message translates to:
+  /// **'Изменить запись'**
+  String get noteEdit;
 }
 
 class _AppLocalizationsDelegate

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/features/inbox.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
 import 'package:minder/features/nine/nine_screen.dart';
@@ -20,6 +21,11 @@ final router = GoRouter(
     ShellRoute(
       builder: (context, state, child) => MainShell(child: child),
       routes: [
+        for (final folder in Folder.values)
+          GoRoute(
+              path: '/${folder.name}',
+              builder: (context, state) =>
+                  InboxScreen(key: ValueKey(folder), folder: folder)),
         GoRoute(
           path: '/home',
           pageBuilder: (c, s) => _tab(NavTab.home, const HomeScreen()),
