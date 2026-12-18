@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
@@ -23,6 +24,23 @@ class EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const grey = AppColors.grey;
+    if (wideLayout(context)) {
+      return Center(
+          child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                AppIcon(icon, size: 46, color: grey),
+                const SizedBox(height: 20),
+                Text(title,
+                    style: context.text.titleScreen.copyWith(fontSize: 21)),
+                const SizedBox(height: 18),
+                FilledButton.tonalIcon(
+                    onPressed: onAdd,
+                    icon: const Icon(Icons.add_rounded, size: 19),
+                    label: Text(addTooltip ?? hint,
+                        style: const TextStyle(fontSize: 15))),
+              ])));
+    }
     return Center(
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
