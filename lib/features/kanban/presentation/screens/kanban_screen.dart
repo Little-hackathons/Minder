@@ -10,7 +10,6 @@ import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
 import 'package:minder/shared/widgets/app_icon.dart';
 import 'package:minder/shared/widgets/empty_state.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
 import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/shared/widgets/screen_header.dart';
 
@@ -42,9 +41,9 @@ class KanbanScreen extends ConsumerWidget {
         padding: wideLayout(context)
             ? const EdgeInsets.fromLTRB(24, 8, 24, 24)
             : EdgeInsets.fromLTRB(
-                AppSpacing.screenEdge,
-                AppSpacing.blockGap,
-                AppSpacing.screenEdge,
+                16,
+                12,
+                16,
                 MinderScaffold.navInset(context),
               ),
         gridDelegate: wideLayout(context)
@@ -55,9 +54,9 @@ class KanbanScreen extends ConsumerWidget {
                 mainAxisSpacing: 16)
             : const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: AppSpacing.blockGap,
-                mainAxisSpacing: AppSpacing.blockGap,
-                childAspectRatio: 189 / 162,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                mainAxisExtent: 134,
               ),
         itemCount: boards.length,
         itemBuilder: (context, i) {
@@ -102,92 +101,36 @@ class _BoardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = label.color;
-    if (wideLayout(context)) {
-      return Material(
-          color: AppColors.block,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-              onTap: onTap,
-              child: Padding(
-                  padding: const EdgeInsets.all(18),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
+
+    return Material(
+        color: AppColors.block,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+            onTap: onTap,
+            child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                          child: Text(board.title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.w600))),
+                      Row(children: [
+                        Icon(Icons.circle, size: 9, color: color),
+                        const SizedBox(width: 8),
                         Expanded(
-                            child: Text(board.title,
-                                maxLines: 2,
+                            child: Text(label.label(context.l10n),
+                                maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: 17,
-                                    fontWeight: FontWeight.w600))),
-                        Row(children: [
-                          Icon(Icons.circle, size: 9, color: color),
-                          const SizedBox(width: 8),
-                          Expanded(
-                              child: Text(label.label(context.l10n),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                      fontSize: 14, color: AppColors.grey))),
-                          const Icon(Icons.chevron_right_rounded,
-                              size: 18, color: AppColors.grey),
-                        ]),
-                      ]))));
-    }
-    return MinderBlock(
-      onTap: onTap,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(height: 9, color: color),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(22, 20, 14, 0),
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: board.title),
-                    const WidgetSpan(
-                      alignment: PlaceholderAlignment.middle,
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 8),
-                        child: AppIcon(
-                          AppIcons.chevronRight,
-                          size: 12,
-                          color: AppColors.grey,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: context.text.titleObject,
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(21, 0, 21, 18),
-            child: Container(
-              height: 32,
-              decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(AppRadius.card),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              alignment: Alignment.center,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  label.label(context.l10n),
-                  style: context.text.body.copyWith(color: AppColors.block),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+                                    fontSize: 14, color: AppColors.grey))),
+                        const Icon(Icons.chevron_right_rounded,
+                            size: 18, color: AppColors.grey),
+                      ]),
+                    ]))));
   }
 }
