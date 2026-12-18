@@ -5,11 +5,11 @@ import 'package:minder/app/router.dart';
 import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/matrix_repository.dart';
-import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
+import 'package:minder/features/eisenhower/quadrant_screen.dart';
 import 'package:minder/l10n/l10n.dart';
 
-import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
+import 'package:minder/features/checklists/checklists_screen.dart';
+import 'package:minder/features/kanban/kanban_screen.dart';
 import 'helpers.dart';
 
 /// Flows through the real router: a tab navigator inside the root one, as

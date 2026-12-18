@@ -4,11 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:minder/data/kanban_repository.dart';
 import 'package:minder/data/providers.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_board_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_card_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
+import 'package:minder/features/kanban/kanban_board_screen.dart';
+import 'package:minder/features/kanban/kanban_card_screen.dart';
+import 'package:minder/features/kanban/kanban_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/linked_text.dart';
+import 'package:minder/shared/ui/linked_text.dart';
 
 import 'helpers.dart';
 

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
 
 /// Field with the lime outline and a clock icon on the right (Figma
 /// 248:2382). Shows [value] or the grey [hint]; tapping calls [onTap].

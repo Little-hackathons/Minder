@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:minder/features/inbox.dart';
+import 'package:minder/features/inbox/inbox_screen.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
 import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/features/settings/settings_screen.dart';
-import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
-import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_board_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_card_screen.dart';
+import 'package:minder/features/checklists/checklists_screen.dart';
+import 'package:minder/features/checklists/checklist_detail_screen.dart';
+import 'package:minder/features/kanban/kanban_screen.dart';
+import 'package:minder/features/kanban/kanban_board_screen.dart';
+import 'package:minder/features/kanban/kanban_card_screen.dart';
 import 'package:minder/core/logic/matrix_logic.dart';
-import 'package:minder/features/eisenhower/presentation/screens/eisenhower_screen.dart';
-import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
-import 'package:minder/shared/widgets/bottom_nav.dart';
-import 'package:minder/shared/widgets/main_shell.dart';
+import 'package:minder/features/eisenhower/eisenhower_screen.dart';
+import 'package:minder/features/eisenhower/quadrant_screen.dart';
+import 'package:minder/shared/layout/bottom_nav.dart';
+import 'package:minder/shared/layout/main_shell.dart';
 
 final router = GoRouter(
   initialLocation: '/home',

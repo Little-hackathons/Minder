@@ -11,12 +11,12 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/kanban/kanban_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/linked_text.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/linked_text.dart';
+import 'package:minder/shared/ui/minder_block.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 
 /// Card editor (Figma 177:329): title, priority, deadline and description.
 /// Saves on its own: text shortly after typing stops, the rest at once.

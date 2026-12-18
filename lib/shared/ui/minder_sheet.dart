@@ -1,7 +1,7 @@
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/ui/minder_block.dart';
 
 /// Closes a sheet opened with [showMinderSheet] and returns [result].
 ///

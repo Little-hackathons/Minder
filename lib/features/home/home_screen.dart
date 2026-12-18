@@ -7,15 +7,15 @@ import 'package:intl/intl.dart';
 import 'package:minder/core/logic/kanban_logic.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/data/actions.dart';
+import 'package:minder/data/create_flows.dart';
 import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/features/home/day_landscape.dart';
-import 'package:minder/features/inbox.dart';
+import 'package:minder/features/inbox/inbox_screen.dart';
 import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 
 const _secondary = TextStyle(color: AppColors.grey, fontSize: 14);
 

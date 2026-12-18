@@ -7,8 +7,8 @@ import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/features/eisenhower/matrix_ui.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// Stack quadrants on phones so titles and task previews can wrap.
 class EisenhowerScreen extends ConsumerWidget {

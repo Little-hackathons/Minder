@@ -3,19 +3,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/data/actions.dart';
+import 'package:minder/data/create_flows.dart';
 import 'package:minder/data/lists_repository.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/features/checklists/list_dialogs.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/action_panel.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/empty_state.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/ui/action_panel.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/empty_state.dart';
+import 'package:minder/shared/ui/minder_block.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// «Списки» (Figma 37:1227, empty 247:2076).
 class ChecklistsScreen extends ConsumerStatefulWidget {

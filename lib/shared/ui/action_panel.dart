@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/ui/app_icon.dart';
 
 /// One action of an [ActionPanel].
 class PanelAction {

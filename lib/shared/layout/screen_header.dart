@@ -1,9 +1,8 @@
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/settings_button.dart';
 
 /// Header of a top-level screen: logo, title, optional subtitle (the date on
 /// the home screen) and the settings button.
@@ -101,4 +100,15 @@ class DetailHeader extends StatelessWidget {
       context.go('/home');
     }
   }
+}
+
+class SettingsButton extends StatelessWidget {
+  const SettingsButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+        tooltip: context.l10n.settingsTitle,
+        onPressed: () => context.push('/settings'),
+        icon: const Icon(Icons.settings_outlined),
+      );
 }

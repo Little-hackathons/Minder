@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/data/settings_repository.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// Settings: the interface language. Not drawn in Figma; built from the
 /// section tab and segmented control of the card screen.

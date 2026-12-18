@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_block.dart';
 
 /// 22×22 checkbox from the design: grey outline, lime outline with a tick
 /// when checked. [checkedColor] recolours the checked state (matrix

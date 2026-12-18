@@ -10,11 +10,11 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/kanban/kanban_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_block.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// A board (Figma 177:157): three fixed columns that page horizontally with
 /// the next one peeking in. Cards are dragged after a long press, between

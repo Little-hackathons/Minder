@@ -7,9 +7,9 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/nine/nine_dialogs.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_sheet.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/ui/minder_sheet.dart';
 
 extension QuadrantL10n on Quadrant {
   /// «Важно\nСрочно» (cards on the matrix screen).

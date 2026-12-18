@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lottie/lottie.dart';
-import 'package:minder/shared/widgets/splash_animation.dart';
+import 'package:minder/shared/layout/splash_animation.dart';
 
 void main() {
   late LottieComposition composition;

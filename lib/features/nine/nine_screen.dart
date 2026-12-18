@@ -7,9 +7,9 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/nine/nine_dialogs.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// «Девять дел», the 1-3-5 rule (Figma 89:201, empty 248:2394): progress,
 /// one big, three medium and five small slots, and «Завершить день».

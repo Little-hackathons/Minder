@@ -1,9 +1,9 @@
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/ui/app_icon.dart';
 
 /// Top-level destinations of the bottom navigation, left to right.
 enum NavTab {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
+import 'package:minder/shared/ui/app_icon.dart';
 
 /// Square 54×54 button with an icon: the lime «+» next to a text field or
 /// the dark clock button.

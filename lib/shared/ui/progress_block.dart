@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
+import 'package:minder/shared/ui/minder_block.dart';
 
 /// «Блок прогресса»: header with the remaining time, «N из M …», percent
 /// and a progress bar.

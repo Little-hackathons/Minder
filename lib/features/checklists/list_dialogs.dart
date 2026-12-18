@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/time_fields.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/ui/time_fields.dart';
 
 /// «Время пункта» (Figma 248:2372): a duration for the next new item.
 /// Returns seconds (0 = no time) or null when cancelled.

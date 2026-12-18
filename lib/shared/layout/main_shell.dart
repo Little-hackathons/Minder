@@ -1,17 +1,17 @@
 import 'package:flutter/services.dart';
-import 'package:minder/features/inbox.dart';
+import 'package:minder/features/inbox/inbox_screen.dart';
 import 'package:minder/data/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:minder/data/actions.dart';
+import 'package:minder/data/create_flows.dart';
 import 'package:minder/features/eisenhower/matrix_ui.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/bottom_nav.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/minder_sheet.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/layout/bottom_nav.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/ui/minder_sheet.dart';
 
 /// Wraps every route: the current screen plus the floating bottom
 /// navigation on top-level screens.

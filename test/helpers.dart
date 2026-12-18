@@ -10,7 +10,7 @@ import 'package:minder/core/database/database_service.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/design_scale.dart';
+import 'package:minder/shared/ui/design_scale.dart';
 
 /// Loads the real Onest fonts: the default test font draws every glyph as a
 /// full-width box, which would make every overflow check meaningless.

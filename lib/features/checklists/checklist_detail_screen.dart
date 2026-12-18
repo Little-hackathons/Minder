@@ -8,13 +8,13 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/checklists/list_dialogs.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/progress_block.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
-import 'package:minder/shared/widgets/task_row.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/ui/progress_block.dart';
+import 'package:minder/shared/layout/screen_header.dart';
+import 'package:minder/shared/ui/task_row.dart';
 
 /// A list with its items (Figma 134:421).
 class ChecklistDetailScreen extends ConsumerStatefulWidget {

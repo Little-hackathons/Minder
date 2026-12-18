@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minder/shared/widgets/linked_text.dart';
+import 'package:minder/shared/ui/linked_text.dart';
 
 void main() {
   List<String> links(String text) =>

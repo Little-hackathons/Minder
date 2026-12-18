@@ -4,10 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:isar/isar.dart';
 import 'package:minder/core/logic/time_window.dart';
 import 'package:minder/data/lists_repository.dart';
-import 'package:minder/features/checklists/presentation/screens/checklist_detail_screen.dart';
-import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
+import 'package:minder/features/checklists/checklist_detail_screen.dart';
+import 'package:minder/features/checklists/checklists_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/task_row.dart';
+import 'package:minder/shared/ui/task_row.dart';
 
 import 'helpers.dart';
 

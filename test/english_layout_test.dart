@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/data/matrix_repository.dart';
-import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
-import 'package:minder/features/eisenhower/presentation/screens/eisenhower_screen.dart';
-import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
+import 'package:minder/features/checklists/checklists_screen.dart';
+import 'package:minder/features/eisenhower/eisenhower_screen.dart';
+import 'package:minder/features/eisenhower/quadrant_screen.dart';
 import 'package:minder/features/home/home_screen.dart';
-import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
+import 'package:minder/features/kanban/kanban_screen.dart';
 import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/features/settings/settings_screen.dart';
 

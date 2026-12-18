@@ -3,7 +3,7 @@ import 'package:isar/isar.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/features/inbox.dart';
+import 'package:minder/features/inbox/inbox_screen.dart';
 import 'helpers.dart';
 
 void main() {

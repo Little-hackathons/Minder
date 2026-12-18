@@ -3,15 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/core/logic/kanban_logic.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/data/actions.dart';
+import 'package:minder/data/create_flows.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/features/kanban/kanban_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/empty_state.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/empty_state.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
 
 /// Boards (Figma 47:1626, empty 247:2196): a two-column grid of tiles whose
 /// strip and label show the board's state.

@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/time_fields.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/ui/time_fields.dart';
 
 extension NineSizeL10n on NineSize {
   String label(AppLocalizations l10n) => switch (this) {

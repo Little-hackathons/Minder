@@ -4,8 +4,8 @@ import 'package:isar/isar.dart';
 import 'package:minder/core/logic/matrix_logic.dart';
 import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/features/eisenhower/matrix_ui.dart';
-import 'package:minder/features/eisenhower/presentation/screens/eisenhower_screen.dart';
-import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
+import 'package:minder/features/eisenhower/eisenhower_screen.dart';
+import 'package:minder/features/eisenhower/quadrant_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
 
 import 'helpers.dart';

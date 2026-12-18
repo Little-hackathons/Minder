@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
 import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();

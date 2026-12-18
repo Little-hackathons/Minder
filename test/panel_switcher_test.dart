@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:minder/shared/widgets/action_panel.dart';
+import 'package:minder/shared/ui/action_panel.dart';
 
 Widget _switcher(bool open) => MaterialApp(
       home: Scaffold(

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minder/core/theme/app_theme.dart';
-import 'package:minder/shared/widgets/bottom_nav.dart';
-import 'package:minder/shared/widgets/minder_block.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
+import 'package:minder/shared/layout/bottom_nav.dart';
+import 'package:minder/shared/ui/minder_block.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
 
 import 'helpers.dart';
 

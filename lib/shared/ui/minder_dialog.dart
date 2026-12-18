@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
+import 'package:minder/shared/ui/minder_buttons.dart';
 
 /// Spacing of a [MinderDialog], measured on its Figma frame. Action buttons
 /// carry 16 px of side padding, so the gaps here are the design's gaps

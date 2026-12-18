@@ -8,11 +8,11 @@ import 'package:minder/data/providers.dart';
 import 'package:minder/features/eisenhower/matrix_ui.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/action_panel.dart';
-import 'package:minder/shared/widgets/app_icon.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
-import 'package:minder/shared/widgets/task_row.dart';
+import 'package:minder/shared/ui/action_panel.dart';
+import 'package:minder/shared/ui/app_icon.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
+import 'package:minder/shared/ui/task_row.dart';
 
 /// One quadrant with its tasks (Figma 224:164): back, title, advice in the
 /// quadrant colour, «+», and the task list. Tasks sent to «Девять дел» show

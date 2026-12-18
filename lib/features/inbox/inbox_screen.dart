@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:minder/core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:isar/isar.dart';
 import 'package:minder/core/logic/matrix_logic.dart';
+import 'package:minder/core/theme/app_theme.dart';
+import 'package:minder/data/inbox_repository.dart';
 import 'package:minder/data/kanban_repository.dart';
 import 'package:minder/data/lists_repository.dart';
 import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/data/providers.dart';
+import 'package:minder/features/inbox/quick_capture.dart';
 import 'package:minder/features/nine/nine_dialogs.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/minder_dialog.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
-import 'package:minder/shared/widgets/screen_header.dart';
+import 'package:minder/shared/ui/minder_dialog.dart';
+import 'package:minder/shared/layout/minder_scaffold.dart';
+import 'package:minder/shared/layout/screen_header.dart';
+
+export 'package:minder/features/inbox/quick_capture.dart';
 
 enum Folder {
   inbox,
@@ -36,54 +39,6 @@ enum Folder {
     return this == scheduled ||
         (this == today && DateUtils.isSameDay(e.scheduledFor, now));
   }
-}
-
-Future<void> quickCapture(BuildContext context, WidgetRef ref,
-    {InboxEntry? edit}) async {
-  final l = context.l10n;
-  final db = ref.read(isarProvider);
-  String draft = edit?.text ?? '';
-  while (context.mounted) {
-    final value = await showTextInputDialog(context,
-        title: edit == null ? l.quickNote : l.noteEdit,
-        hint: l.noteHint,
-        confirmLabel: l.commonSave,
-        initialValue: draft);
-    if (value == null) return;
-    draft = value;
-    try {
-      if (edit == null) {
-        await captureEntry(db, value);
-      } else {
-        await changeEntry(db, edit, (e) => e.text = value);
-      }
-      if (context.mounted && edit == null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: Text(l.noteSaved),
-            action: SnackBarAction(
-                label: l.inbox,
-                onPressed: () {
-                  if (context.mounted) context.go('/inbox');
-                })));
-      }
-      return;
-    } catch (_) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(l.noteError)));
-      }
-    }
-  }
-}
-
-Future<void> changeEntry(
-    Isar db, InboxEntry original, void Function(InboxEntry) update) async {
-  await db.writeTxn(() async {
-    final entry = await db.inboxEntrys.get(original.id);
-    if (entry == null) throw StateError('Missing entry');
-    update(entry);
-    await db.inboxEntrys.put(entry);
-  });
 }
 
 class InboxScreen extends ConsumerStatefulWidget {
