@@ -122,6 +122,20 @@ class DetailHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (wideLayout(context)) {
+      return Padding(
+          padding: const EdgeInsets.fromLTRB(16, 22, 24, 16),
+          child: Row(children: [
+            BackButton(onPressed: onBack ?? () => _defaultBack(context)),
+            const SizedBox(width: 8),
+            Expanded(
+                child: Text(title,
+                    style: context.text.titleScreen,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis)),
+            if (trailing != null) trailing!,
+          ]));
+    }
     return _HeaderPlate(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 0, 13, 14),

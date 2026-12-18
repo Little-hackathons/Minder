@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/core/theme/app_theme.dart';
 import 'package:minder/l10n/l10n.dart';
 import 'package:minder/shared/widgets/minder_buttons.dart';
@@ -72,6 +73,33 @@ class MinderDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (wideLayout(context)) {
+      return Dialog(
+          constraints: const BoxConstraints(maxWidth: 480),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+          child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(children: [
+                      Expanded(
+                          child: Text(title,
+                              style: context.text.titleScreen
+                                  .copyWith(fontSize: 20))),
+                      if (titleTrailing != null) titleTrailing!,
+                    ]),
+                    const SizedBox(height: 20),
+                    content,
+                    const SizedBox(height: 16),
+                    Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 8,
+                        children: actions),
+                  ])));
+    }
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(vertical: 24),
       child: Column(
