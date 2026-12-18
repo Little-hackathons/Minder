@@ -41,7 +41,7 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await settleIsar(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.textContaining('Входящие  ').first);
+    await tester.tap(find.byKey(const ValueKey('/inbox')));
     await settleIsar(tester);
     await tester.pumpAndSettle();
     expect(find.text('Тестовая запись'), findsOneWidget);

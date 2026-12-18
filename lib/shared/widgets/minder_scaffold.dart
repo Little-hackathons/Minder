@@ -4,6 +4,11 @@ import 'package:minder/core/theme/app_theme.dart';
 bool wideLayout(BuildContext context) =>
     MediaQuery.sizeOf(context).width >= 860;
 
+Duration motionTime(BuildContext context, int milliseconds) =>
+    MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Duration(milliseconds: milliseconds);
+
 class MinderBackground extends StatelessWidget {
   const MinderBackground({super.key, this.child});
 

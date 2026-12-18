@@ -190,85 +190,160 @@ class _Sidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labels = context.l10n;
-    Widget destination(String path, String title, Widget icon) {
+    final l = context.l10n;
+    final duration = motionTime(context, 160);
+    Widget destination(String path, String title, IconData icon) {
       final selected = location == path ||
           (path != '/home' && location.startsWith('$path/'));
-      return Padding(
-        padding: const EdgeInsets.only(bottom: 5),
-        child: ListTile(
-          selected: selected,
-          selectedColor: AppColors.primary,
-          selectedTileColor: AppColors.darkened,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          leading: icon,
-          title: Text(title, style: const TextStyle(fontSize: 15)),
-          onTap: () {
-            if (path == '/settings') {
-              if (!selected) context.push(path);
-            } else {
-              context.go(path);
-            }
-          },
+      final color = selected ? AppColors.primary : AppColors.white;
+      return Semantics(
+        selected: selected,
+        child: AnimatedContainer(
+          key: ValueKey(path),
+          duration: duration,
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(vertical: 1),
+          decoration: BoxDecoration(
+              color: selected ? AppColors.darkened : Colors.transparent,
+              borderRadius: BorderRadius.circular(10)),
+          child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () {
+                  if (path == '/settings') {
+                    if (!selected) context.push(path);
+                  } else {
+                    context.go(path);
+                  }
+                },
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 12, vertical: 10),
+                    child: Row(children: [
+                      Icon(icon,
+                          size: 19, color: selected ? color : AppColors.grey),
+                      const SizedBox(width: 12),
+                      Expanded(
+                          child: Text(title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                  fontSize: 14,
+                                  color: color,
+                                  fontWeight: FontWeight.w500))),
+                      if (path == '/inbox')
+                        AnimatedSwitcher(
+                            duration: duration,
+                            child: count == 0
+                                ? null
+                                : Text('$count',
+                                    key: ValueKey(count),
+                                    style: TextStyle(
+                                        fontSize: 13,
+                                        color: selected
+                                            ? color
+                                            : AppColors.grey))),
+                    ])),
+              )),
         ),
       );
     }
 
     return Material(
-      color: AppColors.block,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 26),
-        children: [
-          Row(children: [
-            ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Image.asset('assets/images/minder_logo.png', width: 36)),
-            const SizedBox(width: 12),
-            Text(labels.appTitle, style: context.text.titleScreen),
-          ]),
-          const SizedBox(height: 32),
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 46),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12))),
-            onPressed: onCreate,
-            icon: const Icon(Icons.add),
-            label: Text(labels.navCreate),
-          ),
-          const SizedBox(height: 22),
-          destination('/inbox', '${labels.inbox}  $count',
-              const Icon(Icons.inbox_outlined, size: 21)),
-          destination('/today', labels.noteToday,
-              const Icon(Icons.today_outlined, size: 21)),
-          destination('/scheduled', labels.plannedNotes,
-              const Icon(Icons.event_outlined, size: 21)),
-          for (final tab in NavTab.values)
-            destination(
-                tab.path,
-                tab.label(labels),
-                AppIcon(tab.icon,
-                    size: 22,
-                    color: NavTab.fromLocation(location) == tab &&
-                            location != '/home/nine'
-                        ? AppColors.primary
-                        : AppColors.grey)),
-          destination('/home/nine', labels.homeNine,
-              const Icon(Icons.grid_view_rounded, size: 21)),
-          const Divider(height: 36),
-          destination('/archive', labels.ideasArchive,
-              const Icon(Icons.inventory_2_outlined, size: 21)),
-          destination('/trash', labels.noteTrash,
-              const Icon(Icons.delete_outline, size: 21)),
-          ListTile(
-              onTap: onTools,
-              leading: const Icon(Icons.add_box_outlined),
-              title: Text(labels.newElementTitle)),
-          destination('/settings', labels.settingsTitle,
-              const Icon(Icons.settings_outlined, size: 21)),
-        ],
-      ),
-    );
+        color: AppColors.block,
+        child: LayoutBuilder(
+          builder: (context, box) => SingleChildScrollView(
+              primary: false,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: Column(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(children: [
+                          Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 24, 0, 22),
+                              child: Row(children: [
+                                ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.asset(
+                                        'assets/images/minder_logo.png',
+                                        width: 31)),
+                                const SizedBox(width: 11),
+                                Text(l.appTitle,
+                                    style: context.text.titleScreen.copyWith(
+                                        fontSize: 21,
+                                        fontWeight: FontWeight.w600)),
+                              ])),
+                          Row(children: [
+                            Expanded(
+                                child: Tooltip(
+                                    message: '${l.quickNote}  ·  Ctrl+N',
+                                    child: FilledButton(
+                                        style: FilledButton.styleFrom(
+                                            padding: EdgeInsets.zero,
+                                            shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(10))),
+                                        onPressed: onCreate,
+                                        child: Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              const Icon(Icons.add_rounded,
+                                                  size: 19),
+                                              const SizedBox(width: 6),
+                                              Text(l.navCreate,
+                                                  style: const TextStyle(
+                                                      fontSize: 15,
+                                                      fontWeight:
+                                                          FontWeight.w600)),
+                                            ])))),
+                            const SizedBox(width: 6),
+                            IconButton.filledTonal(
+                                onPressed: onTools,
+                                tooltip: l.newElementTitle,
+                                style: IconButton.styleFrom(
+                                    backgroundColor: AppColors.darkened,
+                                    foregroundColor: AppColors.primary,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(10))),
+                                icon: const Icon(Icons.expand_more_rounded)),
+                          ]),
+                          const SizedBox(height: 18),
+                          destination('/home', l.navHome, Icons.home_outlined),
+                          destination('/inbox', l.inbox, Icons.inbox_outlined),
+                          destination(
+                              '/today', l.noteToday, Icons.today_outlined),
+                          destination('/scheduled', l.plannedNotes,
+                              Icons.date_range_outlined),
+                          const Divider(
+                              height: 30,
+                              indent: 10,
+                              endIndent: 10,
+                              color: Colors.white10),
+                          destination(
+                              '/home/nine', l.homeNine, Icons.apps_rounded),
+                          destination('/checklists', l.navLists,
+                              Icons.checklist_rounded),
+                          destination('/kanban', l.navKanban,
+                              Icons.view_kanban_outlined),
+                          destination('/eisenhower', l.navMatrix,
+                              Icons.grid_view_rounded),
+                        ]),
+                        Column(children: [
+                          const SizedBox(height: 24),
+                          destination('/archive', l.ideasArchive,
+                              Icons.inventory_2_outlined),
+                          destination('/trash', l.noteTrash,
+                              Icons.delete_outline_rounded),
+                          destination('/settings', l.settingsTitle,
+                              Icons.settings_outlined),
+                          const SizedBox(height: 14),
+                        ]),
+                      ]))),
+        ));
   }
 }
