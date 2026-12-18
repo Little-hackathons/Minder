@@ -99,14 +99,15 @@ keyPassword=...
 
 - **Технологии:** Flutter 3.41, Dart 3.11, Riverpod, go_router, Isar, gen-l10n.
 - [lib/main.dart](lib/main.dart) — точка входа и инициализация локальной базы.
-- [lib/app/](lib/app/) — маршрутизация, тема и корневая конфигурация приложения.
-- [lib/core/](lib/core/) — бизнес-логика, тема оформления и системные утилиты (включая горячие клавиши Windows).
-- [lib/data/](lib/data/) — репозитории Isar, миграции и резервное копирование базы.
-- [lib/features/](lib/features/) — экраны и виджеты разделов: главная, входящие, девять дел, списки, матрица, канбан и настройки.
-- [lib/shared/](lib/shared/) — модели данных, общая оболочка навигации, диалоги и переиспользуемые виджеты.
+- [lib/app/](lib/app/) — корневой виджет `MinderApp` и маршрутизация (`go_router`).
+- [lib/core/](lib/core/) — база Isar и миграции, чистая доменная логика и тема оформления.
+- [lib/data/](lib/data/) — провайдеры Riverpod и репозитории по разделам (`inbox`, `nine`, `lists`, `matrix`, `kanban`, `settings`).
+- [lib/features/](lib/features/) — экраны и диалоги разделов в единой плоской структуре.
+- [lib/shared/](lib/shared/) — модели Isar (`models/`), каркас и навигация (`layout/`), дизайн-система (`ui/`).
 - [lib/l10n/](lib/l10n/) — локализация интерфейса (русский и английский).
 - [assets/](assets/) — иконки SVG, шрифт Onest и Lottie-анимация заставки.
 - [test/](test/) — модульные, виджетные и интеграционные тесты (`flutter test`).
+- [CONTRIBUTING.md](CONTRIBUTING.md) — памятка по архитектуре, миграциям Isar и локализации.
 - [.github/workflows/ci.yml](.github/workflows/ci.yml) — CI в GitHub Actions (`flutter analyze`, `flutter test`, сборка Windows).
 
 ---
