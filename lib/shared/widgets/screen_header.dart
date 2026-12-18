@@ -33,10 +33,12 @@ class _HeaderPlate extends StatelessWidget {
 /// Header of a top-level screen: logo, title, optional subtitle (the date on
 /// the home screen) and the settings button.
 class TopLevelHeader extends StatelessWidget {
-  const TopLevelHeader({super.key, required this.title, this.subtitle});
+  const TopLevelHeader(
+      {super.key, required this.title, this.subtitle, this.desktopAction});
 
   final String title;
   final String? subtitle;
+  final Widget? desktopAction;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,7 @@ class TopLevelHeader extends StatelessWidget {
           Expanded(
               child: Text(subtitle == null ? title : context.l10n.navHome,
                   style: context.text.titleScreen)),
+          if (desktopAction != null) desktopAction!,
           if (subtitle != null)
             Text(subtitle!,
                 style: context.text.body.copyWith(color: AppColors.grey)),

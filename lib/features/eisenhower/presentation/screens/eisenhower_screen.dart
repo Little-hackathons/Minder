@@ -86,7 +86,13 @@ class EisenhowerScreen extends ConsumerWidget {
 
       return MinderScaffold(
           background: false,
-          header: TopLevelHeader(title: l.matrixTitle),
+          header: TopLevelHeader(
+              title: l.matrixTitle,
+              desktopAction: FilledButton.tonalIcon(
+                  onPressed: () => MatrixFlows.createFromFab(context, ref),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l.newElementMatrixTask,
+                      style: const TextStyle(fontSize: 15)))),
           body: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
               children: [
@@ -104,13 +110,6 @@ class EisenhowerScreen extends ConsumerWidget {
                       ])),
                   const SizedBox(height: 16),
                 ],
-                Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.tonalIcon(
-                        onPressed: () =>
-                            MatrixFlows.createFromFab(context, ref),
-                        icon: const Icon(Icons.add_rounded),
-                        label: Text(l.newElementMatrixTask))),
               ]));
     }
 
