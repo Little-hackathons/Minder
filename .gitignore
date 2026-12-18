@@ -49,13 +49,6 @@ app.*.map.json
 .env
 *.env
 
-# AI assistant and editor-agent configs: personal, never committed
-CLAUDE.md
-CLAUDE.local.md
-.claude/
-.mcp.json
-.github/agents/
-
 # Release signing: the keystore and its passwords stay on this machine
 android/key.properties
 *.jks
