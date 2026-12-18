@@ -99,16 +99,55 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
       );
     } else {
       body = ListView.separated(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.screenEdge,
-          AppSpacing.blockGap,
-          AppSpacing.screenEdge,
-          MinderScaffold.navInset(context),
-        ),
+        padding: wideLayout(context)
+            ? const EdgeInsets.fromLTRB(24, 8, 24, 24)
+            : EdgeInsets.fromLTRB(
+                AppSpacing.screenEdge,
+                AppSpacing.blockGap,
+                AppSpacing.screenEdge,
+                MinderScaffold.navInset(context),
+              ),
         itemCount: lists.length,
         separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.rowGap),
         itemBuilder: (context, i) {
           final list = lists[i];
+          if (wideLayout(context)) {
+            return Material(
+                color: AppColors.block,
+                clipBehavior: Clip.antiAlias,
+                borderRadius: BorderRadius.circular(12),
+                child: ListTile(
+                    onTap: () => context.push('/checklists/${list.uid}'),
+                    leading: Icon(
+                        list.hasWindow
+                            ? Icons.schedule_rounded
+                            : Icons.checklist_rounded,
+                        size: 20,
+                        color: AppColors.grey),
+                    title:
+                        Text(list.title, style: const TextStyle(fontSize: 16)),
+                    trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                      if (list.hasWindow)
+                        Text(
+                            TimeWindow(list.windowStart!, list.windowEnd!)
+                                .format(),
+                            style: const TextStyle(
+                                fontSize: 14, color: AppColors.grey)),
+                      PopupMenuButton<VoidCallback>(
+                          onSelected: (action) => action(),
+                          itemBuilder: (_) => [
+                                PopupMenuItem(
+                                    value: () => _editWindow(list, lists),
+                                    child: Text(l10n.listActionTime)),
+                                PopupMenuItem(
+                                    value: () => _rename(list),
+                                    child: Text(l10n.commonChange)),
+                                PopupMenuItem(
+                                    value: () => _delete(list),
+                                    child: Text(l10n.commonDelete)),
+                              ]),
+                    ])));
+          }
           return PanelSwitcher(
             key: ValueKey(list.uid),
             open: _panelFor == list.uid,
@@ -145,7 +184,15 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
     return MinderScaffold(
       // A tab screen: the shell paints the background.
       background: false,
-      header: TopLevelHeader(title: l10n.listsTitle),
+      header: TopLevelHeader(
+          title: l10n.listsTitle,
+          desktopAction: lists?.isNotEmpty == true
+              ? FilledButton.tonalIcon(
+                  onPressed: () => CreateFlows.list(context, ref),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l10n.newElementList,
+                      style: const TextStyle(fontSize: 15)))
+              : null),
       body: body,
     );
   }
