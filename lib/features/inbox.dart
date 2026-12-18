@@ -247,9 +247,7 @@ class _InboxState extends ConsumerState<InboxScreen> {
       final date = Text(
           MaterialLocalizations.of(context)
               .formatMediumDate(entry.scheduledFor ?? entry.createdAt),
-          style: wide
-              ? const TextStyle(color: AppColors.grey, fontSize: 13)
-              : null);
+          style: const TextStyle(color: AppColors.grey, fontSize: 13));
       final menu = PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
           enabled: !busy,
@@ -270,7 +268,7 @@ class _InboxState extends ConsumerState<InboxScreen> {
                   : null,
           title: Text(entry.text,
               style: TextStyle(
-                  fontSize: wide ? 16 : null,
+                  fontSize: wide ? 16 : 17,
                   color: entry.completed ? AppColors.grey : null,
                   decoration:
                       entry.completed ? TextDecoration.lineThrough : null)),
@@ -283,13 +281,11 @@ class _InboxState extends ConsumerState<InboxScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [date, const SizedBox(width: 12), menu])
               : menu);
-      return wide
-          ? Column(children: [
-              row,
-              const Divider(
-                  height: 1, indent: 16, endIndent: 16, color: Colors.white10)
-            ])
-          : Card(child: row);
+      return Column(children: [
+        row,
+        const Divider(
+            height: 1, indent: 16, endIndent: 16, color: Colors.white10)
+      ]);
     }
 
     final control = folder == Folder.inbox && entries.isNotEmpty
@@ -318,24 +314,32 @@ class _InboxState extends ConsumerState<InboxScreen> {
                 ]))
             : DetailHeader(
                 title: folder.label(l),
-                trailing: IconButton(
-                    icon: const Icon(Icons.add),
-                    tooltip: l.quickNote,
-                    onPressed: () => quickCapture(context, ref))),
+                trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+                  PopupMenuButton<Folder>(
+                    tooltip: l.commonMore,
+                    icon: const Icon(Icons.folder_open_rounded),
+                    initialValue: folder,
+                    onSelected: (next) {
+                      if (next != folder) context.replace('/${next.name}');
+                    },
+                    itemBuilder: (_) => [
+                      for (final f in Folder.values)
+                        PopupMenuItem(value: f, child: Text(f.label(l)))
+                    ],
+                  ),
+                  IconButton(
+                      icon: const Icon(Icons.add_rounded),
+                      tooltip: l.quickNote,
+                      onPressed: () => quickCapture(context, ref)),
+                ])),
         body: CustomScrollView(slivers: [
           SliverPadding(
-              padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 20),
+              padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 16),
               sliver: SliverList.list(children: [
-                if (!wide) ...[
-                  Wrap(children: [
-                    for (final f in Folder.values)
-                      TextButton(
-                          onPressed: () => context.go('/${f.name}'),
-                          child: Text(f.label(l)))
-                  ]),
-                  if (control != null)
-                    Align(alignment: Alignment.centerLeft, child: control),
-                ],
+                if (!wide && control != null)
+                  Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: control),
                 if (folder == Folder.today)
                   ListTile(
                       title: Text(l.homeNine),
@@ -355,6 +359,7 @@ class _InboxState extends ConsumerState<InboxScreen> {
                 if (current != null)
                   AnimatedSwitcher(
                       duration: motionTime(context, 200),
+                      reverseDuration: Duration.zero,
                       switchInCurve: Curves.easeOutCubic,
                       transitionBuilder: (child, animation) => FadeTransition(
                           opacity: animation,
