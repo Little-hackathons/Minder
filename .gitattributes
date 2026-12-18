@@ -1,0 +1,4 @@
+# Exclude Flutter platform runner boilerplate and generated files from GitHub language stats
+windows/** linguist-vendored
+android/** linguist-vendored
+*.g.dart linguist-generated
