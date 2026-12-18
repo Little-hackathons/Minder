@@ -24,6 +24,30 @@ class SettingsScreen extends ConsumerWidget {
     final current =
         ref.watch(settingsProvider).valueOrNull?.languageCode ?? 'ru';
 
+    if (wideLayout(context)) {
+      return MinderScaffold(
+          header: DetailHeader(title: l10n.settingsTitle),
+          body: ListView(padding: const EdgeInsets.all(24), children: [
+            Row(children: [
+              Expanded(
+                  child: Text(l10n.settingsLanguage,
+                      style: const TextStyle(fontSize: 17))),
+              SegmentedButton<String>(
+                  showSelectedIcon: false,
+                  selected: {current},
+                  onSelectionChanged: (values) => ref
+                      .read(settingsRepositoryProvider)
+                      .setLanguage(values.single),
+                  segments: [
+                    for (final code in supportedLanguages)
+                      ButtonSegment(
+                          value: code,
+                          label: Text(_languageNames[code]!,
+                              style: const TextStyle(fontSize: 15)))
+                  ])
+            ])
+          ]));
+    }
     return MinderScaffold(
       header: DetailHeader(title: l10n.settingsTitle),
       body: ListView(
