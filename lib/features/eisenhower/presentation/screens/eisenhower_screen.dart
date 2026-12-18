@@ -35,6 +35,85 @@ class EisenhowerScreen extends ConsumerWidget {
       );
     }
 
+    if (wideLayout(context)) {
+      final l = context.l10n;
+      Widget cell(Quadrant q) {
+        final items =
+            tasks.where((t) => t.quadrant == q.id && !t.isCompleted).toList();
+        final working = items.where((t) => inWork.contains(t.uid)).length;
+        return Expanded(
+            child: Material(
+                color: AppColors.block,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                    onTap: () => context.push('/eisenhower/q/${q.id}'),
+                    child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(children: [
+                                MiniMatrixIcon(highlight: q, size: 19),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                    child: Text(q.title(l),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                            fontSize: 17))),
+                                const Icon(Icons.chevron_right_rounded,
+                                    size: 18, color: AppColors.grey),
+                              ]),
+                              const SizedBox(height: 10),
+                              Text(q.advice(l),
+                                  style: const TextStyle(
+                                      fontSize: 15, color: AppColors.grey)),
+                              const SizedBox(height: 22),
+                              for (final t in items.take(3))
+                                Padding(
+                                    padding: const EdgeInsets.only(bottom: 10),
+                                    child: Text(t.title,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(fontSize: 15))),
+                              const Spacer(),
+                              if (items.isNotEmpty)
+                                Text(l.matrixInWork(working, items.length),
+                                    style: const TextStyle(
+                                        fontSize: 13, color: AppColors.grey)),
+                            ])))));
+      }
+
+      return MinderScaffold(
+          background: false,
+          header: TopLevelHeader(title: l.matrixTitle),
+          body: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+              children: [
+                for (final pair in [
+                  [Quadrant.importantUrgent, Quadrant.importantNotUrgent],
+                  [Quadrant.notImportantUrgent, Quadrant.notImportantNotUrgent]
+                ]) ...[
+                  IntrinsicHeight(
+                      child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                        cell(pair.first),
+                        const SizedBox(width: 16),
+                        cell(pair.last)
+                      ])),
+                  const SizedBox(height: 16),
+                ],
+                Align(
+                    alignment: Alignment.centerLeft,
+                    child: FilledButton.tonalIcon(
+                        onPressed: () =>
+                            MatrixFlows.createFromFab(context, ref),
+                        icon: const Icon(Icons.add_rounded),
+                        label: Text(l.newElementMatrixTask))),
+              ]));
+    }
+
     return MinderScaffold(
       // A tab screen: the shell paints the background.
       background: false,
