@@ -36,6 +36,11 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        if (project.findProperty("split-per-abi") != "true") {
+            ndk {
+                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            }
+        }
     }
 
     signingConfigs {
@@ -61,6 +66,12 @@ android {
         }
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
         }
         // The Flutter plugin adds «profile» later and signs it with the
         // Android debug key, which can't be installed over the app.
