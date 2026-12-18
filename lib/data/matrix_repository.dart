@@ -48,9 +48,10 @@ class MatrixRepository {
   Future<EisenhowerTask?> _task(String uid) =>
       _isar.eisenhowerTasks.filter().uidEqualTo(uid).findFirst();
 
-  Future<void> add(Quadrant quadrant, String title) async {
+  Future<void> add(Quadrant quadrant, String title, {int? entryId}) async {
     final now = DateTime.now();
     await _isar.writeTxn(() async {
+      await consumeEntry(_isar, entryId);
       final last = await _isar.eisenhowerTasks
           .filter()
           .quadrantEqualTo(quadrant.id)
@@ -134,9 +135,11 @@ class NineRepository {
     required NineSize size,
     required int durationSeconds,
     String? taskUid,
+    int? entryId,
   }) async {
     final now = DateTime.now();
     await _isar.writeTxn(() async {
+      await consumeEntry(_isar, entryId);
       final same = await _isar.nineThings.filter().sizeEqualTo(size).findAll();
       if (same.length >= size.slots) throw NoFreeSlotException(size);
       if (taskUid != null) {

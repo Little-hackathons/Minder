@@ -33,16 +33,21 @@ class KanbanRepository {
   }
 
   /// New empty card at the end of «Не начаты». Returns its uid.
-  Future<String> addCard(String boardUid) async {
+  Future<String> addCard(String boardUid,
+      {String title = '', int? entryId}) async {
     final now = DateTime.now();
     final uid = _uuid.v4();
     await _isar.writeTxn(() async {
+      if (entryId != null &&
+          await _isar.kanbanBoards.filter().uidEqualTo(boardUid).findFirst() ==
+              null) throw StateError('Missing board');
+      await consumeEntry(_isar, entryId);
       final column = await _column(boardUid, CardStatus.notStarted);
       await _isar.kanbanCards.put(
         KanbanCard()
           ..uid = uid
           ..boardUid = boardUid
-          ..title = ''
+          ..title = title
           ..description = ''
           ..position = column.isEmpty ? 0 : column.last.position + 1
           ..priority = 0
