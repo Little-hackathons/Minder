@@ -18,6 +18,56 @@ import 'helpers.dart';
 void main() {
   setUpAll(loadAppFonts);
 
+  testWidgets('Phone navigation, quick capture with keyboard and folder menu',
+      (tester) async {
+    final isar = (await tester.runAsync(openTestIsar))!;
+    setViewport(tester, 360, height: 640);
+    await tester.pumpWidget(ProviderScope(
+        overrides: testOverrides(isar, DateTime(2026, 11, 6, 9)),
+        child: MaterialApp.router(
+            theme: AppTheme.dark(),
+            locale: const Locale('ru'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            routerConfig: router)));
+    router.go('/home');
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    for (final label in ['Списки', 'Канбан', 'Списки', 'Главная']) {
+      await tester.tap(find.bySemanticsLabel(label).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 45));
+      expect(find.byType(ChecklistsScreen),
+          label == 'Списки' ? findsOneWidget : findsNothing);
+      expect(find.byType(KanbanScreen),
+          label == 'Канбан' ? findsOneWidget : findsNothing);
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Создать'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Быстрая запись'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Позвонить в пятницу');
+    expect(find.text('Сохранить').hitTestable(), findsOneWidget);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    tester.view.resetViewInsets();
+    await settleIsar(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Позвонить в пятницу'), findsOneWidget);
+    await tester.tap(find.byTooltip('Входящие'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.folder_open_rounded));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Корзина'));
+    await tester.pumpAndSettle();
+    expect(find.text('Корзина'), findsOneWidget);
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Входящие'), findsOneWidget);
+  });
+
   testWidgets('Quick capture, review and restore on desktop', (tester) async {
     final isar = (await tester.runAsync(openTestIsar))!;
     setViewport(tester, 1280, height: 800);

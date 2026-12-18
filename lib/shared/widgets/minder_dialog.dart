@@ -73,8 +73,10 @@ class MinderDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (wideLayout(context)) {
+    if (wideLayout(context) || layout == DialogLayout.textInput) {
       return Dialog(
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           constraints: const BoxConstraints(maxWidth: 480),
           shape:
               RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),

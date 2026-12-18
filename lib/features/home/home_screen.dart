@@ -107,7 +107,7 @@ class HomeScreen extends ConsumerWidget {
                     tasks.where((t) => t.size == size).length < size.slots))),
     ]);
     final inbox = _Panel(title: l.inbox, path: '/inbox', children: [
-      for (final entry in entries.take(3))
+      for (final entry in entries.take(phone ? 2 : 3))
         _Link(
             icon: Icons.notes_rounded,
             label: entry.text,
@@ -126,7 +126,8 @@ class HomeScreen extends ConsumerWidget {
             _Link(
                 icon: Icons.today_outlined,
                 label: e.text,
-                onTap: () => context.go('/today')),
+                onTap: () =>
+                    phone ? context.push('/today') : context.go('/today')),
         ]),
         const SizedBox(height: 16),
       ],
