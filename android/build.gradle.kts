@@ -25,7 +25,10 @@ subprojects {
     plugins.withId("com.android.library") {
         extensions.findByType(LibraryExtension::class.java)?.apply {
             if (namespace == null) {
-                namespace = "com.vasin.minder.${project.name.replace('-', '_')}"
+                // Isar 3.1 still declares its package in AndroidManifest.xml.
+                namespace = if (project.name == "isar_flutter_libs") {
+                    "dev.isar.isar_flutter_libs"
+                } else "com.vasin.minder.${project.name.replace('-', '_')}"
             }
         }
     }
