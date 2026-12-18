@@ -154,8 +154,18 @@ void main() {
       await settleIsar(tester);
 
       expect(find.text('1/7 в работе'), findsOneWidget);
-      expect(find.text('Не заполнено'), findsNWidgets(3));
-      expect(find.byType(Scrollable), findsNothing);
+      expect(find.textContaining('task '), findsNWidgets(3));
+      expect(find.text('Не заполнено'), findsNothing);
+      for (final heading in [
+        'Важно и срочно',
+        'Важно и несрочно',
+        'Неважно и срочно',
+        'Неважно и несрочно'
+      ]) {
+        await tester.scrollUntilVisible(find.text(heading), 120);
+        await tester.pumpAndSettle();
+        expect(find.text(heading).hitTestable(), findsOneWidget);
+      }
       expect(tester.takeException(), isNull);
     });
   }

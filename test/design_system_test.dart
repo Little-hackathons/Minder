@@ -138,7 +138,7 @@ void main() {
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     final title = tester.getSize(find.text('Новый список'));
-    expect(title.height, 30, reason: 'title must fit on one line');
+    expect(title.height, 25, reason: 'title must fit on one line');
     expect(tester.takeException(), isNull);
   });
 }

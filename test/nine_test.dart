@@ -6,7 +6,6 @@ import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/data/providers.dart';
 import 'package:minder/features/nine/nine_screen.dart';
 import 'package:minder/shared/models/app_models.dart';
-import 'package:minder/shared/widgets/minder_buttons.dart';
 
 import 'helpers.dart';
 
@@ -49,10 +48,13 @@ void main() {
       await tester.pumpWidget(_app(isar));
       await settleIsar(tester);
 
-      expect(find.text('Дела не заполнены'), findsOneWidget);
+      for (final count in ['0/1', '0/3', '0/5']) {
+        expect(find.text(count), findsOneWidget);
+      }
       expect(find.text('Можно добавить до девяти дел'), findsOneWidget);
-      expect(find.byTooltip('Добавить дело'), findsNWidgets(9));
-      final finish = tester.widget<WideButton>(find.byType(WideButton));
+      expect(find.byTooltip('Добавить дело'), findsNWidgets(3));
+      final finish = tester.widget<FilledButton>(
+          find.widgetWithText(FilledButton, 'Завершить день'));
       expect(finish.onPressed, isNull, reason: 'nothing done yet');
       expect(tester.takeException(), isNull);
     });
@@ -66,8 +68,8 @@ void main() {
 
       // Remaining counts only unfinished: 2 h + 2 s.
       expect(find.text('Осталось: 2 ч'), findsOneWidget);
-      expect(find.text('1 из 9 завершено'), findsOneWidget);
-      expect(find.byTooltip('Добавить дело'), findsNWidgets(6));
+      expect(find.text('1/3 завершено'), findsOneWidget);
+      expect(find.byTooltip('Добавить дело'), findsNWidgets(2));
       expect(tester.takeException(), isNull);
     });
   }
@@ -102,8 +104,8 @@ void main() {
     await tester.pumpWidget(_app(isar));
     await settleIsar(tester);
 
-    // The 5th «+» belongs to «Пять маленьких» (1 big + 3 medium before it).
-    await tester.tap(find.byTooltip('Добавить дело').at(4));
+    // The last available add button belongs to the small group.
+    await tester.tap(find.byTooltip('Добавить дело').last);
     await tester.pumpAndSettle();
     expect(find.text('Маленькое'), findsOneWidget);
     expect(find.text('Добавить'), findsOneWidget);
