@@ -57,7 +57,7 @@ Future<void> quickCapture(BuildContext context, WidgetRef ref,
       } else {
         await changeEntry(db, edit, (e) => e.text = value);
       }
-      if (context.mounted && edit == null)
+      if (context.mounted && edit == null) {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(
             content: Text(l.noteSaved),
             action: SnackBarAction(
@@ -65,11 +65,13 @@ Future<void> quickCapture(BuildContext context, WidgetRef ref,
                 onPressed: () {
                   if (context.mounted) context.go('/inbox');
                 })));
+      }
       return;
     } catch (_) {
-      if (context.mounted)
+      if (context.mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(l.noteError)));
+      }
     }
   }
 }
@@ -103,9 +105,10 @@ class _InboxState extends ConsumerState<InboxScreen> {
     } on NoFreeSlotException {
       if (mounted) await showSlotsFullDialog(context);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(context.l10n.noteError)));
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -130,18 +133,20 @@ class _InboxState extends ConsumerState<InboxScreen> {
         final slots = {
           for (final size in NineSize.values) size: freeSlots(things, size)
         };
-        if (slots.values.every((n) => n <= 0))
+        if (slots.values.every((n) => n <= 0)) {
           return showSlotsFullDialog(context);
+        }
         final result = await showNineThingDialog(context,
             title: e.text,
             freeSlots: slots,
             size: slots.keys.firstWhere((s) => slots[s]! > 0));
-        if (result is NineSaved && mounted)
+        if (result is NineSaved && mounted) {
           await ref.read(nineRepositoryProvider).add(
               title: result.title,
               size: result.size,
               durationSeconds: result.durationSeconds,
               entryId: e.id);
+        }
       case 'matrix':
         final q = await choose(l.navMatrix, {
           Quadrant.importantUrgent: l.quadrantImportantUrgent,
@@ -149,10 +154,11 @@ class _InboxState extends ConsumerState<InboxScreen> {
           Quadrant.notImportantUrgent: l.quadrantNotImportantUrgent,
           Quadrant.notImportantNotUrgent: l.quadrantNotImportantNotUrgent
         });
-        if (q != null && mounted)
+        if (q != null && mounted) {
           await ref
               .read(matrixRepositoryProvider)
               .add(q, e.text, entryId: e.id);
+        }
       case 'board':
       case 'list':
         final board = destination == 'board';
@@ -194,8 +200,9 @@ class _InboxState extends ConsumerState<InboxScreen> {
             initialDate: e.scheduledFor ?? now,
             firstDate: DateTime(1900),
             lastDate: DateTime(2200));
-        if (date != null)
+        if (date != null) {
           await changeEntry(db, e, (item) => item.scheduledFor = date);
+        }
       case 'archive':
         await changeEntry(db, e, (item) => item.archived = true);
       case 'trash':

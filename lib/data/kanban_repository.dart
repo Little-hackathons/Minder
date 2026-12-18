@@ -40,7 +40,9 @@ class KanbanRepository {
     await _isar.writeTxn(() async {
       if (entryId != null &&
           await _isar.kanbanBoards.filter().uidEqualTo(boardUid).findFirst() ==
-              null) throw StateError('Missing board');
+              null) {
+        throw StateError('Missing board');
+      }
       await consumeEntry(_isar, entryId);
       final column = await _column(boardUid, CardStatus.notStarted);
       await _isar.kanbanCards.put(

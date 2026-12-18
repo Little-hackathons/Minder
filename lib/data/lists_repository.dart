@@ -88,8 +88,9 @@ class ListsRepository {
   }) async {
     final now = DateTime.now();
     await _isar.writeTxn(() async {
-      if (entryId != null && await _list(listUid) == null)
+      if (entryId != null && await _list(listUid) == null) {
         throw StateError('Missing list');
+      }
       await consumeEntry(_isar, entryId);
       final last = await _isar.checklistItems
           .filter()
