@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/features/inbox.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
@@ -95,58 +94,25 @@ final router = GoRouter(
   ],
 );
 
-/// On phones, switches between the tabs like pages of one strip: the
-/// new screen slides in from the side its tab is on, the old one slides
-/// out the other way. The background stays put: tab screens are
-/// transparent and the shell paints it (see MainShell).
-///
-/// A pure translation: unlike a fade, it needs no offscreen layer, whose
-/// first frame cost 30–40 ms on the S22 on every switch.
-CustomTransitionPage _tab(NavTab tab, Widget child) {
-  _TabDirection.visit(tab);
-  return CustomTransitionPage(
-    key: ValueKey(tab),
-    child: child,
-    transitionDuration: _tabDuration,
-    reverseTransitionDuration: _tabDuration,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      if (MediaQuery.disableAnimationsOf(context)) return child;
-      if (wideLayout(context)) return _reveal(animation, child);
-      final dir = _TabDirection.value.toDouble();
-      final curve = CurveTween(curve: Curves.easeOutCubic);
-      // Incoming: from the side of its tab. Outgoing (secondary, driven by
-      // the screen that replaces it): away to the opposite side.
-      return SlideTransition(
-        position: animation.drive(
-          Tween(begin: Offset(dir, 0), end: Offset.zero).chain(curve),
-        ),
-        child: SlideTransition(
-          position: secondaryAnimation.drive(
-            Tween(begin: Offset.zero, end: Offset(-dir, 0)).chain(curve),
-          ),
-          child: child,
-        ),
-      );
-    },
-  );
+/// During a replacement Flutter retains the old route until the incoming
+/// route is opaque. Keep its state, but paint only the selected screen.
+Widget _screenTransition(BuildContext context, Animation<double> animation,
+    Animation<double> secondary, Widget child) {
+  final visible = ModalRoute.isCurrentOf(context) ?? true;
+  return Offstage(
+      offstage: !visible,
+      child: MediaQuery.disableAnimationsOf(context)
+          ? child
+          : _reveal(animation, child));
 }
 
-const _tabDuration = Duration(milliseconds: 280);
-
-/// Which way the last tab switch went: +1 when the new tab is to the right
-/// of the previous one, -1 when to the left.
-abstract final class _TabDirection {
-  static NavTab _last = NavTab.home;
-  static int value = 1;
-
-  /// Called whenever a tab page is built; only a change of tab counts
-  /// (pages are also rebuilt for the same tab).
-  static void visit(NavTab tab) {
-    if (tab == _last) return;
-    value = tab.index > _last.index ? 1 : -1;
-    _last = tab;
-  }
-}
+CustomTransitionPage _tab(NavTab tab, Widget child) => CustomTransitionPage(
+      key: ValueKey(tab),
+      child: child,
+      transitionDuration: const Duration(milliseconds: 200),
+      reverseTransitionDuration: Duration.zero,
+      transitionsBuilder: _screenTransition,
+    );
 
 Widget _reveal(Animation<double> animation, Widget child) {
   final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
@@ -160,25 +126,15 @@ Widget _reveal(Animation<double> animation, Widget child) {
   );
 }
 
-CustomTransitionPage _slide(Widget child,
-        {LocalKey? key, bool modal = false}) =>
+CustomTransitionPage _slide(
+  Widget child, {
+  LocalKey? key,
+}) =>
     CustomTransitionPage(
         key: key,
         child: child,
         transitionDuration: const Duration(milliseconds: 220),
         reverseTransitionDuration: const Duration(milliseconds: 160),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          if (MediaQuery.disableAnimationsOf(context)) return child;
-          if (wideLayout(context)) return _reveal(animation, child);
-          return SlideTransition(
-            position: animation.drive(
-              Tween(
-                      begin: modal ? const Offset(0, 1) : const Offset(1, 0),
-                      end: Offset.zero)
-                  .chain(CurveTween(curve: Curves.easeOutCubic)),
-            ),
-            child: child,
-          );
-        });
+        transitionsBuilder: _screenTransition);
 
-CustomTransitionPage _modal(Widget child) => _slide(child, modal: true);
+CustomTransitionPage _modal(Widget child) => _slide(child);

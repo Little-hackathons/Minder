@@ -8,6 +8,8 @@ import 'package:minder/data/matrix_repository.dart';
 import 'package:minder/features/eisenhower/presentation/screens/quadrant_screen.dart';
 import 'package:minder/l10n/l10n.dart';
 
+import 'package:minder/features/checklists/presentation/screens/checklists_screen.dart';
+import 'package:minder/features/kanban/presentation/screens/kanban_screen.dart';
 import 'helpers.dart';
 
 /// Flows through the real router: a tab navigator inside the root one, as
@@ -101,6 +103,17 @@ void main() {
         findsOneWidget);
     await tester.pumpAndSettle();
     expect(fading, findsNothing);
+    // Interrupt each reveal before the previous route has settled.
+    for (final path in ['/kanban', '/checklists', '/kanban']) {
+      await tester.tap(find.byKey(ValueKey(path)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 45));
+      expect(find.byType(ChecklistsScreen),
+          path == '/checklists' ? findsOneWidget : findsNothing);
+      expect(find.byType(KanbanScreen),
+          path == '/kanban' ? findsOneWidget : findsNothing);
+    }
+    await tester.pumpAndSettle();
     for (final width in [1280.0, 860.0, 1600.0]) {
       setViewport(tester, width, height: 800);
       for (final path in [
