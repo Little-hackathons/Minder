@@ -25,7 +25,17 @@ class MainShell extends ConsumerStatefulWidget {
 }
 
 class _MainShellState extends ConsumerState<MainShell> {
+  static const channel = MethodChannel('minder/capture');
   bool capturing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    channel.setMethodCallHandler((call) async {
+      if (call.method == 'capture' && mounted) await capture();
+    });
+  }
+
   Future<void> capture() async {
     if (capturing) return;
     capturing = true;
@@ -34,6 +44,12 @@ class _MainShellState extends ConsumerState<MainShell> {
     } finally {
       capturing = false;
     }
+  }
+
+  @override
+  void dispose() {
+    channel.setMethodCallHandler(null);
+    super.dispose();
   }
 
   @override
