@@ -59,7 +59,7 @@
 Скачайте архив или APK со страницы [Releases](https://github.com/Little-hackathons/Minder/releases/latest):
 
 - **Windows (x64):** распакуйте `Minder-1.2.0-windows-x64.zip` целиком и запустите `minder.exe` (рядом должны оставаться DLL и папка `data`).
-- **Android:** установите `Minder-1.2.0-android-preview.apk` (Android 7.0+, ARM; ставится как **Minder Preview** рядом с основным приложением и не затрагивает его базу).
+- **Android:** установите `Minder-1.2.0-android-preview-arm64.apk` для современных 64-битных телефонов (или `armv7` для старых 32-битных; Android 7.0+, ставится как **Minder Preview** рядом с основным приложением и не затрагивает его базу).
 
 ### Сборка из исходников (Windows)
 
