@@ -49,5 +49,5 @@ abstract final class AppSpacing {
   static const double blockGap = 27;
 
   /// Space the floating bottom navigation takes over the content.
-  static const double bottomNavHeight = 79;
+  static const double bottomNavHeight = 76;
 }

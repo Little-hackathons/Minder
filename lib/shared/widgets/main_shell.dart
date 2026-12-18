@@ -108,9 +108,9 @@ class _MainShellState extends ConsumerState<MainShell> {
             if (showNav && !wide)
               Positioned(
                 // Same side margin as every other block on the screen.
-                left: AppSpacing.screenEdge,
-                right: AppSpacing.screenEdge,
-                bottom: bottom + 16,
+                left: 14 + MediaQuery.viewPaddingOf(context).left,
+                right: 14 + MediaQuery.viewPaddingOf(context).right,
+                bottom: bottom + 10,
                 child: MinderBottomNav(
                   current: tab,
                   onSelect: (tab) => context.go(tab.path),
