@@ -39,16 +39,18 @@ class KanbanScreen extends ConsumerWidget {
       );
     } else {
       body = GridView.builder(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.screenEdge,
-          AppSpacing.blockGap,
-          AppSpacing.screenEdge,
-          MinderScaffold.navInset(context),
-        ),
+        padding: wideLayout(context)
+            ? const EdgeInsets.fromLTRB(24, 8, 24, 24)
+            : EdgeInsets.fromLTRB(
+                AppSpacing.screenEdge,
+                AppSpacing.blockGap,
+                AppSpacing.screenEdge,
+                MinderScaffold.navInset(context),
+              ),
         gridDelegate: wideLayout(context)
             ? const SliverGridDelegateWithMaxCrossAxisExtent(
                 maxCrossAxisExtent: 330,
-                mainAxisExtent: 178,
+                mainAxisExtent: 118,
                 crossAxisSpacing: 16,
                 mainAxisSpacing: 16)
             : const SliverGridDelegateWithFixedCrossAxisCount(
@@ -72,7 +74,15 @@ class KanbanScreen extends ConsumerWidget {
     return MinderScaffold(
       // A tab screen: the shell paints the background.
       background: false,
-      header: TopLevelHeader(title: l10n.kanbanTitle),
+      header: TopLevelHeader(
+          title: l10n.kanbanTitle,
+          desktopAction: boards?.isNotEmpty == true
+              ? FilledButton.tonalIcon(
+                  onPressed: () => CreateFlows.board(context, ref),
+                  icon: const Icon(Icons.add_rounded, size: 18),
+                  label: Text(l10n.newElementBoard,
+                      style: const TextStyle(fontSize: 15)))
+              : null),
       body: body,
     );
   }
@@ -92,6 +102,39 @@ class _BoardTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = label.color;
+    if (wideLayout(context)) {
+      return Material(
+          color: AppColors.block,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(
+                            child: Text(board.title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w600))),
+                        Row(children: [
+                          Icon(Icons.circle, size: 9, color: color),
+                          const SizedBox(width: 8),
+                          Expanded(
+                              child: Text(label.label(context.l10n),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                      fontSize: 14, color: AppColors.grey))),
+                          const Icon(Icons.chevron_right_rounded,
+                              size: 18, color: AppColors.grey),
+                        ]),
+                      ]))));
+    }
     return MinderBlock(
       onTap: onTap,
       child: Column(
