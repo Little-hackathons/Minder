@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/core/theme/app_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:isar/isar.dart';
@@ -241,100 +242,181 @@ class _InboxState extends ConsumerState<InboxScreen> {
       if (folder != Folder.inbox) 'restore': l.restoreNote,
       if (folder != Folder.trash) 'trash': l.commonDelete,
     };
+    final wide = wideLayout(context);
+    Widget entryRow(InboxEntry entry) {
+      final date = Text(
+          MaterialLocalizations.of(context)
+              .formatMediumDate(entry.scheduledFor ?? entry.createdAt),
+          style: wide
+              ? const TextStyle(color: AppColors.grey, fontSize: 13)
+              : null);
+      final menu = PopupMenuButton<String>(
+          icon: const Icon(Icons.more_vert),
+          enabled: !busy,
+          onSelected: (key) => apply(() => move(entry, key)),
+          itemBuilder: (_) => [
+                for (final item in actions.entries)
+                  PopupMenuItem(value: item.key, child: Text(item.value))
+              ]);
+      final row = ListTile(
+          leading:
+              entry.scheduledFor != null && !entry.archived && !entry.trashed
+                  ? Checkbox(
+                      value: entry.completed,
+                      onChanged: (v) => apply(() => changeEntry(
+                          ref.read(isarProvider),
+                          entry,
+                          (item) => item.completed = v!)))
+                  : null,
+          title: Text(entry.text,
+              style: TextStyle(
+                  fontSize: wide ? 16 : null,
+                  color: entry.completed ? AppColors.grey : null,
+                  decoration:
+                      entry.completed ? TextDecoration.lineThrough : null)),
+          subtitle: wide ? null : date,
+          onTap: folder == Folder.trash
+              ? null
+              : () => apply(() => move(entry, 'edit')),
+          trailing: wide
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [date, const SizedBox(width: 12), menu])
+              : menu);
+      return wide
+          ? Column(children: [
+              row,
+              const Divider(
+                  height: 1, indent: 16, endIndent: 16, color: Colors.white10)
+            ])
+          : Card(child: row);
+    }
+
+    final control = folder == Folder.inbox && entries.isNotEmpty
+        ? FilledButton.tonalIcon(
+            icon: Icon(
+                current == null
+                    ? Icons.play_arrow_rounded
+                    : Icons.close_rounded,
+                size: 18),
+            label: Text(current == null ? l.review : l.commonCancel,
+                style: const TextStyle(fontSize: 15)),
+            onPressed: busy
+                ? null
+                : () => setState(() => review =
+                    current == null ? entries.map((e) => e.id).toList() : null))
+        : null;
     return MinderScaffold(
-        header: DetailHeader(
-            title: folder.label(l),
-            trailing: IconButton(
-                icon: const Icon(Icons.add),
-                tooltip: l.quickNote,
-                onPressed: () => quickCapture(context, ref))),
-        body: ListView(padding: const EdgeInsets.all(20), children: [
-          if (!wideLayout(context))
-            Wrap(children: [
-              for (final f in Folder.values)
-                TextButton(
-                    onPressed: () => context.go('/${f.name}'),
-                    child: Text(f.label(l)))
-            ]),
-          if (folder == Folder.today)
-            ListTile(
-                title: Text(l.homeNine),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.go('/home/nine')),
-          if (data.hasError)
-            Text(l.noteError)
-          else if (data.isLoading)
-            const LinearProgressIndicator()
-          else if (entries.isEmpty)
-            Padding(
-                padding: const EdgeInsets.all(32),
-                child: Center(child: Text(l.emptyNotes))),
-          if (folder == Folder.inbox && entries.isNotEmpty)
-            Align(
-                alignment: Alignment.centerLeft,
-                child: FilledButton.icon(
-                    icon:
-                        Icon(current == null ? Icons.play_arrow : Icons.close),
-                    label: Text(current == null ? l.review : l.commonCancel),
-                    onPressed: busy
-                        ? null
-                        : () => setState(() => review = current == null
-                            ? entries.map((e) => e.id).toList()
-                            : null))),
-          if (current != null)
-            Card(
-                child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(current.text,
-                              style: Theme.of(context).textTheme.titleLarge),
-                          const SizedBox(height: 24),
-                          Wrap(spacing: 10, runSpacing: 10, children: [
-                            for (final a in actions.entries)
-                              OutlinedButton(
-                                  onPressed: busy
-                                      ? null
-                                      : () => apply(() => move(current, a.key)),
-                                  child: Text(a.value)),
-                            TextButton(
-                                onPressed: busy
-                                    ? null
-                                    : () => setState(
-                                        () => review!.remove(current.id)),
-                                child: Text(l.skipNote))
-                          ]),
-                        ])))
-          else
-            for (final e in entries)
-              Card(
-                  child: ListTile(
-                leading: e.scheduledFor != null && !e.archived && !e.trashed
-                    ? Checkbox(
-                        value: e.completed,
-                        onChanged: (v) => apply(() => changeEntry(
-                            ref.read(isarProvider),
-                            e,
-                            (item) => item.completed = v!)))
-                    : null,
-                title: Text(e.text,
-                    style: TextStyle(
-                        decoration:
-                            e.completed ? TextDecoration.lineThrough : null)),
-                subtitle: Text(MaterialLocalizations.of(context)
-                    .formatMediumDate(e.scheduledFor ?? e.createdAt)),
-                onTap: folder == Folder.trash
-                    ? null
-                    : () => apply(() => move(e, 'edit')),
-                trailing: PopupMenuButton<String>(
-                    enabled: !busy,
-                    onSelected: (key) => apply(() => move(e, key)),
-                    itemBuilder: (_) => [
-                          for (final a in actions.entries)
-                            PopupMenuItem(value: a.key, child: Text(a.value))
-                        ]),
-              )),
+        header: wide
+            ? Padding(
+                padding: const EdgeInsets.fromLTRB(24, 22, 24, 16),
+                child: Row(children: [
+                  Expanded(
+                      child: Text(folder.label(l),
+                          style: context.text.titleScreen)),
+                  if (control != null) control,
+                ]))
+            : DetailHeader(
+                title: folder.label(l),
+                trailing: IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: l.quickNote,
+                    onPressed: () => quickCapture(context, ref))),
+        body: CustomScrollView(slivers: [
+          SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: wide ? 24 : 20),
+              sliver: SliverList.list(children: [
+                if (!wide) ...[
+                  Wrap(children: [
+                    for (final f in Folder.values)
+                      TextButton(
+                          onPressed: () => context.go('/${f.name}'),
+                          child: Text(f.label(l)))
+                  ]),
+                  if (control != null)
+                    Align(alignment: Alignment.centerLeft, child: control),
+                ],
+                if (folder == Folder.today)
+                  ListTile(
+                      title: Text(l.homeNine),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.go('/home/nine')),
+                if (data.hasError)
+                  Text(l.noteError)
+                else if (data.isLoading)
+                  const LinearProgressIndicator()
+                else if (entries.isEmpty)
+                  Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Center(
+                          child: Text(l.emptyNotes,
+                              style: const TextStyle(
+                                  fontSize: 16, color: AppColors.grey)))),
+                if (current != null)
+                  AnimatedSwitcher(
+                      duration: motionTime(context, 200),
+                      switchInCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                          opacity: animation,
+                          child: SlideTransition(
+                              position: Tween(
+                                      begin: const Offset(0, .035),
+                                      end: Offset.zero)
+                                  .animate(animation),
+                              child: AnimatedBuilder(
+                                  animation: animation,
+                                  child: child,
+                                  builder: (_, content) => IgnorePointer(
+                                      ignoring: animation.status ==
+                                          AnimationStatus.reverse,
+                                      child: content)))),
+                      child: Material(
+                          key: ValueKey(current.id),
+                          color: AppColors.block,
+                          borderRadius: BorderRadius.circular(16),
+                          child: Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    SelectableText(current.text,
+                                        style: context.text.titleScreen
+                                            .copyWith(fontSize: 21)),
+                                    const SizedBox(height: 24),
+                                    Wrap(spacing: 8, runSpacing: 8, children: [
+                                      for (final a in actions.entries)
+                                        OutlinedButton(
+                                            style: OutlinedButton.styleFrom(
+                                                side: const BorderSide(
+                                                    color: Colors.white12),
+                                                foregroundColor:
+                                                    a.key == 'trash'
+                                                        ? AppColors.stage2
+                                                        : AppColors.white),
+                                            onPressed: busy
+                                                ? null
+                                                : () => apply(
+                                                    () => move(current, a.key)),
+                                            child: Text(a.value,
+                                                style: const TextStyle(
+                                                    fontSize: 15))),
+                                      TextButton(
+                                          onPressed: busy
+                                              ? null
+                                              : () => setState(() =>
+                                                  review!.remove(current.id)),
+                                          child: Text(l.skipNote)),
+                                    ]),
+                                  ])))),
+              ])),
+          if (current == null)
+            SliverPadding(
+                padding:
+                    EdgeInsets.fromLTRB(wide ? 24 : 20, 0, wide ? 24 : 20, 24),
+                sliver: SliverList.builder(
+                    itemCount: entries.length,
+                    itemBuilder: (_, index) => entryRow(entries[index]))),
         ]));
   }
 }
