@@ -1,5 +1,5 @@
 import 'package:minder/data/matrix_repository.dart';
-import 'package:minder/features/nine/nine_screen.dart';
+import 'package:minder/features/home/desktop_day.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -33,36 +33,7 @@ class HomeScreen extends ConsumerWidget {
     // dashboard on every frame of the keyboard animation (viewInsets).
     final width = MediaQuery.sizeOf(context).width;
     if (wideLayout(context)) {
-      return MinderScaffold(
-        background: false,
-        header: TopLevelHeader(title: context.l10n.appTitle, subtitle: date),
-        body: LayoutBuilder(builder: (context, box) {
-          final height = (box.maxHeight - 295).clamp(480.0, 850.0);
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-            children: [
-              SizedBox(
-                  height: height,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const Expanded(flex: 6, child: _DailyPlan()),
-                      const SizedBox(width: 18),
-                      Expanded(
-                          flex: 5,
-                          child: Column(children: [
-                            Expanded(child: _ListsWidget(now: now)),
-                            const SizedBox(height: 18),
-                            const Expanded(child: _MatrixWidget()),
-                          ])),
-                    ],
-                  )),
-              const SizedBox(height: 18),
-              SizedBox(height: 245, child: _KanbanWidget(now: now)),
-            ],
-          );
-        }),
-      );
+      return DesktopDay(now: now, date: date);
     }
     final viewBottom = MediaQuery.viewPaddingOf(context).bottom;
     // 27 px in the 423 px frame (DesignScale makes the layout width 423 on
@@ -642,106 +613,5 @@ class _MiniCard extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-class _DailyPlan extends ConsumerWidget {
-  const _DailyPlan();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final labels = context.l10n;
-    final tasks =
-        ref.watch(nineThingsProvider).valueOrNull ?? const <NineThing>[];
-    final done = tasks.where((task) => task.isCompleted).length;
-    final groups = {
-      NineSize.big: labels.homeNineBig,
-      NineSize.medium: labels.homeNineMedium,
-      NineSize.small: labels.homeNineSmall,
-    };
-    return MinderBlock(
-      child: Column(
-        children: [
-          ListTile(
-            onTap: () => context.push('/home/nine'),
-            title: Text(labels.homeNine, style: context.text.titleSection),
-            trailing: const Icon(Icons.arrow_forward_rounded,
-                color: AppColors.primary),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(labels.homeNineCompleted(done, tasks.length),
-                  style: context.text.caption.copyWith(color: AppColors.grey)),
-              const SizedBox(height: 10),
-              LinearProgressIndicator(
-                value: tasks.isEmpty ? 0 : done / tasks.length,
-                backgroundColor: AppColors.darkened,
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ]),
-          ),
-          Expanded(
-              child: ListView(
-            primary: false,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            children: [
-              for (final group in groups.entries)
-                _TaskGroup(
-                    label: group.value,
-                    tasks: tasks.where((t) => t.size == group.key).toList()
-                      ..sort((a, b) => a.position.compareTo(b.position))),
-            ],
-          )),
-          const Divider(height: 1),
-          if (tasks.length < NineSize.totalSlots)
-            ListTile(
-              leading: const Icon(Icons.add, color: AppColors.primary),
-              title: Text(labels.nineAdd),
-              onTap: () => addNineThing(
-                  context,
-                  ref,
-                  tasks,
-                  groups.keys.firstWhere((size) =>
-                      tasks.where((t) => t.size == size).length < size.slots)),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TaskGroup extends ConsumerWidget {
-  const _TaskGroup({required this.label, required this.tasks});
-  final String label;
-  final List<NineThing> tasks;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Padding(
-          padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
-          child: Text(label,
-              style: context.text.body.copyWith(color: AppColors.primary))),
-      if (tasks.isEmpty)
-        Padding(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 10),
-            child: Text(context.l10n.homeNineEmpty,
-                style: context.text.caption.copyWith(color: AppColors.grey))),
-      for (final task in tasks)
-        CheckboxListTile(
-          dense: true,
-          controlAffinity: ListTileControlAffinity.leading,
-          value: task.isCompleted,
-          onChanged: (value) =>
-              ref.read(nineRepositoryProvider).setDone(task.uid, value!),
-          title: Text(task.title,
-              style: context.text.body.copyWith(
-                  color: task.isCompleted ? AppColors.grey : AppColors.white,
-                  decoration:
-                      task.isCompleted ? TextDecoration.lineThrough : null)),
-        ),
-    ]);
   }
 }
