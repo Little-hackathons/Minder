@@ -30,7 +30,11 @@ Future<void> main() async {
   // A startup error is handled by MinderApp; ignore() only stops it from
   // being reported as uncaught if it fails before the app subscribes.
   final startup = _bootstrap()..ignore();
-  final splash = await loadSplashComposition();
+  final splash = defaultTargetPlatform == TargetPlatform.windows ||
+          WidgetsBinding.instance.platformDispatcher.accessibilityFeatures
+              .disableAnimations
+      ? null
+      : await loadSplashComposition();
   runApp(
     DesignScaleMediaQuery(
       child: ProviderScope(

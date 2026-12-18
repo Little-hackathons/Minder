@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:minder/shared/widgets/minder_scaffold.dart';
 import 'package:minder/features/inbox.dart';
 import 'package:go_router/go_router.dart';
 import 'package:minder/features/home/home_screen.dart';
@@ -24,8 +25,9 @@ final router = GoRouter(
         for (final folder in Folder.values)
           GoRoute(
               path: '/${folder.name}',
-              builder: (context, state) =>
-                  InboxScreen(key: ValueKey(folder), folder: folder)),
+              pageBuilder: (context, state) => _slide(
+                  InboxScreen(key: ValueKey(folder), folder: folder),
+                  key: state.pageKey)),
         GoRoute(
           path: '/home',
           pageBuilder: (c, s) => _tab(NavTab.home, const HomeScreen()),
@@ -106,7 +108,9 @@ CustomTransitionPage _tab(NavTab tab, Widget child) {
     child: child,
     transitionDuration: _tabDuration,
     reverseTransitionDuration: _tabDuration,
-    transitionsBuilder: (_, animation, secondaryAnimation, child) {
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      if (MediaQuery.disableAnimationsOf(context)) return child;
+      if (wideLayout(context)) return _reveal(animation, child);
       final dir = _TabDirection.value.toDouble();
       final curve = CurveTween(curve: Curves.easeOutCubic);
       // Incoming: from the side of its tab. Outgoing (secondary, driven by
@@ -143,26 +147,37 @@ abstract final class _TabDirection {
   }
 }
 
-CustomTransitionPage _slide(Widget child) => CustomTransitionPage(
+Widget _reveal(Animation<double> animation, Widget child) {
+  final eased = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+  return FadeTransition(
+    opacity: eased,
+    child: SlideTransition(
+      position:
+          eased.drive(Tween(begin: const Offset(0, .012), end: Offset.zero)),
       child: child,
-      transitionsBuilder: (_, animation, __, child) => SlideTransition(
-        position: animation.drive(
-          Tween(begin: const Offset(1, 0), end: Offset.zero)
-              .chain(CurveTween(curve: Curves.easeOutCubic)),
-        ),
-        child: child,
-      ),
-      transitionDuration: const Duration(milliseconds: 280),
-    );
+    ),
+  );
+}
 
-CustomTransitionPage _modal(Widget child) => CustomTransitionPage(
-      child: child,
-      transitionsBuilder: (_, animation, __, child) => SlideTransition(
-        position: animation.drive(
-          Tween(begin: const Offset(0, 1), end: Offset.zero)
-              .chain(CurveTween(curve: Curves.easeOutCubic)),
-        ),
+CustomTransitionPage _slide(Widget child,
+        {LocalKey? key, bool modal = false}) =>
+    CustomTransitionPage(
+        key: key,
         child: child,
-      ),
-      transitionDuration: const Duration(milliseconds: 300),
-    );
+        transitionDuration: const Duration(milliseconds: 220),
+        reverseTransitionDuration: const Duration(milliseconds: 160),
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          if (MediaQuery.disableAnimationsOf(context)) return child;
+          if (wideLayout(context)) return _reveal(animation, child);
+          return SlideTransition(
+            position: animation.drive(
+              Tween(
+                      begin: modal ? const Offset(0, 1) : const Offset(1, 0),
+                      end: Offset.zero)
+                  .chain(CurveTween(curve: Curves.easeOutCubic)),
+            ),
+            child: child,
+          );
+        });
+
+CustomTransitionPage _modal(Widget child) => _slide(child, modal: true);
