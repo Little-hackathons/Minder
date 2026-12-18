@@ -102,9 +102,9 @@ class _ChecklistsScreenState extends ConsumerState<ChecklistsScreen> {
         padding: wideLayout(context)
             ? const EdgeInsets.fromLTRB(24, 8, 24, 24)
             : EdgeInsets.fromLTRB(
-                AppSpacing.screenEdge,
-                AppSpacing.blockGap,
-                AppSpacing.screenEdge,
+                16,
+                10,
+                16,
                 MinderScaffold.navInset(context),
               ),
         itemCount: lists.length,
@@ -236,15 +236,17 @@ class _ListRow extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                          text: list.title, style: context.text.titleObject),
+                          text: list.title,
+                          style: context.text.body.copyWith(fontSize: 17)),
                       if (window != null) ...[
                         const TextSpan(text: '  '),
                         WidgetSpan(
                           alignment: PlaceholderAlignment.middle,
                           child: Text(
                             window.format(),
-                            style: context.text.labelAccent.copyWith(
-                              color: AppColors.primary,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: AppColors.grey,
                             ),
                           ),
                         ),
