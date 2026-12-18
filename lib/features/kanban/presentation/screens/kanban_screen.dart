@@ -45,12 +45,18 @@ class KanbanScreen extends ConsumerWidget {
           AppSpacing.screenEdge,
           MinderScaffold.navInset(context),
         ),
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
-          crossAxisSpacing: AppSpacing.blockGap,
-          mainAxisSpacing: AppSpacing.blockGap,
-          childAspectRatio: 189 / 162,
-        ),
+        gridDelegate: wideLayout(context)
+            ? const SliverGridDelegateWithMaxCrossAxisExtent(
+                maxCrossAxisExtent: 330,
+                mainAxisExtent: 178,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16)
+            : const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: AppSpacing.blockGap,
+                mainAxisSpacing: AppSpacing.blockGap,
+                childAspectRatio: 189 / 162,
+              ),
         itemCount: boards.length,
         itemBuilder: (context, i) {
           final board = boards[i];

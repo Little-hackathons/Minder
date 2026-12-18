@@ -228,30 +228,50 @@ class _KanbanBoardScreenState extends ConsumerState<KanbanBoardScreen> {
         ),
       ),
       body: LayoutBuilder(
-        builder: (context, box) => PageView(
-          controller: _pagesFor(box.maxWidth),
-          padEnds: false,
-          children: [
-            for (final status in CardStatus.values)
-              Padding(
-                padding: const EdgeInsets.only(
-                  left: KanbanBoardScreen.columnGap,
-                ),
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox(
-                    width: KanbanBoardScreen.columnWidth,
-                    child: _column(
-                      context,
-                      status,
-                      cards.where((c) => c.status == status).toList(),
-                      now,
+        builder: (context, box) => box.maxWidth >= 810
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (final status in CardStatus.values)
+                        Expanded(
+                            child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: _column(
+                              context,
+                              status,
+                              cards
+                                  .where((card) => card.status == status)
+                                  .toList(),
+                              now),
+                        )),
+                    ]),
+              )
+            : PageView(
+                controller: _pagesFor(box.maxWidth),
+                padEnds: false,
+                children: [
+                  for (final status in CardStatus.values)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        left: KanbanBoardScreen.columnGap,
+                      ),
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: SizedBox(
+                          width: KanbanBoardScreen.columnWidth,
+                          child: _column(
+                            context,
+                            status,
+                            cards.where((c) => c.status == status).toList(),
+                            now,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
+                ],
               ),
-          ],
-        ),
       ),
     );
   }
