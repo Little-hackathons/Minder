@@ -29,6 +29,11 @@ class NineScreen extends ConsumerWidget {
 
     final wide = wideLayout(context);
     final finish = FilledButton.tonal(
+        style: FilledButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(AppRadius.button),
+          ),
+        ),
         onPressed: done == 0 ? null : () => _finishDay(context, ref),
         child: Text(l10n.nineFinishDay, style: const TextStyle(fontSize: 16)));
     return MinderScaffold(
@@ -64,7 +69,7 @@ class NineScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(4),
                       backgroundColor: Colors.white10)),
               for (final size in NineSize.values) ...[
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
                 _Section(
                     size: size,
                     all: things,
@@ -164,7 +169,7 @@ class _Section extends ConsumerWidget {
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
         child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Column(children: [
               Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -192,14 +197,14 @@ class _Section extends ConsumerWidget {
                           label: Text(l10n.nineAdd,
                               style: const TextStyle(fontSize: 14)))
                     else
-                      const SizedBox(height: 46),
+                      const SizedBox(height: 48),
                   ])),
               for (final t in things)
                 ListTile(
                     key: ValueKey(t.uid),
                     dense: true,
                     onTap: () => _edit(context, ref, t),
-                    contentPadding: const EdgeInsets.only(left: 10, right: 24),
+                    contentPadding: const EdgeInsets.only(left: 12, right: 24),
                     leading: Checkbox(
                         value: t.isCompleted,
                         shape: RoundedRectangleBorder(

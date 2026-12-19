@@ -209,7 +209,7 @@ class _InboxState extends ConsumerState<InboxScreen> {
       final date = Text(
           MaterialLocalizations.of(context)
               .formatMediumDate(entry.scheduledFor ?? entry.createdAt),
-          style: const TextStyle(color: AppColors.grey, fontSize: 13));
+          style: const TextStyle(color: AppColors.grey, fontSize: 14));
       final menu = PopupMenuButton<String>(
           icon: const Icon(Icons.more_vert),
           enabled: !busy,

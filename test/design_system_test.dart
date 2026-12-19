@@ -22,8 +22,8 @@ void main() {
     expect(typography.body.fontSize, 20);
     expect(typography.body.height, 26 / 20);
     expect(typography.labelAccent.fontFamily, 'Onest');
-    expect(typography.labelAccent.fontWeight, FontWeight.w900);
-    expect(typography.display.fontWeight, FontWeight.w800);
+    expect(typography.labelAccent.fontWeight, FontWeight.w500);
+    expect(typography.display.fontWeight, FontWeight.w600);
     expect(theme.brightness, Brightness.dark);
   });
 

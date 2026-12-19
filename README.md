@@ -4,7 +4,7 @@
 
 Личный офлайн-планировщик для Windows и Android, в котором собраны ключевые инструменты для организации дня: «Входящие» с быстрой записью, план дня «Девять дел» (1-3-5), списки с таймингами, матрица Эйзенхауэра и канбан-доски. Все данные хранятся локально на устройстве — без аккаунтов, подписок и интернета.
 
-**Скачать (Windows и Android):** [Релиз 1.2.0](https://github.com/Little-hackathons/Minder/releases/tag/v1.2.0)
+**Скачать (Windows и Android):** [Релиз 1.2.1](https://github.com/Little-hackathons/Minder/releases/tag/v1.2.1)
 
 **Авторы:** исходный Minder — [VasinAlexander](https://github.com/VasinAlexander) · версия для Windows и обновление 1.2.0 — [DatskiDa](https://github.com/DatskiDa)
 
@@ -58,8 +58,8 @@
 
 Скачайте архив или APK со страницы [Releases](https://github.com/Little-hackathons/Minder/releases/latest):
 
-- **Windows (x64):** распакуйте `Minder-1.2.0-windows-x64.zip` целиком и запустите `minder.exe` (рядом должны оставаться DLL и папка `data`).
-- **Android:** установите `Minder-1.2.0-android-preview-arm64.apk` для современных 64-битных телефонов (или `armv7` для старых 32-битных; Android 7.0+, ставится как **Minder Preview** рядом с основным приложением и не затрагивает его базу).
+- **Windows (x64):** распакуйте `Minder-1.2.1-windows-x64.zip` целиком и запустите `minder.exe` (рядом должны оставаться DLL и папка `data`).
+- **Android:** установите `Minder-1.2.1-android-preview-arm64.apk` для современных 64-битных телефонов (или `armv7` для старых 32-битных; Android 7.0+, ставится как **Minder Preview** рядом с основным приложением и не затрагивает его базу).
 
 ### Сборка из исходников (Windows)
 

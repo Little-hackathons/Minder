@@ -205,11 +205,11 @@ class _Sidebar extends StatelessWidget {
           margin: const EdgeInsets.symmetric(vertical: 1),
           decoration: BoxDecoration(
               color: selected ? AppColors.darkened : Colors.transparent,
-              borderRadius: BorderRadius.circular(10)),
+              borderRadius: BorderRadius.circular(AppRadius.button)),
           child: Material(
               color: Colors.transparent,
               child: InkWell(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(AppRadius.button),
                 onTap: () {
                   if (path == '/settings') {
                     if (!selected) context.push(path);
@@ -285,7 +285,7 @@ class _Sidebar extends StatelessWidget {
                                             padding: EdgeInsets.zero,
                                             shape: RoundedRectangleBorder(
                                                 borderRadius:
-                                                    BorderRadius.circular(10))),
+                                                    BorderRadius.circular(AppRadius.button))),
                                         onPressed: onCreate,
                                         child: Row(
                                             mainAxisAlignment:
@@ -309,7 +309,7 @@ class _Sidebar extends StatelessWidget {
                                     foregroundColor: AppColors.primary,
                                     shape: RoundedRectangleBorder(
                                         borderRadius:
-                                            BorderRadius.circular(10))),
+                                            BorderRadius.circular(AppRadius.button))),
                                 icon: const Icon(Icons.expand_more_rounded)),
                           ]),
                           const SizedBox(height: 18),

@@ -67,15 +67,15 @@ class HomeScreen extends ConsumerWidget {
         if (tasks.any((t) => t.size == group.key)) ...[
           Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 16, 4),
-              child:
-                  Text(group.value, style: _secondary.copyWith(fontSize: 13))),
+              child: Text(group.value,
+                  style: _secondary.copyWith(fontWeight: FontWeight.w500))),
           for (final t
               in tasks.where((t) => t.size == group.key).toList()
                 ..sort((a, b) => a.position.compareTo(b.position)))
             CheckboxListTile(
                 key: ValueKey(t.uid),
                 dense: true,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 12),
                 controlAffinity: ListTileControlAffinity.leading,
                 checkboxShape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(6)),
@@ -246,14 +246,14 @@ class HomeScreen extends ConsumerWidget {
                 bottom: phone ? MinderScaffold.navInset(context) - 16 : 0),
             child: ListView(
                 padding: phone
-                    ? const EdgeInsets.fromLTRB(16, 6, 16, 14)
+                    ? const EdgeInsets.fromLTRB(16, 8, 16, 16)
                     : EdgeInsets.all(compact ? 20 : 32),
                 children: [
                   DayLandscape(
                       child: Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: compact ? 24 : 34,
-                              vertical: phone ? 22 : 36),
+                              horizontal: compact ? 24 : 32,
+                              vertical: phone ? 24 : 36),
                           child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -266,7 +266,7 @@ class HomeScreen extends ConsumerWidget {
                                         fontSize: 14,
                                         fontWeight: FontWeight.w500,
                                         color: Color(0xffd1dbb1))),
-                                const SizedBox(height: 6),
+                                const SizedBox(height: 8),
                                 Text(date[0].toUpperCase() + date.substring(1),
                                     style: context.text.titleScreen.copyWith(
                                         fontSize: phone
@@ -276,7 +276,7 @@ class HomeScreen extends ConsumerWidget {
                                                 : 31,
                                         fontWeight: FontWeight.w600,
                                         color: Colors.white)),
-                                const SizedBox(height: 18),
+                                const SizedBox(height: 16),
                                 if (tasks.isNotEmpty)
                                   Row(children: [
                                     SizedBox(
@@ -293,13 +293,13 @@ class HomeScreen extends ConsumerWidget {
                                             builder: (_, value, child) =>
                                                 LinearProgressIndicator(
                                                     value: value,
-                                                    minHeight: 5,
+                                                    minHeight: 4,
                                                     borderRadius:
                                                         BorderRadius.circular(
                                                             4),
                                                     backgroundColor:
-                                                        Colors.white24))),
-                                    const SizedBox(width: 14),
+                                                        Colors.white10))),
+                                    const SizedBox(width: 16),
                                     Flexible(
                                         child: Text(
                                             l.homeNineCompleted(
@@ -314,7 +314,7 @@ class HomeScreen extends ConsumerWidget {
                                           color: AppColors.white,
                                           fontSize: 14)),
                               ]))),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 24),
                   if (compact) ...[
                     plan,
                     const SizedBox(height: 16),
@@ -366,7 +366,7 @@ class _Panel extends StatelessWidget {
               }
             },
             child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 17, 16, 10),
+                padding: const EdgeInsets.fromLTRB(20, 16, 16, 12),
                 child: Row(children: [
                   Expanded(
                       child: Text(title,
@@ -376,7 +376,7 @@ class _Panel extends StatelessWidget {
                       color: AppColors.grey, size: 20)
                 ]))),
         ...children,
-        const SizedBox(height: 10),
+        const SizedBox(height: 12),
       ]));
 }
 
@@ -396,7 +396,7 @@ class _Link extends StatelessWidget {
   Widget build(BuildContext context) => InkWell(
       onTap: onTap,
       child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Row(children: [
             if (icon != null) ...[
               Icon(icon,
@@ -416,7 +416,7 @@ class _Link extends StatelessWidget {
                                 : AppColors.white))),
             if (suffix != null) ...[
               const SizedBox(width: 8),
-              Text(suffix!, style: _secondary.copyWith(fontSize: 12))
+              Text(suffix!, style: _secondary)
             ],
           ])));
 }

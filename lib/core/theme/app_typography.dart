@@ -21,13 +21,13 @@ class AppTypography extends ThemeExtension<AppTypography> {
     required this.caption,
   });
 
-  /// Display/Совет: Onest ExtraBold 36/40.
+  /// Display/Совет: Onest SemiBold 36/40.
   final TextStyle display;
 
   /// Title/Экран: Onest Regular 24/30.
   final TextStyle titleScreen;
 
-  /// Title/Секция: Onest Bold 24/30.
+  /// Title/Секция: Onest SemiBold 24/30.
   final TextStyle titleSection;
 
   /// Title/Объект: Onest Regular 22/28.
@@ -39,13 +39,13 @@ class AppTypography extends ThemeExtension<AppTypography> {
   /// Body/Карточка: Onest Regular 16/20. Compact kanban cards.
   final TextStyle bodyCard;
 
-  /// Label/Акцент: Onest Black 16/20. Time, subtitles.
+  /// Label/Акцент: Onest Medium 16/20. Time, subtitles.
   final TextStyle labelAccent;
 
-  /// Label/Тег: Onest Bold 16/20. Tags.
+  /// Label/Тег: Onest Medium 16/20. Tags.
   final TextStyle labelTag;
 
-  /// Number: Onest Black 24/28. Counters.
+  /// Number: Onest SemiBold 24/28. Counters.
   final TextStyle number;
 
   /// Caption: Onest Regular 14/18. Descriptions, dates.
@@ -74,15 +74,15 @@ class AppTypography extends ThemeExtension<AppTypography> {
   }
 
   static final standard = AppTypography(
-    display: _style(_text, FontWeight.w800, 36, 40),
+    display: _style(_text, FontWeight.w600, 36, 40),
     titleScreen: _style(_text, FontWeight.w400, 24, 30),
-    titleSection: _style(_text, FontWeight.w700, 24, 30),
+    titleSection: _style(_text, FontWeight.w600, 24, 30),
     titleObject: _style(_text, FontWeight.w400, 22, 28),
     body: _style(_text, FontWeight.w400, 20, 26),
     bodyCard: _style(_text, FontWeight.w400, 16, 20),
-    labelAccent: _style(_accent, FontWeight.w900, 16, 20),
-    labelTag: _style(_text, FontWeight.w700, 16, 20),
-    number: _style(_accent, FontWeight.w900, 24, 28),
+    labelAccent: _style(_accent, FontWeight.w500, 16, 20),
+    labelTag: _style(_text, FontWeight.w500, 16, 20),
+    number: _style(_accent, FontWeight.w600, 24, 28),
     caption: _style(_text, FontWeight.w400, 14, 18),
   );
 

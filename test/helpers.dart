@@ -20,6 +20,8 @@ Future<void> loadAppFonts() async {
 
   await (FontLoader('Onest')
         ..addFont(bytes('Onest-Regular.ttf'))
+        ..addFont(bytes('Onest-Medium.ttf'))
+        ..addFont(bytes('Onest-SemiBold.ttf'))
         ..addFont(bytes('Onest-Bold.ttf'))
         ..addFont(bytes('Onest-ExtraBold.ttf'))
         ..addFont(bytes('Onest-Black.ttf')))
